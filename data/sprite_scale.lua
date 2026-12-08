@@ -704,6 +704,12 @@ return {
   CRAMORANT_GULPING = { height = 1.013 },  -- as CRAMORANT (the same height; not measured yet)
   CRAMORANT_GORGING = { height = 1.013 },  -- as CRAMORANT (the same height; not measured yet)
   MELOETTA_PIROUETTE = { height = 1.176 },  -- as MELOETTA (the same height; not measured yet)
+  DEERLING_SUMMER = { height = 1.020 },  -- as tall as its base
+  DEERLING_AUTUMN = { height = 1.020 },  -- as tall as its base
+  DEERLING_WINTER = { height = 1.020 },  -- as tall as its base
+  SAWSBUCK_SUMMER = { height = 1.027 },  -- as tall as its base
+  SAWSBUCK_AUTUMN = { height = 1.027 },  -- as tall as its base
+  SAWSBUCK_WINTER = { height = 1.027 },  -- as tall as its base
   HOOPA = { height = 1.220 },  -- 0.61 m, height, conf 0.60
   HOOPA_UNBOUND = { height = 1.043 },  -- 6.78 m, rescaled to the form's own height (0.5 -> 6.5 m)
   VOLCANION = { height = 1.047 },  -- 1.78 m, height, conf 0.96

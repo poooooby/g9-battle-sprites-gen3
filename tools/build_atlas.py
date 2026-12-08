@@ -74,6 +74,15 @@ STEM_OVERRIDES = {
     # Galarian Zen Mode, and its map has no Sunshine Cherrim (_1)
     "DARMANITAN_GALAR_ZEN": "DARMANITAN_3",
     "CHERRIM_SUNSHINE": "CHERRIM_1",
+    # the forms that follow the world (slots 1270+): Burmy's cloaks, the seasons, Furfrou's trims
+    "BURMY_SANDY": "BURMY_1", "BURMY_TRASH": "BURMY_2",
+    "GRENINJA_ASH": "GRENINJA_2",            # (the pack's _3 is its Mega)
+    **{f"{base}_{season}": f"{base}_{n}"
+       for base in ("DEERLING", "SAWSBUCK")
+       for n, season in enumerate(("SUMMER", "AUTUMN", "WINTER"), 1)},
+    **{f"FURFROU_{trim}": f"FURFROU_{n}"
+       for n, trim in enumerate(("HEART", "STAR", "DIAMOND", "DEBUTANTE", "MATRON", "DANDY", "LA_REINE",
+                                 "KABUKI", "PHARAOH"), 1)},
 }
 
 # Party icons live in their own folder (the Gen 9 Pack's Icons/), numbered like the sheets for
@@ -664,6 +673,10 @@ DEX_FRONT_RECOLOURS.update({
     for d in ("SHOCK", "BURN", "CHILL", "DOUSE")
 })
 DEX_FRONT_RECOLOURS["MINIOR_RED"] = ("minior/core", "minior/core/red/normal.pal")
+# Deerling's seasons: the species' pic in the season's palette (Sawsbuck's have pics of their own)
+DEX_FRONT_RECOLOURS.update({
+    f"DEERLING_{s}": ("deerling", f"deerling/{s.lower()}/normal.pal") for s in ("SUMMER", "AUTUMN", "WINTER")
+})
 
 
 def read_jasc(path: Path) -> list[tuple[int, int, int]] | None:
