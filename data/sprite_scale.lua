@@ -72,11 +72,11 @@ return {
   EKANS = { height = 0.395 },  -- 0.79 m, length, conf 0.90
   ARBOK = { height = 0.456 },  -- 1.60 m, length, conf 0.90
   RAICHU = { height = 1.180 },  -- 0.94 m, height, conf 0.87
-  RAICHU_ALOLA = { height = 1.184 },  -- 0.95 m, height, conf 0.88
+  RAICHU_ALOLA = { height = 1.353 },  -- 0.95 m, rescaled to the form's own height (0.8 -> 0.7 m)
   SANDSHREW = { height = 1.054 },  -- 0.63 m, height, conf 0.94
-  SANDSHREW_ALOLA = { height = 1.167 },  -- 0.70 m, height, conf 0.84
+  SANDSHREW_ALOLA = { height = 1.000 },  -- 0.70 m, rescaled to the form's own height (0.6 -> 0.7 m)
   SANDSLASH = { height = 1.082 },  -- 1.08 m, height, conf 0.93
-  SANDSLASH_ALOLA = { height = 1.221 },  -- 1.22 m, height, conf 1.00
+  SANDSLASH_ALOLA = { height = 1.018 },  -- 1.22 m, rescaled to the form's own height (1 -> 1.2 m)
   NIDORAN_M = { height = 1.029 },  -- 0.51 m, height, conf 0.93
   NIDORINO = { height = 1.098 },  -- 0.99 m, height, conf 0.93
   NIDOKING = { height = 1.045 },  -- 1.46 m, height, conf 0.88
@@ -91,12 +91,12 @@ return {
   PARASECT = { height = 1.053 },  -- 1.05 m, height, conf 0.98
   DIGLETT = { height = 1.148 },  -- 0.23 m, height, conf 0.92
   MEOWTH_GALAR = { height = 1.286 },  -- 0.51 m, height, conf 0.78
-  PERSIAN_ALOLA = { height = 1.152 },  -- 1.15 m, height, conf 0.97
+  PERSIAN_ALOLA = { height = 1.047 },  -- 1.15 m, rescaled to the form's own height (1 -> 1.1 m)
   PSYDUCK = { height = 1.022 },  -- 0.82 m, height, conf 0.98
   MANKEY = { height = 1.224 },  -- 0.61 m, height, conf 0.69
   PRIMEAPE = { height = 1.071 },  -- 1.07 m, height, conf 0.97
-  GROWLITHE_HISUI = { height = 1.498 },  -- 1.05 m, height, conf 0.93
-  ARCANINE_HISUI = { height = 1.053 },  -- 2.00 m, height, conf 0.89
+  GROWLITHE_HISUI = { height = 1.311 },  -- 1.05 m, rescaled to the form's own height (0.7 -> 0.8 m)
+  ARCANINE_HISUI = { height = 1.000 },  -- 2.00 m, rescaled to the form's own height (1.9 -> 2 m)
   POLIWHIRL = { height = 1.196 },  -- 1.20 m, height, conf 0.83
   ABRA = { height = 1.243 },  -- 1.12 m, height, conf 0.88
   KADABRA = { height = 1.071 },  -- 1.39 m, height, conf 0.90
@@ -108,8 +108,8 @@ return {
   GEODUDE = { height = 1.909 },  -- 0.76 m, height, conf 0.94
   GEODUDE_ALOLA = { height = 1.121 },  -- 0.45 m, height, conf 0.79
   GRAVELER_ALOLA = { height = 1.045 },  -- 1.04 m, height, conf 0.96
-  GOLEM_ALOLA = { height = 1.302 },  -- 1.82 m, height, conf 0.91
-  PONYTA_GALAR = { height = 0.800 },  -- 0.80 m, height, conf 0.98
+  GOLEM_ALOLA = { height = 1.072 },  -- 1.82 m, rescaled to the form's own height (1.4 -> 1.7 m)
+  PONYTA_GALAR = { height = 1.000 },  -- 0.80 m, rescaled to the form's own height (1 -> 0.8 m)
   RAPIDASH_GALAR = { height = 1.012 },  -- 1.72 m, height, conf 0.92
   SLOWPOKE = { height = 1.205 },  -- 1.45 m, height, conf 0.84
   SLOWPOKE_GALAR = { height = 1.034 },  -- 1.24 m, height, conf 0.68
@@ -119,9 +119,9 @@ return {
   DODRIO = { height = 1.027 },  -- 1.85 m, height, conf 0.98
   DEWGONG = { height = 1.045 },  -- 1.78 m, height, conf 0.95
   GRIMER = { height = 1.135 },  -- 1.02 m, height, conf 0.91
-  GRIMER_ALOLA = { height = 0.778 },  -- 0.70 m, height, conf 0.90
+  GRIMER_ALOLA = { height = 1.000 },  -- 0.70 m, rescaled to the form's own height (0.9 -> 0.7 m)
   MUK = { height = 1.172 },  -- 1.41 m, height, conf 0.79
-  MUK_ALOLA = { height = 0.833 },  -- 1.00 m, height, conf 0.98
+  MUK_ALOLA = { height = 1.000 },  -- 1.00 m, rescaled to the form's own height (1.2 -> 1 m)
   SHELLDER = { height = 1.200 },  -- 0.36 m, height, conf 0.89
   CLOYSTER = { height = 1.049 },  -- 1.57 m, height, conf 1.00
   GASTLY = { height = 1.024 },  -- 1.33 m, length, conf 0.90
@@ -134,18 +134,18 @@ return {
   ELECTRODE_HISUI = { height = 1.283 },  -- 1.54 m, height, conf 0.95
   EXEGGCUTE = { height = 1.167 },  -- 0.47 m, height, conf 0.84
   EXEGGUTOR = { height = 1.043 },  -- 2.09 m, height, conf 0.91
-  EXEGGUTOR_ALOLA = { height = 3.593 },  -- 7.19 m, length, conf 0.90
+  EXEGGUTOR_ALOLA = { height = 0.659 },  -- 7.19 m, rescaled to the form's own height (2 -> 10.9 m)
   CUBONE = { height = 1.077 },  -- 0.43 m, height, conf 0.84
   MAROWAK = { height = 1.149 },  -- 1.15 m, height, conf 0.97
   MAROWAK_ALOLA = { height = 1.014 },  -- 1.01 m, height, conf 0.60
   HITMONLEE = { height = 1.130 },  -- 1.70 m, height, conf 0.99
   KOFFING = { height = 1.103 },  -- 0.66 m, height, conf 0.68
   WEEZING = { height = 1.051 },  -- 1.26 m, height, conf 0.61
-  WEEZING_GALAR = { height = 1.029 },  -- 1.24 m, length, conf 0.90
+  WEEZING_GALAR = { height = 0.412 },  -- 1.23 m, rescaled to the form's own height (1.2 -> 3 m)
   CHANSEY = { height = 1.045 },  -- 1.15 m, height, conf 0.87
   SEADRA = { height = 1.174 },  -- 1.41 m, height, conf 0.84
   STARMIE = { height = 1.341 },  -- 1.48 m, height, conf 0.95
-  MR_MIME_GALAR = { height = 1.137 },  -- 1.48 m, height, conf 0.95
+  MR_MIME_GALAR = { height = 1.056 },  -- 1.48 m, rescaled to the form's own height (1.3 -> 1.4 m)
   JYNX = { height = 1.074 },  -- 1.50 m, height, conf 0.80
   ELECTABUZZ = { height = 1.066 },  -- 1.17 m, height, conf 0.95
   PINSIR = { height = 1.016 },  -- 1.52 m, height, conf 0.90
@@ -177,7 +177,7 @@ return {
   BAYLEEF = { height = 1.295 },  -- 1.55 m, height, conf 0.85
   CYNDAQUIL = { height = 1.028 },  -- 0.51 m, height, conf 0.95
   QUILAVA = { height = 1.178 },  -- 1.06 m, height, conf 0.87
-  TYPHLOSION_HISUI = { height = 1.050 },  -- 1.79 m, height, conf 0.60
+  TYPHLOSION_HISUI = { height = 1.116 },  -- 1.78 m, rescaled to the form's own height (1.7 -> 1.6 m)
   TOTODILE = { height = 1.639 },  -- 0.98 m, height, conf 0.99
   CROCONAW = { height = 1.036 },  -- 1.14 m, height, conf 0.97
   SENTRET = { height = 1.016 },  -- 0.81 m, height, conf 1.00
@@ -214,7 +214,7 @@ return {
   QUAGSIRE = { height = 1.057 },  -- 1.48 m, height, conf 0.93
   ESPEON = { height = 1.074 },  -- 0.97 m, height, conf 0.88
   SLOWKING = { height = 1.015 },  -- 2.03 m, height, conf 0.87
-  SLOWKING_GALAR = { height = 0.900 },  -- 1.80 m, height, conf 0.92
+  SLOWKING_GALAR = { height = 1.000 },  -- 1.80 m, rescaled to the form's own height (2 -> 1.8 m)
   UNOWN = { height = 1.370 },  -- 0.69 m, height, conf 0.97
   UNOWN_B = { height = 1.400 },  -- 0.70 m, height, conf 1.00
   UNOWN_C = { height = 1.577 },  -- 0.79 m, height, conf 0.94
@@ -466,18 +466,18 @@ return {
   UXIE = { height = 1.243 },  -- 0.37 m, height, conf 0.77
   MESPRIT = { height = 1.560 },  -- 0.47 m, height, conf 0.86
   AZELF = { height = 1.094 },  -- 0.33 m, height, conf 0.71
-  DIALGA_ORIGIN = { height = 1.324 },  -- 7.15 m, height, conf 0.61
+  DIALGA_ORIGIN = { height = 1.021 },  -- 7.15 m, rescaled to the form's own height (5.4 -> 7 m)
   PALKIA = { height = 1.149 },  -- 4.83 m, height, conf 0.59
-  PALKIA_ORIGIN = { height = 1.583 },  -- 6.65 m, height, conf 0.61
+  PALKIA_ORIGIN = { height = 1.055 },  -- 6.65 m, rescaled to the form's own height (4.2 -> 6.3 m)
   HEATRAN = { height = 1.036 },  -- 1.76 m, height, conf 0.95
   GIRATINA = { height = 1.099 },  -- 4.94 m, height, conf 0.60
-  GIRATINA_ORIGIN = { height = 1.693 },  -- 7.62 m, height, conf 0.49
+  GIRATINA_ORIGIN = { height = 1.104 },  -- 7.62 m, rescaled to the form's own height (4.5 -> 6.9 m)
   CRESSELIA = { height = 1.059 },  -- 1.59 m, height, conf 1.00
   PHIONE = { height = 1.324 },  -- 0.53 m, height, conf 0.98
   MANAPHY = { height = 1.316 },  -- 0.40 m, height, conf 0.95
   DARKRAI = { height = 1.092 },  -- 1.64 m, height, conf 0.90
   SHAYMIN = { height = 1.097 },  -- 0.22 m, height, conf 0.75
-  SHAYMIN_SKY = { height = 2.654 },  -- 0.53 m, height, conf 0.84
+  SHAYMIN_SKY = { height = 1.327 },  -- 0.53 m, rescaled to the form's own height (0.2 -> 0.4 m)
   ARCEUS = { height = 1.081 },  -- 3.46 m, height, conf 0.85
   VICTINI = { height = 1.148 },  -- 0.46 m, height, conf 0.81
   SNIVY = { height = 1.162 },  -- 0.70 m, height, conf 0.98
@@ -523,15 +523,15 @@ return {
   COTTONEE = { height = 1.778 },  -- 0.53 m, height, conf 0.79
   WHIMSICOTT = { height = 1.308 },  -- 0.92 m, height, conf 0.81
   PETILIL = { height = 1.133 },  -- 0.57 m, height, conf 0.84
-  LILLIGANT_HISUI = { height = 1.091 },  -- 1.20 m, height, conf 1.00
+  LILLIGANT_HISUI = { height = 1.000 },  -- 1.20 m, rescaled to the form's own height (1.1 -> 1.2 m)
   BASCULIN = { height = 1.154 },  -- 1.15 m, height, conf 0.86
   BASCULIN_WHITE_STRIPED = { height = 0.709 },  -- 0.71 m, length, conf 0.60
   SANDILE = { height = 1.308 },  -- 0.92 m, height, conf 0.87
   KROKOROK = { height = 1.033 },  -- 1.03 m, height, conf 0.95
   DARUMAKA = { height = 1.139 },  -- 0.68 m, height, conf 0.78
-  DARUMAKA_GALAR = { height = 1.708 },  -- 1.02 m, height, conf 0.96
+  DARUMAKA_GALAR = { height = 1.464 },  -- 1.02 m, rescaled to the form's own height (0.6 -> 0.7 m)
   DARMANITAN = { height = 1.015 },  -- 1.32 m, height, conf 0.91
-  DARMANITAN_GALAR_STANDARD = { height = 1.402 },  -- 1.82 m, height, conf 0.96
+  DARMANITAN_GALAR_STANDARD = { height = 1.072 },  -- 1.82 m, rescaled to the form's own height (1.3 -> 1.7 m)
   MARACTUS = { height = 1.014 },  -- 1.01 m, height, conf 0.95
   DWEBBLE = { height = 1.061 },  -- 0.32 m, height, conf 0.66
   SCRAGGY = { height = 1.051 },  -- 0.63 m, height, conf 0.89
@@ -589,7 +589,7 @@ return {
   BOUFFALANT = { height = 1.053 },  -- 1.68 m, height, conf 0.89
   RUFFLET = { height = 1.125 },  -- 0.56 m, height, conf 0.81
   BRAVIARY = { height = 1.073 },  -- 1.61 m, height, conf 0.84
-  BRAVIARY_HISUI = { height = 1.133 },  -- 1.70 m, height, conf 0.82
+  BRAVIARY_HISUI = { height = 1.000 },  -- 1.70 m, rescaled to the form's own height (1.5 -> 1.7 m)
   VULLABY = { height = 1.034 },  -- 0.52 m, height, conf 0.81
   DEINO = { height = 1.042 },  -- 0.83 m, height, conf 0.92
   ZWEILOUS = { height = 1.050 },  -- 1.47 m, height, conf 0.92
@@ -600,15 +600,15 @@ return {
   TERRAKION = { height = 1.017 },  -- 1.93 m, height, conf 0.91
   VIRIZION = { height = 1.029 },  -- 2.06 m, height, conf 0.93
   TORNADUS = { height = 1.190 },  -- 1.78 m, height, conf 0.95
-  TORNADUS_THERIAN = { height = 0.955 },  -- 1.43 m, height, conf 0.99
+  TORNADUS_THERIAN = { height = 1.023 },  -- 1.43 m, rescaled to the form's own height (1.5 -> 1.4 m)
   THUNDURUS = { height = 1.081 },  -- 1.62 m, height, conf 0.90
-  THUNDURUS_THERIAN = { height = 2.167 },  -- 3.25 m, height, conf 0.54
+  THUNDURUS_THERIAN = { height = 1.083 },  -- 3.25 m, rescaled to the form's own height (1.5 -> 3 m)
   RESHIRAM = { height = 1.012 },  -- 3.24 m, height, conf 0.75
   LANDORUS = { height = 1.013 },  -- 1.52 m, height, conf 0.91
-  LANDORUS_THERIAN = { height = 0.877 },  -- 1.31 m, height, conf 0.97
+  LANDORUS_THERIAN = { height = 1.012 },  -- 1.32 m, rescaled to the form's own height (1.5 -> 1.3 m)
   KYUREM = { height = 1.027 },  -- 3.08 m, height, conf 0.84
-  KYUREM_BLACK = { height = 1.157 },  -- 3.47 m, height, conf 0.79
-  KYUREM_WHITE = { height = 1.239 },  -- 3.72 m, height, conf 0.73
+  KYUREM_BLACK = { height = 1.052 },  -- 3.47 m, rescaled to the form's own height (3 -> 3.3 m)
+  KYUREM_WHITE = { height = 1.033 },  -- 3.72 m, rescaled to the form's own height (3 -> 3.6 m)
   KELDEO = { height = 1.085 },  -- 1.52 m, height, conf 0.95
   MELOETTA = { height = 1.176 },  -- 0.71 m, height, conf 0.95
   CHESPIN = { height = 1.020 },  -- 0.41 m, height, conf 0.72
@@ -656,30 +656,56 @@ return {
   CARBINK = { height = 1.125 },  -- 0.34 m, height, conf 0.72
   GOOMY = { height = 1.116 },  -- 0.34 m, height, conf 0.82
   SLIGGOO = { height = 1.067 },  -- 0.85 m, height, conf 0.88
-  GOODRA_HISUI = { height = 0.901 },  -- 1.80 m, height, conf 0.87
+  GOODRA_HISUI = { height = 1.060 },  -- 1.80 m, rescaled to the form's own height (2 -> 1.7 m)
   KLEFKI = { height = 1.080 },  -- 0.22 m, height, conf 0.42
   PHANTUMP = { height = 1.100 },  -- 0.44 m, height, conf 0.60
   TREVENANT = { height = 1.024 },  -- 1.53 m, height, conf 0.60
   PUMPKABOO = { height = 1.179 },  -- 0.47 m, height, conf 0.60
-  PUMPKABOO_LARGE = { height = 1.458 },  -- 0.58 m, height, conf 0.60
-  PUMPKABOO_SMALL = { height = 0.886 },  -- 0.35 m, height, conf 0.60
-  PUMPKABOO_SUPER = { height = 2.302 },  -- 0.92 m, height, conf 0.60
+  PUMPKABOO_LARGE = { height = 1.166 },  -- 0.58 m, rescaled to the form's own height (0.4 -> 0.5 m)
+  PUMPKABOO_SMALL = { height = 1.181 },  -- 0.35 m, rescaled to the form's own height (0.4 -> 0.3 m)
+  PUMPKABOO_SUPER = { height = 1.151 },  -- 0.92 m, rescaled to the form's own height (0.4 -> 0.8 m)
   GOURGEIST = { height = 1.047 },  -- 0.94 m, height, conf 0.60
-  GOURGEIST_LARGE = { height = 1.272 },  -- 1.15 m, height, conf 0.60
-  GOURGEIST_SMALL = { height = 0.800 },  -- 0.72 m, height, conf 0.60
-  GOURGEIST_SUPER = { height = 1.961 },  -- 1.76 m, height, conf 0.60
+  GOURGEIST_LARGE = { height = 1.041 },  -- 1.14 m, rescaled to the form's own height (0.9 -> 1.1 m)
+  GOURGEIST_SMALL = { height = 1.029 },  -- 0.72 m, rescaled to the form's own height (0.9 -> 0.7 m)
+  GOURGEIST_SUPER = { height = 1.038 },  -- 1.76 m, rescaled to the form's own height (0.9 -> 1.7 m)
   BERGMITE = { height = 1.023 },  -- 1.02 m, height, conf 0.81
   AVALUGG = { height = 1.032 },  -- 2.06 m, height, conf 0.99
-  AVALUGG_HISUI = { height = 0.748 },  -- 1.50 m, height, conf 0.95
+  AVALUGG_HISUI = { height = 1.069 },  -- 1.50 m, rescaled to the form's own height (2 -> 1.4 m)
   NOIBAT = { height = 1.070 },  -- 0.54 m, height, conf 0.85
   NOIVERN = { front = 0.6, front_dy = -2, height = 1.039 },  -- 1.56 m, height, conf 0.94
   YVELTAL = { height = 1.065 },  -- 6.17 m, height, conf 0.53
   ZYGARDE = { height = 0.805 },  -- 4.03 m, length, conf 0.90
-  ZYGARDE_10 = { height = 0.244 },  -- 1.22 m, height, conf 1.00
-  ZYGARDE_COMPLETE = { height = 0.900 },  -- 4.50 m, height, conf 0.70
+  ZYGARDE_10 = { height = 1.017 },  -- 1.22 m, rescaled to the form's own height (5 -> 1.2 m)
+  ZYGARDE_COMPLETE = { height = 1.000 },  -- 4.50 m, rescaled to the form's own height (5 -> 4.5 m)
   DIANCIE = { height = 1.121 },  -- 0.79 m, height, conf 0.96
+  -- forms whose own height the atlas now carries (2026-12-07), and the forms added then
+  SLIGGOO_HISUI = { height = 1.143 },  -- 0.80 m, rescaled to the form's own height (0.8 -> 0.7 m)
+  ARCEUS_FIGHTING = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_FLYING = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_POISON = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_GROUND = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_ROCK = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_BUG = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_GHOST = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_STEEL = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_FIRE = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_WATER = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_GRASS = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_ELECTRIC = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_PSYCHIC = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_ICE = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_DRAGON = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_DARK = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  ARCEUS_FAIRY = { height = 1.081 },  -- as ARCEUS (the same height; not measured yet)
+  KELDEO_RESOLUTE = { height = 1.085 },  -- as KELDEO (the same height; not measured yet)
+  MINIOR_RED = { height = 1.243 },  -- as MINIOR (the same height; not measured yet)
+  EISCUE_NOICE = { height = 1.037 },  -- as EISCUE (the same height; not measured yet)
+  DARMANITAN_ZEN = { height = 1.015 },  -- as DARMANITAN (the same height; not measured yet)
+  CRAMORANT_GULPING = { height = 1.013 },  -- as CRAMORANT (the same height; not measured yet)
+  CRAMORANT_GORGING = { height = 1.013 },  -- as CRAMORANT (the same height; not measured yet)
+  MELOETTA_PIROUETTE = { height = 1.176 },  -- as MELOETTA (the same height; not measured yet)
   HOOPA = { height = 1.220 },  -- 0.61 m, height, conf 0.60
-  HOOPA_UNBOUND = { height = 13.565 },  -- 6.78 m, height, conf 0.55
+  HOOPA_UNBOUND = { height = 1.043 },  -- 6.78 m, rescaled to the form's own height (0.5 -> 6.5 m)
   VOLCANION = { height = 1.047 },  -- 1.78 m, height, conf 0.96
   TORRACAT = { height = 1.059 },  -- 0.74 m, height, conf 0.88
   INCINEROAR = { height = 1.104 },  -- 1.99 m, height, conf 0.86
@@ -697,7 +723,7 @@ return {
   RIBOMBEE = { height = 1.118 },  -- 0.22 m, height, conf 0.86
   LYCANROC = { height = 1.069 },  -- 0.85 m, height, conf 0.97
   LYCANROC_DUSK = { height = 1.031 },  -- 0.82 m, height, conf 0.94
-  LYCANROC_MIDNIGHT = { height = 1.486 },  -- 1.19 m, height, conf 0.95
+  LYCANROC_MIDNIGHT = { height = 1.081 },  -- 1.19 m, rescaled to the form's own height (0.8 -> 1.1 m)
   WISHIWASHI = { height = 1.038 },  -- 0.21 m, height, conf 0.85
   TOXAPEX = { height = 1.045 },  -- 0.73 m, height, conf 0.99
   MUDBRAY = { height = 1.196 },  -- 1.20 m, height, conf 0.75
@@ -741,8 +767,8 @@ return {
   KARTANA = { height = 1.294 },  -- 0.39 m, height, conf 0.67
   GUZZLORD = { height = 1.095 },  -- 6.02 m, height, conf 0.62
   NECROZMA = { height = 1.034 },  -- 2.48 m, height, conf 0.94
-  NECROZMA_DAWN = { height = 2.100 },  -- 5.04 m, height, conf 0.60
-  NECROZMA_DUSK = { height = 1.649 },  -- 3.96 m, height, conf 0.77
+  NECROZMA_DAWN = { height = 1.200 },  -- 5.04 m, rescaled to the form's own height (2.4 -> 4.2 m)
+  NECROZMA_DUSK = { height = 1.041 },  -- 3.96 m, rescaled to the form's own height (2.4 -> 3.8 m)
   MAGEARNA = { height = 1.047 },  -- 1.05 m, height, conf 0.78
   MARSHADOW = { height = 1.062 },  -- 0.74 m, height, conf 0.60
   POIPOLE = { height = 1.054 },  -- 0.63 m, height, conf 0.91
@@ -830,8 +856,8 @@ return {
   REGIELEKI = { height = 1.096 },  -- 1.31 m, height, conf 0.85
   REGIDRAGO = { height = 1.042 },  -- 2.19 m, height, conf 0.90
   SPECTRIER = { height = 1.080 },  -- 2.16 m, height, conf 0.60
-  CALYREX_ICE = { height = 2.182 },  -- 2.40 m, height, conf 0.87
-  CALYREX_SHADOW = { height = 2.292 },  -- 2.52 m, height, conf 0.60
+  CALYREX_ICE = { height = 1.000 },  -- 2.40 m, rescaled to the form's own height (1.1 -> 2.4 m)
+  CALYREX_SHADOW = { height = 1.050 },  -- 2.52 m, rescaled to the form's own height (1.1 -> 2.4 m)
   WYRDEER = { height = 1.022 },  -- 1.84 m, height, conf 0.98
   URSALUNA = { height = 1.123 },  -- 2.69 m, height, conf 0.84
   SNEASLER = { height = 1.169 },  -- 1.52 m, height, conf 0.98

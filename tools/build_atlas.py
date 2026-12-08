@@ -70,6 +70,10 @@ STEM_OVERRIDES = {
     **{f"{base}_{color}": f"{base}_{n}"
        for base in ("FLABEBE", "FLOETTE", "FLORGES")
        for n, color in enumerate(("YELLOW", "ORANGE", "BLUE", "WHITE"), 1)},
+    # the forms a Pokemon changes into (national_dex_gen3 slots 1218+): the pack's _3 is
+    # Galarian Zen Mode, and its map has no Sunshine Cherrim (_1)
+    "DARMANITAN_GALAR_ZEN": "DARMANITAN_3",
+    "CHERRIM_SUNSHINE": "CHERRIM_1",
 }
 
 # Party icons live in their own folder (the Gen 9 Pack's Icons/), numbered like the sheets for
@@ -149,6 +153,13 @@ def read_heights(payload: Path, gen3_data: Path, slots: dict[str, int]) -> dict[
             h = re.search(r"dexEntry = \{[^}]*\bheight = (\d+)", block)
             if i and h:
                 out[i.group(1)] = int(h.group(1))
+    # a form's own height (national_dex_gen3's forms.lua carries it): School Wishiwashi is
+    # 8.2 m, not its base's 0.2 m
+    forms = payload / "forms.lua"
+    if forms.exists():
+        for i, h in re.findall(r'\bid = "([^"]+)".*?\bheight = (\d+)', forms.read_text(encoding="utf-8")):
+            if int(h) > 0:
+                out[i] = int(h)
     entries = gen3_data / "pokedex" / "entries.lua"
     if entries.exists():
         pattern = r'^\s*\[(\d+)\] = \{ category = "[^"]*", height = (\d+)'
@@ -625,6 +636,7 @@ DEX_FRONT_DIRS = {
     "OGERPON_CORNERSTONE_MASK": "ogerpon/cornerstone",
     "ZYGARDE_10": "zygarde/10_percent",
     "BASCULEGION_FEMALE": "basculegion/f",
+    "EISCUE_NOICE": "eiscue/noice_face",
 }
 # Forms the expansion draws as another pic in a palette of their own: (the pic's folder, the
 # palette). Flabebe's line recolours the species' own pic; Alcremie's creams are the Strawberry
@@ -637,6 +649,21 @@ DEX_FRONT_RECOLOURS.update({
     f"ALCREMIE_{c}": ("alcremie/strawberry", f"alcremie/strawberry/strawberry_{c.lower()}.pal")
     for c in ("RUBY_CREAM", "MATCHA_CREAM", "MINT_CREAM", "LEMON_CREAM", "SALTED_CREAM", "RUBY_SWIRL")
 })
+
+
+# Arceus's Plates, Silvally's Memories and Genesect's Drives: the species' pic in the type's or
+# Drive's palette; Minior's Core in its red palette
+DEX_FRONT_RECOLOURS.update({
+    f"{sp}_{t}": (sp.lower(), f"{sp.lower()}/{t.lower()}/normal.pal")
+    for sp in ("ARCEUS", "SILVALLY")
+    for t in ("FIGHTING", "FLYING", "POISON", "GROUND", "ROCK", "BUG", "GHOST", "STEEL", "FIRE", "WATER",
+              "GRASS", "ELECTRIC", "PSYCHIC", "ICE", "DRAGON", "DARK", "FAIRY")
+})
+DEX_FRONT_RECOLOURS.update({
+    f"GENESECT_{d}": ("genesect", f"genesect/{d.lower()}_drive/normal.pal")
+    for d in ("SHOCK", "BURN", "CHILL", "DOUSE")
+})
+DEX_FRONT_RECOLOURS["MINIOR_RED"] = ("minior/core", "minior/core/red/normal.pal")
 
 
 def read_jasc(path: Path) -> list[tuple[int, int, int]] | None:

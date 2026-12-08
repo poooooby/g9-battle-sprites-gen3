@@ -28,7 +28,8 @@ local NO_ART = { SINISTEA_ANTIQUE = true, POLTEAGEIST_ANTIQUE = true,
                  POLTCHAGEIST_ARTISAN = true, SINISTCHA_MASTERPIECE = true }
 -- one party icon per line in the Gen 9 Pack
 local SHARED_ICON = { PUMPKABOO_SMALL = true, PUMPKABOO_LARGE = true, PUMPKABOO_SUPER = true,
-                      GOURGEIST_SMALL = true, GOURGEIST_LARGE = true, GOURGEIST_SUPER = true }
+                      GOURGEIST_SMALL = true, GOURGEIST_LARGE = true, GOURGEIST_SUPER = true,
+                      GENESECT_SHOCK = true, GENESECT_BURN = true, GENESECT_CHILL = true, GENESECT_DOUSE = true }
 
 check(#forms >= 128, "forms.lua lists the forms (" .. #forms .. ")")
 for _, form in ipairs(forms) do

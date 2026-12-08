@@ -17,7 +17,9 @@ Red to Crystal.
 
 - 🎞️ **Every species animated:** front and back sprites for #1–1025, normal and shiny, in
   battle, the Pokédex and the summary screen.
-- 🌍 **Forms included:** regional and alternate forms, female looks, and all 28 Unown letters.
+- 🌍 **Forms included:** regional and alternate forms, female looks, all 28 Unown letters, and the
+  forms a Pokémon changes into with WoobleDex: Arceus's and Silvally's 17 types, Genesect's Drives,
+  Keldeo's Resolute Form and battle forms such as Aegislash's Blade Forme.
 - 🎒 **Party icons:** for every Pokémon on Red to Crystal, and for #387 onward on FireRed to
   Emerald.
 - 🔄 **Face-to-face battles:** in every game, your Pokémon can show its front instead of its

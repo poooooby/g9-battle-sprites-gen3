@@ -17,7 +17,7 @@ missing-pic box). The battle pages are build input only: what ships is their col
   and the forms, from a pokeemerald-expansion checkout (`graphics/pokemon/<id>/anim_front.png`,
   else `front.png`). A form found under another folder name is listed in `DEX_FRONT_DIRS`;
   one the expansion draws as a recolour (Flabébé's line, Alcremie's creams on the Strawberry
-  Sweet pic) in `DEX_FRONT_RECOLOURS`, with its palette. All 763 have one
+  Sweet pic) in `DEX_FRONT_RECOLOURS`, with its palette. All 815 have one
   (`tests/forms_coverage_test.lua` checks it). Generations 1–3 (and Unown's
   letters) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
   (frame 0) and `MonAnim.framePic` (frame 1; Spinda keeps frame 0, the one with its spots),
@@ -139,7 +139,11 @@ other's) measures both, so a flier whose animation spans far more than itself (C
 not lost beside a big foe. Each also passes `art`, the art's box over the whole animation (`ux0`…`uy1`),
 and `height`, the real height in metres of that art box (the index's `ht` / 10 times
 `sprite_scale.lua`'s `height`, measured for every sprite by poke-scale-realism: feet row to the
-top of the art over the animation, over the Pokédex's height). That is measured on the front; a
+top of the art over the animation, over the Pokédex's height). A form's `ht` is its own
+(national_dex_gen3's `forms.lua` `height`: School Wishiwashi 8.2 m, Hoopa Unbound 6.5 m), not its
+base's; a form with no `height` row therefore stands at its own Pokédex height, and the rows of
+the forms measured against their base's height were rescaled to keep the same metres
+(2026-12-07). That is measured on the front; a
 back's tag carries it times the back art's reach over its resting body (`uy0` / `cy0` from
 `bfr`) over the front's (from `ffr`), `atlas.tagHeight`, since some leap on one side only
 (Finizen's front: 0.46 on its back; Galarian Stunfisk's back: 1.59). With them WoobleView's
