@@ -962,4 +962,39 @@ return {
   IRON_CROWN = { height = 1.012 },  -- 1.62 m, height, conf 0.81
   TERAPAGOS = { height = 1.273 },  -- 0.26 m, height, conf 0.47
   PECHARUNT = { height = 1.152 },  -- 0.35 m, height, conf 0.60
+  -- the forms a Pokemon changes into (measured 2026-12-08, the same way; a form left out stands
+  -- as tall as the Pokedex says, like its base)
+  CHERRIM_SUNSHINE = { height = 1.132 },  -- 0.57 m, height, conf 0.70
+  ARCEUS_BUG = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_DARK = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_DRAGON = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_ELECTRIC = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_FAIRY = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_FIGHTING = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_FIRE = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_FLYING = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_GHOST = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_GRASS = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_GROUND = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_ICE = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_POISON = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_PSYCHIC = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_ROCK = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_STEEL = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  ARCEUS_WATER = { height = 1.081 },  -- 3.46 m, height, conf 0.46
+  DARMANITAN_GALAR_ZEN = { height = 1.075 },  -- 1.83 m, height, conf 0.61
+  DARMANITAN_ZEN = { height = 1.175 },  -- 1.53 m, height, conf 0.57
+  DEERLING_AUTUMN = { height = 1.020 },  -- 0.61 m, height, conf 0.89
+  DEERLING_SUMMER = { height = 1.020 },  -- 0.61 m, height, conf 0.89
+  DEERLING_WINTER = { height = 1.020 },  -- 0.61 m, height, conf 0.89
+  SAWSBUCK_AUTUMN = { height = 1.024 },  -- 1.95 m, height, conf 0.55
+  SAWSBUCK_SUMMER = { height = 1.037 },  -- 1.97 m, height, conf 0.57
+  SAWSBUCK_WINTER = { height = 1.027 },  -- 1.95 m, height, conf 0.60
+  KELDEO_RESOLUTE = { height = 1.185 },  -- 1.66 m, height, conf 0.57
+  MELOETTA_PIROUETTE = { height = 1.156 },  -- 0.69 m, height, conf 0.73
+  GRENINJA_ASH = { height = 1.311 },  -- 1.97 m, height, conf 0.48
+  WISHIWASHI_SCHOOL = { height = 0.654 },  -- 5.36 m, length, conf 0.00
+  CRAMORANT_GORGING = { height = 1.280 },  -- 1.02 m, height, conf 0.72
+  CRAMORANT_GULPING = { height = 1.054 },  -- 0.84 m, height, conf 0.73
+  EISCUE_NOICE = { height = 1.074 },  -- 1.50 m, height, conf 0.77
 }
