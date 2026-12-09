@@ -95,6 +95,8 @@ only the ones for the game you're playing).
 - [WoobleView](https://github.com/poooooby/gen3-hd-sprites): HD battles, Pokédex and summary.
 - [NaviPlay](https://github.com/poooooby/PlayNav): Pokémon-Amie and Super Training use this
   art (on Red to Crystal, set its GEN 1/2 SPRITES to MODDED).
+- [OmniUI](https://github.com/1Jamie/omni_ui) (0.5.2 or later): its battle, summary and Pokédex
+  screens show this art.
 
 ## 📌 Good to Know
 
