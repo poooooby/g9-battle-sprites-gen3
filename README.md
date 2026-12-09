@@ -19,7 +19,8 @@ Red to Crystal.
   battle, the Pokédex and the summary screen.
 - 🌍 **Forms included:** regional and alternate forms, female looks, all 28 Unown letters, and the
   forms a Pokémon changes into with WoobleDex: Arceus's and Silvally's 17 types, Genesect's Drives,
-  Keldeo's Resolute Form and battle forms such as Aegislash's Blade Forme.
+  Keldeo's Resolute Form, Burmy's cloaks, Deerling's and Sawsbuck's seasons, Furfrou's trims and
+  battle forms such as Aegislash's Blade Forme and Ash-Greninja.
 - 🎒 **Party icons:** for every Pokémon on Red to Crystal, and for #387 onward on FireRed to
   Emerald.
 - 🔄 **Face-to-face battles:** in every game, your Pokémon can show its front instead of its
