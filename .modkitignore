@@ -37,6 +37,7 @@ tests/editor_test.lua
 tests/host_test.lua
 tests/trainers_test.lua
 tools/build_trainers.py
+tools/shiny_borrow.py
 
 .claude/skills/lua-developer/SKILL.md
 

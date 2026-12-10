@@ -111,8 +111,8 @@ def analyse(args, only: set[str] | None = None):
         if stem is None or (only and sid not in only):
             continue
         for side in SIDES:
-            path = args.sheets / side / f"{stem}.png"
-            if path.exists():
+            path = ba.sheet_path(args, dbk, sid, side)
+            if path is not None:
                 sheets[(sid, side)] = path
     return sheets
 

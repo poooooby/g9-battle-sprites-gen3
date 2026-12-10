@@ -150,6 +150,86 @@ def read_species_ids(payload: Path) -> list[tuple[int, str]]:
     return recs
 
 
+# WoobleDex's species past #1025 (the Generation X starters, #1026+) are not in the DBK pack:
+# their art is in a folder of its own (--gen10, 1SpriteReferences/gen10), in the pack's format
+# (horizontal strips of square frames drawn at 2x). For a species id ID, by its lower-case name:
+#   battle-sprites/sheets/<name>-battle-front.png, -back.png (and -front-shiny.png,
+#   -back-shiny.png when there are shinies; without one the game shows the normal art)
+#   party-icons/<name>-*.png: two frames side by side
+# A species with none of these is left out. Their sheet "stem" in the dbk map is NEW_ART + name.
+NEW_ART = "gen10:"
+# A NEW_ART species with no shiny sheet of its own borrows a similarly coloured starter's shiny
+# colouring (tools/shiny_borrow.py), picked from previews by the mod's author (2026-12-09). A whole
+# line borrows its first stage's, so it evolves into the same shiny family (Combusken's own shift
+# barely touched Brumpeak's yellows).
+SHINY_FROM = {sid: ref for line, ref in ((("BROWT", "BRUMPEAK", "BUSHAWK"), "TORCHIC"),
+                                         (("POMBON", "BONSHIN", "BARONGUARD"), "CHARMANDER"),
+                                         (("GECQUA", "TAILASH", "SHENGONG"), "QUAXLY"))
+              for sid in line}
+
+
+def read_new_species(payload: Path) -> list[tuple[int, str, int]]:
+    """(dex, id, slot) for every payload record past LAST_DEX (WoobleDex's own species, at slots
+    of their own past the forms), sorted by dex."""
+    recs = []
+    for path in sorted(glob.glob(str(payload / "[0-9]*.lua"))):
+        text = Path(path).read_text(encoding="utf-8")
+        for block in re.split(r"\n  \{", text):
+            i = re.search(r'\bid = "([^"]+)"', block)
+            d = re.search(r"\bdex = (\d+)", block)
+            s = re.search(r"\bslot = (\d+)", block)
+            if i and d and s and int(d.group(1)) > LAST_DEX:
+                recs.append((int(d.group(1)), i.group(1), int(s.group(1))))
+    return sorted(recs)
+
+
+def new_art_sheet(folder: Path, name: str, variant: str) -> Path:
+    side = "back" if variant in BACK_VARIANTS else "front"
+    shiny = "-shiny" if variant.endswith("_shiny") else ""
+    return folder / "battle-sprites" / "sheets" / f"{name}-battle-{side}{shiny}.png"
+
+
+def new_art_icon(folder: Path, name: str) -> Path | None:
+    found = sorted((folder / "party-icons").glob(f"{name}-*.png"))
+    return found[0] if found else None
+
+
+def new_species_with_art(args) -> list[tuple[int, str, int]]:
+    """The species past #1025 that have a battle sheet or an icon in --gen10."""
+    out = []
+    for dex, sid, slot in read_new_species(args.payload):
+        name = sid.lower()
+        if any(new_art_sheet(args.gen10, name, v).exists() for v in VARIANTS) or new_art_icon(args.gen10, name):
+            out.append((dex, sid, slot))
+    return out
+
+
+def sheet_path(args, dbk: dict[str, str], sid: str, variant: str) -> Path | None:
+    """A species' battle sheet for one variant, or None when there is none: the DBK pack's
+    <sheets>/<variant>/<stem>.png, or for a NEW_ART species its sheet in --gen10."""
+    stem = dbk.get(sid)
+    if stem is None:
+        return None
+    if stem.startswith(NEW_ART):
+        path = new_art_sheet(args.gen10, stem[len(NEW_ART):], variant)
+    else:
+        path = args.sheets / variant / f"{stem}.png"
+    return path if path.exists() else None
+
+
+def sheet_image(args, dbk: dict[str, str], sid: str, variant: str) -> Path | Image.Image | None:
+    """sheet_path, and for a shiny variant of a SHINY_FROM species with no shiny sheet, its
+    normal sheet in the borrowed shiny colouring (an image)."""
+    path = sheet_path(args, dbk, sid, variant)
+    if path is not None or not variant.endswith("_shiny") or sid not in SHINY_FROM:
+        return path
+    normal = sheet_path(args, dbk, sid, variant[:-len("_shiny")])
+    if normal is None:
+        return None
+    import shiny_borrow  # noqa: E402 (tools/, on sys.path above)
+    return shiny_borrow.borrowed_shiny(normal, SHINY_FROM[sid], args.sheets)
+
+
 def read_heights(payload: Path, gen3_data: Path, slots: dict[str, int]) -> dict[str, int]:
     """Each species' height in decimetres, for gen3-hd-sprites' realism scaling: #387+ from
     national_dex_gen3's payload (dexEntry.height, from PokeAPI), Gen 1-3 from the cart's own
@@ -409,7 +489,7 @@ def back_offsets(path: Path) -> dict[int, int]:
     return {int(a): int(b) for a, b in re.findall(r"\[(\d+)\]\s*=\s*(-?\d+)", m.group(1))} if m else {}
 
 
-def build_battle(sheets: Path, dbk: dict[str, str], species: list[tuple[int, str]],
+def build_battle(find, species: list[tuple[int, str]],
                  out_dir: Path, index: dict[str, dict], trims: dict | None = None,
                  back_lines: dict | None = None) -> None:
     """Battle frames are grouped by their game-pixel frame size. A group is cut
@@ -417,21 +497,21 @@ def build_battle(sheets: Path, dbk: dict[str, str], species: list[tuple[int, str
     one block), and the blocks of every size are shelf-packed onto shared pages
     of at most PAGE_SIZE x PAGE_SIZE, per variant. A cell records its block's
     origin: frame n of a species is cell start + n, at
-    (ox + (start + n) % cols * fs, oy + (start + n) // cols * fs) on page `sheet`."""
+    (ox + (start + n) % cols * fs, oy + (start + n) // cols * fs) on page `sheet`.
+    `find(sid, variant)`: the species' sheet for that variant, or None (sheet_path)."""
     # each species' resting body height on its front sheet: a back is normalised to it (`bn`)
     front_h: dict[str, int] = {}
     for variant in VARIANTS:
-        folder = sheets / variant
         groups: dict[int, list[tuple[int, str, Image.Image, int]]] = {}
         for _dex, sid in species:
-            stem = dbk.get(sid)
-            if stem is None:
+            path = find(sid, variant)
+            if path is None:
                 continue
-            path = folder / f"{stem}.png"
-            if not path.exists():
-                continue
-            with Image.open(path) as im:
-                img = im.convert("RGBA")
+            if isinstance(path, Image.Image):
+                img = path.convert("RGBA")
+            else:
+                with Image.open(path) as im:
+                    img = im.convert("RGBA")
             # true size: every frame keeps its source pixels; the runtime
             # shrinks only what does not fit the box
             fs = img.height
@@ -589,10 +669,11 @@ def reduce_icon(frame: Image.Image) -> Image.Image:
 
 def build_icons(icon_dir: Path, species: list[tuple[int, str]], out_dir: Path,
                 index: dict[str, dict], dbk: dict[str, str] | None = None,
-                form_ids: set[str] | None = None) -> None:
+                form_ids: set[str] | None = None, extra: dict[str, Path] | None = None) -> None:
     """Packs the base icon of each species (two animation frames side by side in
     the source, each as wide as it is tall) as ICON_CELL x ICON_CELL frames. Forms
-    and variants are not packed. Pages stay within PAGE_SIZE."""
+    and variants are not packed. Pages stay within PAGE_SIZE. `extra`: species id -> its
+    icon file outside the folder (the NEW_ART species')."""
     stems = {path.stem: path for path in icon_dir.glob("*.png")}
     by_norm = {norm(k): v for k, v in stems.items() if not re.search(r"_(\d+|female)$", k)}
     shelf = Shelf()
@@ -606,6 +687,8 @@ def build_icons(icon_dir: Path, species: list[tuple[int, str]], out_dir: Path,
             path = stems.get(ICON_STEMS[sid])
         elif path is None and dbk and ((form_ids and sid in form_ids) or sid in UNOWN_LETTER_IDS):
             path = stems.get(dbk.get(sid, ""))      # a form's icon is named by its sprite stem
+        if extra and sid in extra:
+            path = extra[sid]
         if path is None:
             missing.append(sid)
             continue
@@ -889,22 +972,27 @@ def add_source_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--dbk-float", type=Path,
                     default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_float.lua",
                     help="the sheet stems whose art floats or flies (FLOATERS)")
+    ap.add_argument("--gen10", type=Path, default=ROOT.parent / "1SpriteReferences" / "gen10",
+                    help="the art of WoobleDex's species past #1025 (see NEW_ART)")
 
 
 def battle_species(args) -> tuple[dict[str, str], list[tuple[int, str]]]:
     """(id -> sheet stem, [(dex, id)]) for every species the build draws in battle: Gen 1-3,
-    #387-1025, the alternate forms and the female sheets. Shared with tools/trim_loops.py and
-    tools/back_framing.py so they see exactly the sheets the build packs."""
+    #387-1025, the alternate forms, the female sheets and WoobleDex's own species with art.
+    Shared with the tools that read the same sheets (sheet_path) so they see exactly the sheets
+    the build packs."""
     species = read_species_ids(args.payload)
     forms = read_forms(args.payload)
     gen3 = read_gen3_species(args.gen3_data)
+    new = new_species_with_art(args)
     dbk = read_map(args.dbk, "species")
     dbk.update(STEM_OVERRIDES)
+    dbk.update({sid: NEW_ART + sid.lower() for _dex, sid, _slot in new})
     classic = [(dex, sid) for dex, sid, _slot in gen3]
     species = species + [(dex, fid) for dex, fid, _slot, _base in forms]
     dex_of = {sid: dex for dex, sid in species}
     females = [(dex_of[base], fid) for fid, base in FEMALE_SHEETS.items() if base in dex_of]
-    return dbk, classic + species + females
+    return dbk, classic + species + females + [(dex, sid) for dex, sid, _slot in new]
 
 
 def main() -> None:
@@ -923,12 +1011,18 @@ def main() -> None:
     species = read_species_ids(args.payload)
     forms = read_forms(args.payload)
     gen3 = read_gen3_species(args.gen3_data)
+    new = new_species_with_art(args)
     slots = {sid: dex + SLOT_OFFSET for dex, sid in species}
     slots.update({sid: slot for _dex, sid, slot in gen3})
     slots.update({fid: slot for _dex, fid, slot, _base in forms})
+    slots.update({sid: slot for _dex, sid, slot in new})
     form_ids = {fid for _dex, fid, _slot, _base in forms}
     dbk = read_map(args.dbk, "species")
     dbk.update(STEM_OVERRIDES)
+    dbk.update({sid: NEW_ART + sid.lower() for _dex, sid, _slot in new})
+    new_ids = [(dex, sid) for dex, sid, _slot in new]
+    new_icons = {sid: new_art_icon(args.gen10, sid.lower()) for _dex, sid in new_ids}
+    new_icons = {sid: p for sid, p in new_icons.items() if p}
     base_species = list(species)
     species = species + [(dex, fid) for dex, fid, _slot, _base in forms]
     classic = [(dex, sid) for dex, sid, _slot in gen3]
@@ -943,7 +1037,8 @@ def main() -> None:
 
     index: dict[str, dict] = {}
     print(f"species #{FIRST_DEX}-{LAST_DEX}: {len(base_species)} + {len(forms)} forms; "
-          f"Gen 1-3: {len(classic)}")
+          f"Gen 1-3: {len(classic)}; past #{LAST_DEX} with art: "
+          + (", ".join(sid for _dex, sid in new_ids) or "none"))
     dex_of = {sid: dex for dex, sid in species}
     females = [(dex_of[base], fid) for fid, base in FEMALE_SHEETS.items() if base in dex_of]
     # each back's feet row in its pic box: BACK_FEET_ROW less the engine's offset for its slot
@@ -953,12 +1048,15 @@ def main() -> None:
         if base in slots:
             slot_of[fid] = slots[base]
     back_lines = {sid: BACK_FEET_ROW - yo.get(slot, 0) for sid, slot in slot_of.items()}
-    build_battle(args.sheets, dbk, classic + species + females, out_atlas, index, trims, back_lines)
+    build_battle(lambda sid, variant: sheet_image(args, dbk, sid, variant),
+                 classic + species + females + new_ids, out_atlas, index, trims, back_lines)
     # Gen 1-3 too: Gen 3 keeps its own icons for them (src/hooks.lua), Red / Blue / Yellow
     # have none past #151 and draw these on their party page (src/gen1.lua)
-    build_icons(args.icons_dir, classic + species, out_atlas, index, dbk, form_ids)
+    build_icons(args.icons_dir, classic + species + new_ids, out_atlas, index, dbk, form_ids, new_icons)
     # Gen 1-3 (and Unown's letters) are not packed: the RSE Pokedex draws them from the
-    # game's own front pic and entry-animation frame (src/hooks.lua)
+    # game's own front pic and entry-animation frame (src/hooks.lua). The species past #1025
+    # have no cart pic: the Pokedex shows their battle art (atlas.livePic). (Halving their 2x
+    # art for one was tried: it is not drawn on a clean 2x grid, and lost its faces.)
     build_dex_fronts(args.dex_ref, [(d, s) for d, s in species if s not in FEMALE_SHEETS],
                      out_atlas, index)
     # a form with no sheet or icon of its own in the pack reuses its base's
@@ -999,7 +1097,7 @@ def main() -> None:
             with_pm += 1
     print(f"  pack data: {sum(1 for e in index.values() if e.get('fl'))} floating, "
           f"{with_pm}/{len(index)} with metrics")
-    write_index(index, args.out / "data" / "atlas_index.lua", classic + species + females, slots)
+    write_index(index, args.out / "data" / "atlas_index.lua", classic + species + females + new_ids, slots)
     print("wrote", args.out / "data" / "atlas_index.lua")
 
 

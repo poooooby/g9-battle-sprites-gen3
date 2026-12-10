@@ -12,7 +12,7 @@ missing-pic box). The battle pages are build input only: what ships is their col
 - `battle_<variant>_<n>.png`: four variants (`front`, `front_shiny`, `back`, `back_shiny`),
   several pages each. A page holds blocks of uniform `fs × fs` cells; a species' frames sit in
   consecutive cells of one block, and the index records the block's corner (`ox`, `oy`).
-- `party_icons_0.png`: two-frame 32×32 menu icons for #387–1025 and the forms, one page.
+- `party_icons_0.png`: two-frame 32×32 menu icons for #387–1025, the forms and the species past #1025, one page.
 - `dex_fronts_0.png`: the cart-style 64×64 Ruby / Sapphire / Emerald Pokédex pics for #387+
   and the forms, from a pokeemerald-expansion checkout (`graphics/pokemon/<id>/anim_front.png`,
   else `front.png`). A form found under another folder name is listed in `DEX_FRONT_DIRS`;
@@ -35,6 +35,33 @@ python tools/build_atlas.py --sheets <DBK pack>/assets \
     --payload ../national_dex_gen3/data/species \
     --dbk <dbk_data.lua> --icons <icon_data.lua> --icon-atlas <party_icons.png>
 ```
+
+**WoobleDex's species past #1025** (the Generation X starters, #1026–1034 at slots 1301–1309)
+are not in the DBK pack. Their art is read from `--gen10` (default
+`../1SpriteReferences/gen10`), by the species id in lower case:
+`battle-sprites/sheets/<name>-battle-front.png` / `-back.png` (the pack's format: a strip of
+square frames drawn at 2×; `-front-shiny.png` / `-back-shiny.png` if there are shinies) and
+`party-icons/<name>-*.png` (two frames side by side). A species with none of these is left out,
+so an evolution's art is picked up as soon as its files are there (then run
+`tools/front_feet.py --only <ID>` and add its drop to `tools/front_drop.json`). Their dbk stem
+is `gen10:<name>`; every tool finds a sheet through `build_atlas.sheet_path`.
+
+- **Shinies:** a species in `SHINY_FROM` with no shiny sheet borrows a similarly coloured
+  starter's (`tools/shiny_borrow.py`, also runnable alone to preview). Each of its colours moves
+  as the nearest colour (CIELAB) of the reference's front moves in the reference's shiny (in
+  LCh: lightness by the same amount, chroma by the same ratio, hue by the same turn), so the
+  art keeps its shading and the shiny stays a colour-for-colour recolour, as the colour
+  numbers need. Each line borrows its starter's reference, so a family shines alike: the Browt
+  line ← Torchic, the Pombon line ← Charmander, the Gecqua line ← Quaxly (picked from previews).
+- **The evolutions' art** was generated with Sprite Fusion from the fan designs in
+  `1SpriteReferences/gen10/references` (style-reference at size 80 in the starters' style, the
+  direction set for the turned back, animate for a 10-frame idle) and framed into the pack's
+  format: 96×96 frames, the art bottom-centred on row 88. The raw outputs are kept in
+  `1SpriteReferences/gen10/generated/<name>/`. To replace one, overwrite its sheets and icon
+  and rebuild.
+- **Pokédex:** pokeemerald-expansion has no cart pic for them, so the RSE Pokédex shows their
+  battle art (`atlas.livePic`). Halving the 2× art was tried and dropped: it is not drawn on a
+  clean 2× grid, and the faces were lost.
 
 Then pack the battle pages as colour numbers (what the game draws from):
 

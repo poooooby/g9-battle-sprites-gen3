@@ -29,6 +29,22 @@ de Sky**'s DBK "solo sprites", and the underlying sprite and icon art is the
 - **Gen 9:** Smogon Scarlet/Violet Sprite Project Contributors
 - **Sprite Artists & Contributors:** Adrix, Antiant, arinoelle, Aronousqui, AshnixsLaw, AyanoCloud, Azrita, Batin, BR0DE0, Caruban, Creobnil, DanEx, Diegotoon20, dimbly, DPertierra, Ebaru, ekurepu, EricLostie, Esneider, Falcon7, Federico97_ez, flea_alex, Fleimer_, Franark122k, Hellfire_raptor, hexagonereal, HM100, HyperactiveFlummi, iametrine, Involuntary-Twitch, ItsYugen, jinta, justnyxnow, kayzering, KingOfThe-X-Roads, kiriaura, Legitimate Username, localghost, lucasomi, Lucidious89, Lucifer, Luis, Luka S.J., MallowOut, mangalos810, Marty, MCBMechachu, MCH4R1Z4RD, Miguel, MizterBubu, N-Kin, NoelleMBrooks, Nolo33, Noobiess, OldSoulja, OmegalingYT, Pepsiman, PKMarioG, Pokepachito, Poki Papillon, PomPomKing, PumpkinPastel, RadicalCharizard, Regis, RetroNC, Robert, Rod, seleccion, SelenaArmorclaw, SkidMarc25, Snivy101, Sopita_Yorita, SoulWardenInfinity, Tenshi of War, The King, TheAetherPlayer, TheCynicalPoet, Tinkatooni, Turi, Typhlito, uppababy.
 
+### Generation X starters (WoobleDex #1026-1034)
+
+- **Browt and Pombon battle sprites:** BluebirdDxD (<https://www.deviantart.com/bluebirddxd>)
+- **Gecqua's battle sprite and the three party icons:** collected with them; artist not yet
+  identified.
+- **Evolutions (Brumpeak, Bushawk, Bonshin, Baronguard, Tailash, Shengong):** battle sprites,
+  idle animations and party icons generated with Sprite Fusion (<https://www.spritefusion.com>),
+  in the style of the starters' sprites above, then touched up and framed by this project.
+  Designs from fan art:
+  - Brumpeak, Bushawk (the Browt line) and Tailash, Shengong (the Gecqua line): sbg1990
+    (<https://www.deviantart.com/sbg1990>)
+  - Bonshin, Baronguard (the Pombon line): Nooklaus (<https://www.deviantart.com/nooklaus>)
+- **Shinies:** made by this project's build (`tools/shiny_borrow.py`): each colour moved as the
+  nearest colour of Torchic's (the Browt line), Charmander's (the Pombon line) or Quaxly's (the
+  Gecqua line) sprite moves in that starter's own shiny, from the EeveeExpo pack's sheets above.
+
 ### Party Menu & UI Icon Sprites
 
 - **Gen 1-6 Icons:** Alaguesia, harveydentmd

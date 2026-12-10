@@ -95,8 +95,8 @@ def main() -> int:
         stem, slot = dbk.get(sid), slots.get(sid)
         if stem is None or slot is None or (args.only and sid not in args.only):
             continue
-        sheet = args.sheets / "front" / f"{stem}.png"
-        if not sheet.exists():
+        sheet = ba.sheet_path(args, dbk, sid, "front")
+        if sheet is None:
             continue
         rest = fp.rest_gap(sheet, trims.get(sid, {}).get("front"))
         if rest is None:

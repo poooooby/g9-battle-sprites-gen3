@@ -21,6 +21,9 @@ Red to Crystal.
   forms a Pokémon changes into with WoobleDex: Arceus's and Silvally's 17 types, Genesect's Drives,
   Keldeo's Resolute Form, Burmy's cloaks, Deerling's and Sawsbuck's seasons, Furfrou's trims and
   battle forms such as Aegislash's Blade Forme and Ash-Greninja.
+- 🌱 **Generation X starters:** WoobleDex's Browt, Pombon and Gecqua lines are animated too,
+  from Brumpeak and Bushawk to Bonshin, Baronguard, Tailash and Shengong, with party icons and
+  shinies coloured after Torchic's, Charmander's and Quaxly's.
 - 🎒 **Party icons:** for every Pokémon on Red to Crystal, and for #387 onward on FireRed to
   Emerald.
 - 🔄 **Face-to-face battles:** in every game, your Pokémon can show its front instead of its
@@ -117,7 +120,10 @@ only the ones for the game you're playing).
 ## 🪪 Credits
 
 Sprites from the DBK sprite pack and the "icones animados" icon pack, by many artists: see
-[CREDITS.md](CREDITS.md). Animated trainers from Lucidious89's
+[CREDITS.md](CREDITS.md). Browt's and Pombon's battle sprites by
+[BluebirdDxD](https://www.deviantart.com/bluebirddxd); their evolutions made with the Sprite
+Fusion tool after fan designs by [sbg1990](https://www.deviantart.com/sbg1990) and
+[Nooklaus](https://www.deviantart.com/nooklaus). Animated trainers from Lucidious89's
 [Animated Trainer Intros](https://www.pokecommunity.com/threads/animated-trainer-intros-dbk-add-on-v21-1.535934/#post-10927205)
 (built on Luka S.J.'s EBDX); VS screens from Pokémon Essentials v21.1. Ruby / Sapphire / Emerald Pokédex pictures from
 [pokeemerald-expansion](https://github.com/rh-hideout/pokeemerald-expansion). Based on

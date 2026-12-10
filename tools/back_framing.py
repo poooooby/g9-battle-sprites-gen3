@@ -114,8 +114,8 @@ def main() -> int:
         stem = dbk.get(sid)
         if stem is None or (args.only and sid not in args.only):
             continue
-        sheet = args.sheets / "back" / f"{stem}.png"
-        if not sheet.exists():
+        sheet = ba.sheet_path(args, dbk, sid, "back")
+        if sheet is None:
             continue
         refpath = reference_for(args.ref, sid, dex)
         if refpath is None:

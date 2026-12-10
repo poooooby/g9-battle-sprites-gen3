@@ -49,13 +49,36 @@ for _, form in ipairs(forms) do
   end
 end
 
--- every species from #387 and every form has a cart-style Pokedex pic (the RSE Pokedex);
--- Generations 1-3 have none, they show the game's own
+-- every species from #387 to #1025 and every form has a cart-style Pokedex pic (the RSE
+-- Pokedex); Generations 1-3 have none, they show the game's own, and WoobleDex's species past
+-- #1025 have no cart pic, the Pokedex shows their battle art
 for id, rec in pairs(index) do
-  if rec.slot and rec.slot >= 451 then
+  if rec.slot and rec.slot >= 451 and (rec.dex or 0) <= 1025 then
     check(rec.dexpic ~= nil, id .. " has a cart Pokedex pic")
   elseif rec.slot and rec.slot > 0 then
-    check(rec.dexpic == nil, id .. " (Gen 1-3) has no packed Pokedex pic")
+    check(rec.dexpic == nil, id .. " (Gen 1-3, past #1025) has no packed Pokedex pic")
+  end
+end
+
+-- WoobleDex's Generation X starters and their evolutions (tools/build_atlas.py NEW_ART): at their
+-- own slots, with all four battle variants (the shinies borrowed, SHINY_FROM: a sheet of their
+-- own, not the normal one) and an icon; the ones drawn above the pad are lowered onto it
+-- (tools/front_drop.json), the rest stand on it as drawn
+local DROPPED = { BROWT = true, POMBON = true, GECQUA = true, TAILASH = true }
+for id, slot in pairs({ BROWT = 1301, BRUMPEAK = 1302, BUSHAWK = 1303, POMBON = 1304, BONSHIN = 1305,
+                        BARONGUARD = 1306, GECQUA = 1307, TAILASH = 1308, SHENGONG = 1309 }) do
+  local rec = index[id]
+  check(rec ~= nil and rec.slot == slot, id .. " is at slot " .. slot)
+  if rec then
+    for _, v in ipairs({ "front", "front_shiny", "back", "back_shiny" }) do
+      check(rec[v] ~= nil, id .. " has " .. v)
+    end
+    check(rec.front_shiny and rec.front_shiny.frames == rec.front.frames, id .. " shiny front has its frames")
+    check(rec.icon ~= nil, id .. " has an icon")
+    check(rec.ht ~= nil, id .. " has its height")
+    if DROPPED[id] then
+      check(rec.front and rec.front.fy ~= nil, id .. " front is lowered onto the pad (fy)")
+    end
   end
 end
 
