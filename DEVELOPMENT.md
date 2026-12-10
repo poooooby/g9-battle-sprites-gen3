@@ -59,6 +59,12 @@ is `gen10:<name>`; every tool finds a sheet through `build_atlas.sheet_path`.
   format: 96×96 frames, the art bottom-centred on row 88. The raw outputs are kept in
   `1SpriteReferences/gen10/generated/<name>/`. To replace one, overwrite its sheets and icon
   and rebuild.
+- **Middle stages:** Brumpeak and Bonshin were generated at their final stages' size, so they
+  are shrunk to 0.75 in their frames (`tools/shrink_sheet.py <in> <out> 0.75 mode`, about the
+  feet point, every colour one of the sheet's own) to about Tailash's size; the full-size sheets
+  are in `1SpriteReferences/gen10/generated/full_size_sheets`. It shows where a Pokemon is
+  drawn at its own size (FireRed to Emerald, WoobleView); Red to Crystal's MAX DETAIL fits
+  anything bigger than the picture box to the box, so there both still fill it.
 - **Pokédex:** pokeemerald-expansion has no cart pic for them, so the RSE Pokédex shows their
   battle art (`atlas.livePic`). Halving the 2× art was tried and dropped: it is not drawn on a
   clean 2× grid, and the faces were lost.

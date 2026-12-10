@@ -18,6 +18,7 @@ tools/back_fit.json
 tests/back_framing_coverage_test.lua
 tools/front_anchor.py
 tools/front_feet.py
+tools/shrink_sheet.py
 tools/front_pose.py
 tools/front_drop.json
 tests/front_pose_test.py
