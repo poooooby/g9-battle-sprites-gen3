@@ -240,6 +240,25 @@ function Atlas.frontLayout(cell, dy)
   return 1, ox, oy, xmin, xmax, ymin, ymax
 end
 
+--- Where a front pic's frame goes in the PIC_BOX box off the battle screen (Pokedex, summary,
+--- PC ...): scale `s` and the frame's top-left `ox`, `oy`, in box px. 1:1 with the game's pixels,
+--- shrunk only when the ART would overflow the box: the art's union over the whole animation
+--- (ux0..uy1), not the frame. The pack's 96 px frames (Gen 7 on, WoobleDex's Generation X) are
+--- mostly empty margin, so fitting the frame drew those at two thirds, floating above the box's
+--- bottom (a Rowlet 21 px tall beside a 38 px Charmander). Centred on the frame's centre (where
+--- the pack centres its art), the art's bottom on the box's bottom. A cell with no art box is
+--- fitted by its frame, as before. Red to Crystal's `boxFrame` already places the art box. Pure.
+function Atlas.boxLayout(cell)
+  local fs = cell.fs or PIC_BOX
+  local x0, x1 = tonumber(cell.ux0) or 0, tonumber(cell.ux1) or fs
+  local y0, y1 = tonumber(cell.uy0) or 0, tonumber(cell.uy1) or fs
+  local half = fs / 2
+  local w = 2 * math.max(half - x0, x1 - half, 1)
+  local h = math.max(y1 - y0, 1)
+  local s = math.min(1, PIC_BOX / w, PIC_BOX / h)
+  return s, PIC_BOX / 2 - s * half, PIC_BOX - s * y1
+end
+
 -- ------- colour numbers (tools/build_numbers.py) ------------------------------------------
 -- The battle art ships as colour numbers: each species' animation (normal + shiny) once, as a
 -- greyscale strip of numbers in a shard (assets/numbers/num_<n>.png, the number in red), its real
@@ -940,8 +959,10 @@ function Atlas.new(mod, load)
       ls, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(lc, wide, nil, nil, gdy)
       s = ls / (w / fw)
     else
-      s = math.min(1, PIC_BOX / w, PIC_BOX / h)
-      ox, oy = (PIC_BOX - w * s) / 2, PIC_BOX - h * s
+      -- fitted by the art, not the frame (Atlas.boxLayout); `src` may be a reduced copy
+      local ls
+      ls, ox, oy = Atlas.boxLayout(cell)
+      s = ls / (w / fw)
     end
     -- px; bigger than the box only for a back pic whose animation needs the room. newCanvas
     -- takes its size in DPI-scaled units (LOVE 11): the box's own size, `dpi` times the pixels,
@@ -1024,12 +1045,13 @@ function Atlas.new(mod, load)
       })
     elseif dexHd then
       -- the Pokedex and the summary: the whole frame at window resolution, fitted to the box exactly as the
-      -- plain pic above is (whose canvas stays the stand-in), standing on the box's bottom-centre
+      -- plain pic above is (whose canvas stays the stand-in): the art's bottom-centre on the box's
+      -- (Atlas.boxLayout)
       local spec = {
         texture = img, quad = quad,
         lowPivot = { PIC_BOX / 2, PIC_BOX },
-        pivot = { fs / 2, fs },
-        scale = math.min(1, PIC_BOX / fs),
+        pivot = { fs / 2, tonumber(cell.uy1) or fs },
+        scale = (Atlas.boxLayout(cell)),
       }
       dexHd.tag(canvas, spec)
       self.dexSpecs[canvas] = spec

@@ -231,5 +231,27 @@ do
   check(b1 == b0 + 2, "a back is lowered by its shift")
 end
 
+-- off the battle screen (Atlas.boxLayout): fitted by the art, not the frame
+do
+  -- Torchic: a tight 46 px frame, the art 6-40 x 0-46: 1:1, as before
+  local s, ox, oy = Atlas.boxLayout({ fs = 46, ux0 = 6, uy0 = 0, ux1 = 40, uy1 = 46 })
+  check(s == 1 and near(ox, 9) and near(oy, 18), "a tight frame: 1:1 on the box bottom (" .. s .. ", " .. ox .. ", " .. oy .. ")")
+  -- Browt: a 96 px frame, the art 27-68 x 26-70: 1:1 (was 2/3), the art's bottom on the box's
+  s, ox, oy = Atlas.boxLayout({ fs = 96, ux0 = 27, uy0 = 26, ux1 = 68, uy1 = 70 })
+  check(s == 1, "a small creature in a 96 px frame is not shrunk (s = " .. s .. ")")
+  check(near(ox, 32 - 48), "...the frame's centre on the box's (ox = " .. ox .. ")")
+  check(near(oy + 70 * s, 64), "...the art's bottom on the box's bottom (oy = " .. oy .. ")")
+  check(near(oy + 26 * s, 20), "...its top inside the box")
+  -- Charizard: the art 89 x 91 in a 91 px frame: shrunk to the box by its height
+  s, ox, oy = Atlas.boxLayout({ fs = 91, ux0 = 1, uy0 = 0, ux1 = 90, uy1 = 91 })
+  check(near(s, 64 / 91), "a big creature is shrunk to fit (s = " .. s .. ")")
+  -- an art box off centre: the wider half decides, so nothing is cut at either side
+  s, ox = Atlas.boxLayout({ fs = 96, ux0 = 0, uy0 = 40, ux1 = 60, uy1 = 80 })
+  check(near(s, 64 / 96) and near(ox + 0 * s, 0), "an art box reaching the frame's edge is fitted by its wider half")
+  -- no art box: the frame, as before
+  s, ox, oy = Atlas.boxLayout({ fs = 96 })
+  check(near(s, 64 / 96) and near(ox, 0) and near(oy, 0), "a cell with no art box is fitted by its frame")
+end
+
 print(string.format("%d/%d checks passed (atlas back layout)", passed, passed + failed))
 if failed > 0 then os.exit(1) end

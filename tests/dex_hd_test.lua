@@ -43,6 +43,8 @@ local index = { species = {
     dexpic = { page = 0, x = 128, y = 0 } },
   MOVER = { dex = 389, slot = 453, front = { sheet = 0, start = 0, fs = 96, cols = 10, frames = 4, ox = 0, oy = 0 } },
   SMALL = { dex = 388, slot = 452, front = { sheet = 0, start = 0, fs = 48, cols = 10, frames = 1, ox = 0, oy = 0 } },
+  ARTBOX = { dex = 391, slot = 455, front = { sheet = 0, start = 0, fs = 96, cols = 10, frames = 1, ox = 0, oy = 0,
+                                               ux0 = 27, uy0 = 26, ux1 = 68, uy1 = 70 } },
   PIKACHU = { dex = 25, slot = 25, front = { sheet = 0, start = 0, fs = 96, cols = 10, frames = 4, ox = 0, oy = 0 } },
 } }
 local function newAtlas()
@@ -74,6 +76,11 @@ do
   check(hd.tags[small] and hd.tags[small].scale == 1, "a frame smaller than the box is not enlarged")
   local summary = atlas.picFrame(451, "front", atlas.cell(451, "front"), 0, false, "summary")
   check(hd.tags[summary] and hd.tags[summary].scale == spec.scale, "a summary pic is tagged the same way")
+  -- a frame with its art box (every cell the build writes): fitted by the art, its bottom on the box's
+  local boxed = atlas.picFrame(455, "front", atlas.cell(455, "front"), 0, false, "dex")
+  local bs = hd.tags[boxed]
+  check(bs and bs.scale == 1, "a small creature in a 96 px frame is drawn 1:1 (" .. tostring(bs and bs.scale) .. ")")
+  check(bs and bs.pivot[1] == 48 and bs.pivot[2] == 70, "...standing on its art's bottom-centre")
   local rse = atlas.picFrame(451, "front", atlas.cell(451, "front"), 0, false)
   check(hd.tags[rse] ~= nil, "...and one asked for with no kind (Emerald's summary)")
   local battle = atlas.picFrame(451, "front", atlas.cell(451, "front"), 0, true)

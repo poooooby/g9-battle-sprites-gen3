@@ -158,7 +158,10 @@ first). In battle, fronts and backs are drawn at full size in a canvas that may 
 cut by the canvas; a small wrap on `love.graphics.draw` points the engine's draw at that
 canvas's centre. If the wrap can't be installed (or `BACK_WIDE = false`), a giant is reduced just
 far enough to keep 70% of its width in view. Other screens (Pokédex, summary, PC) get the
-fit-to-box pic. Animation runs at 8 frames per second; battlers of one species share one clock.
+fit-to-box pic (`Atlas.boxLayout`): 1:1, shrunk only when the ART (the cell's `ux0..uy1`, its
+union over the animation) would overflow the box, the art's bottom on the box's bottom. Fitting
+the frame instead drew every 96 px frame (Gen 7 on, the Generation X starters: mostly empty
+margin) at two thirds, floating; the WoobleView "dex" tag uses the same scale and feet. Animation runs at 8 frames per second; battlers of one species share one clock.
 
 With WoobleView, battle pics are drawn at window resolution and `data/sprite_scale.lua`
 tunes each Pokémon's front and back size and offset by hand (edit and restart, no rebuild).
