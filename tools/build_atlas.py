@@ -440,12 +440,21 @@ FRONT_NUDGE = {
 # standing on the pad.
 _hand_file = ROOT / "tools" / "front_hand.json"
 FRONT_HAND = json.loads(_hand_file.read_text(encoding="utf-8")) if _hand_file.exists() else {}
+# The same for the backs (tools/back_hand.json, px, positive = down): added to the back cell's
+# feet line `bfl`, so the Pokemon moves by it at any size.
+_back_hand_file = ROOT / "tools" / "back_hand.json"
+BACK_HAND = json.loads(_back_hand_file.read_text(encoding="utf-8")) if _back_hand_file.exists() else {}
+
+
+def hand_px(table: dict, sid: str) -> int:
+    """A hand-judged height: the species' own, else (a female sheet) its species'."""
+    return int(table.get(sid, table.get(FEMALE_SHEETS.get(sid, ""), 0)))
 
 
 def front_fy(sid: str) -> int:
     """The front cell's whole drop: FRONT_DROP + FRONT_RAISE + FRONT_NUDGE + FRONT_HAND (0 = none)."""
     return int(FRONT_DROP.get(sid, 0) + FRONT_RAISE.get(sid, 0) + FRONT_NUDGE.get(sid, 0)
-               + FRONT_HAND.get(sid, 0))
+               + hand_px(FRONT_HAND, sid))
 
 
 BACK_SCALES = (1.0, 1.5, 2.0)   # the clean steps a back sprite may be upscaled by (2 px art pixels -> 2/3/4 px)
@@ -595,7 +604,7 @@ def build_battle(find, species: list[tuple[int, str]],
                     rest = fp.rest_bottom(kept)
                     if rest is not None:
                         cell["bfr"] = int(rest)
-                        cell["bfl"] = int((back_lines or {}).get(sid, BACK_FEET_ROW))
+                        cell["bfl"] = int((back_lines or {}).get(sid, BACK_FEET_ROW)) + hand_px(BACK_HAND, sid)
                     # the back art's size against the same species' front art (resting body
                     # heights): gen3-hd-sprites draws the back at this scale so a Pokemon is the same
                     # size from both sides, before realism and perspective (BACK_NORM_LIMITS)

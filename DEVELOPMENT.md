@@ -112,7 +112,9 @@ Output is deterministic: the same inputs give identical bytes. Supporting tools:
   `--tops` list sprites dipping into the player's HP box or going above the window.
 - Backs stand on the player pad's middle (y 119, partly under the text box as on the cart), at
   their own size: the build writes each back cell's resting feet row `bfr` and its feet line in
-  the pic box `bfl` (`BACK_FEET_ROW` less the engine's per-species back offset). Ruby / Sapphire
+  the pic box `bfl` (`BACK_FEET_ROW` less the engine's per-species back offset, plus the height
+  judged by eye on a review page of every back, `tools/back_hand.json`, px, positive = down; a
+  female sheet takes its species' value, here and in `front_hand.json`). Ruby / Sapphire
   draw the player's pic 4 px higher; `Atlas.backShift` adds them back at runtime. A tall back is
   left to WoobleView's Battle Fit. (`tools/back_framing.py` and `tools/back_fit.py`, the old
   cart framing, are no longer used by the build.)

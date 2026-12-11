@@ -24,6 +24,7 @@ tools/front_drop.json
 tests/front_pose_test.py
 tools/front_anchor.json
 tools/front_hand.json
+tools/back_hand.json
 tools/build_dist.py
 tools/build_numbers.py
 tests/numbers_test.lua

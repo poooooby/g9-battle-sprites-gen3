@@ -21,7 +21,9 @@ for id, rec in pairs(index) do
       check(c.ux0 and c.ux0 <= c.cx0 and c.ux1 >= c.cx1 and c.uy0 <= c.cy0 and c.uy1 >= c.cy1,
         id .. " " .. variant .. ": the animation's box contains the body's")
       check(c.bfr and c.bfr > 0 and c.bfr <= c.fs, id .. " " .. variant .. " has its feet row in the frame")
-      check(c.bfl and c.bfl >= 30 and c.bfl <= 80, id .. " " .. variant .. " has a feet line in the box, got "
+      -- (67 less the engine's offset, plus a hand-judged height, tools/back_hand.json: Roaring
+      -- Moon's is 16 px down, row 83; the canvas grows up to 96 px past the box)
+      check(c.bfl and c.bfl >= 20 and c.bfl <= 100, id .. " " .. variant .. " has a feet line in the box, got "
         .. tostring(c.bfl))
       check(c.bt == nil and c.bs == nil, id .. " " .. variant .. " has no cart framing left")
       check(c.bn == nil or (c.bn >= 0.67 and c.bn <= 1.5), id .. " " .. variant .. " back/front match within limits")
