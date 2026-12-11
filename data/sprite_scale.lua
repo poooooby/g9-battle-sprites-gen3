@@ -997,4 +997,5 @@ return {
   CRAMORANT_GORGING = { height = 1.280 },  -- 1.02 m, height, conf 0.72
   CRAMORANT_GULPING = { height = 1.054 },  -- 0.84 m, height, conf 0.73
   EISCUE_NOICE = { height = 1.074 },  -- 1.50 m, height, conf 0.77
+  TERAPAGOS_TERASTAL = { height = 1.302 },  -- 0.39 m, height, conf 0.93
 }

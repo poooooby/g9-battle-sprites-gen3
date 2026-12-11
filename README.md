@@ -20,7 +20,7 @@ Red to Crystal.
 - 🌍 **Forms included:** regional and alternate forms, female looks, all 28 Unown letters, and the
   forms a Pokémon changes into with WoobleDex: Arceus's and Silvally's 17 types, Genesect's Drives,
   Keldeo's Resolute Form, Burmy's cloaks, Deerling's and Sawsbuck's seasons, Furfrou's trims and
-  battle forms such as Aegislash's Blade Forme and Ash-Greninja.
+  battle forms such as Aegislash's Blade Forme, Ash-Greninja and Terapagos's Terastal Form.
 - 🌱 **Generation X starters:** WoobleDex's Browt, Pombon and Gecqua lines are animated too,
   from Brumpeak and Bushawk to Bonshin, Baronguard, Tailash and Shengong, with party icons and
   shinies coloured after Torchic's, Charmander's and Quaxly's.
