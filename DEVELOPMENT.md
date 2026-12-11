@@ -104,7 +104,10 @@ Output is deterministic: the same inputs give identical bytes. Supporting tools:
 - Fronts stand on the enemy pad's middle (y 66): `tools/front_feet.py --write` ->
   `tools/front_drop.json` (grounded species floating 4 px or more are lowered), then
   `tools/front_anchor.py write` -> `tools/front_anchor.json` (those resting too low are raised);
-  `FRONT_NUDGE` in `tools/build_atlas.py` holds hand nudges. All of it is baked into the front
+  `FRONT_NUDGE` in `tools/build_atlas.py` holds hand nudges, and `tools/front_hand.json` the
+  heights judged by eye one by one on a review page of every enemy front (px, positive = down; the
+  flyers first, as the anchor raised hovering ones onto the pad). Both stack on the drop and raise,
+  which are measured without them, so a rerun keeps them. All of it is baked into the front
   cell's drop `fy`, so it holds with and without WoobleView. `front_feet.py --dips` /
   `--tops` list sprites dipping into the player's HP box or going above the window.
 - Backs stand on the player pad's middle (y 119, partly under the text box as on the cart), at

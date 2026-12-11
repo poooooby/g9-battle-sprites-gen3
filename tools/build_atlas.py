@@ -434,11 +434,18 @@ FRONT_NUDGE = {
     "GLIMMET": -6, "TADBULB": -8, "CHI_YU": -4, "KYOGRE": -4, "IGGLYBUFF": -4, "KINGDRA": 4,
     "TERAPAGOS": -1,  # lowered onto the line (front_drop.json), its stomp dipped into the HP box
 }
+# Heights judged by eye one by one on the battle screen (px, positive = down), on top of the drop
+# and the raise: tools/front_hand.json. First the flyers and floaters: tools/front_anchor.py raises
+# anything resting below the platform centre onto it, flyers too, so hovering species ended up
+# standing on the pad.
+_hand_file = ROOT / "tools" / "front_hand.json"
+FRONT_HAND = json.loads(_hand_file.read_text(encoding="utf-8")) if _hand_file.exists() else {}
 
 
 def front_fy(sid: str) -> int:
-    """The front cell's whole drop: FRONT_DROP + FRONT_RAISE + FRONT_NUDGE (0 = none)."""
-    return int(FRONT_DROP.get(sid, 0) + FRONT_RAISE.get(sid, 0) + FRONT_NUDGE.get(sid, 0))
+    """The front cell's whole drop: FRONT_DROP + FRONT_RAISE + FRONT_NUDGE + FRONT_HAND (0 = none)."""
+    return int(FRONT_DROP.get(sid, 0) + FRONT_RAISE.get(sid, 0) + FRONT_NUDGE.get(sid, 0)
+               + FRONT_HAND.get(sid, 0))
 
 
 BACK_SCALES = (1.0, 1.5, 2.0)   # the clean steps a back sprite may be upscaled by (2 px art pixels -> 2/3/4 px)
