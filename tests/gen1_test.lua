@@ -1,6 +1,6 @@
 -- Run from the mod root: luajit tests/gen1_test.lua
 -- Gen 1 (Red / Blue / Yellow): species ids to atlas keys, the fit-to-box frames (size, feet,
--- floaters, the pack's metrics, shadows, mirroring), the options, the battle hooks (the frame
+-- floaters, shadows, mirroring), the options, the battle hooks (the frame
 -- in the battler's sprite, the Tower ghost left alone, the scale, Transform) and the screen
 -- wraps (never wrapped twice, wrapped again when another mod replaces one).
 local passed, failed = 0, 0
@@ -52,7 +52,9 @@ local Atlas = dofile("src/atlas.lua")
 local index = dofile("data/atlas_index.lua")
 local atlas = Atlas.new({ path = "x", log = { warn = function() end } },
   function(path) return path == "data/atlas_index.lua" and index or nil end)
+local Classic = dofile("src/classic.lua")
 local Gen1 = dofile("src/gen1.lua")
+Gen1.use(Classic)
 
 -- ids to keys
 check(atlas.keyFor("CHARIZARD") == 6, "CHARIZARD is slot 6")
@@ -65,8 +67,8 @@ check(atlas.keyFor("NIDORAN_F") == 29 and atlas.keyFor("MR_MIME") == 122, "the G
 check(atlas.femaleKey(atlas.keyFor("MEOWSTIC")) == -atlas.keyFor("MEOWSTIC"), "Meowstic's female sheet")
 check(atlas.femaleKey(6) == nil, "no female sheet for Charizard")
 local data = { pokemon = { CHARIZARD_MEGA_X = { dex = 6, baseSpecies = "CHARIZARD" }, TURTWIG = { dex = 387 } } }
-check(Gen1.keyOf(atlas, data, "CHARIZARD_MEGA_X") == 6, "keyOf reads the record's base species")
-check(Gen1.keyOf(atlas, data, "TURTWIG") == 451, "keyOf: a National Dex species")
+check(Classic.keyOf(atlas, data, "CHARIZARD_MEGA_X") == 6, "keyOf reads the record's base species")
+check(Classic.keyOf(atlas, data, "TURTWIG") == 451, "keyOf: a National Dex species")
 
 -- the last sprite draw of a boxFrame call (not its shadow)
 local function lastDraw() return draws[#draws] end
@@ -91,50 +93,33 @@ do
   local d = lastDraw()
   local cw, ch = cell.ux1 - cell.ux0, cell.uy1 - cell.uy0
   check(d.kx < 1 and math.max(cw, ch) * d.kx <= 56.001, "a giant is shrunk to fit (" .. d.kx .. ")")
-  draws = {}
-  atlas.boxFrame(1, "front", 0, 56, 56, { divisor = 2 })
-  check(lastDraw().kx == 0.5, "SPRITE SIZE NORMAL halves it")
 end
--- floaters, the pack's metrics, shadows, mirror, silhouette
+-- floaters, shadows, mirror, silhouette
 do
-  local bat = 41                       -- Zubat: floats
-  check(atlas.info(bat).fl == true, "Zubat floats")
-  draws = {}
-  atlas.boxFrame(bat, "front", 0, 56, 56)
-  local batGround = lastDraw().y
-  draws = {}
-  atlas.boxFrame(bat, "front", 0, 56, 56, { float = true })
-  check(lastDraw().y < batGround, "a floater is lifted off the ground")
-  check(atlas.boxFrame(1, "front", 0, 56, 56, { float = true }) == atlas.boxFrame(1, "front", 0, 56, 56),
-    "a grounded species is not (the same frame)")
-  -- Haunter: lifted by its own share of its height (tools/build_atlas.py FLOAT_LIFTS), not 35%
-  local ghost = 93
-  local cell = atlas.cell(ghost, "front")
-  local ch = cell.uy1 - cell.uy0
-  check(atlas.info(ghost).fl == 0.07, "Haunter's own lift share is in the index")
-  draws = {}
-  atlas.boxFrame(ghost, "front", 0, 56, 56)
-  local ghostGround = lastDraw().y
-  draws = {}
-  atlas.boxFrame(ghost, "front", 0, 56, 56, { float = true })
-  -- (src/atlas.lua boxFrame: the box's free rows less the lift, rounded down; 35% would be 17 px)
-  local s = math.min(1, 56 / (cell.ux1 - cell.ux0), 56 / ch)
-  local free = 56 - math.floor(ch * s + 0.5)
-  local lift = free - math.floor(free - math.max(2, math.floor(ch * 0.07 + 0.5)) * s)
-  check(lift == 4 and ghostGround - lastDraw().y == lift, "a floater with its own share is lifted by that share")
-  local key = 16                       -- Pidgey: a Flying type drawn standing, has metrics
-  check(atlas.info(key).fl == nil and type(atlas.info(key).pm) == "table",
-    "Pidgey stands (FLOAT_STANDS) and its pack metrics are in the index")
-  draws = {}
-  atlas.boxFrame(key, "front", 0, 56, 56)
-  local ground, groundX = lastDraw().y, lastDraw().x
-  check(atlas.boxFrame(key, "front", 0, 56, 56, { float = true }) == atlas.boxFrame(key, "front", 0, 56, 56),
-    "FLOATERS leaves a standing flyer on the ground")
-  draws = {}
-  atlas.boxFrame(key, "front", 0, 56, 56, { anchor = "pack" })
-  -- Pidgey: fx 3 in the pack's units is 3 sheet px at its front scale, less half the margin
-  -- its union trimmed (1 px): 2.5 to the right; fy 2 is clamped by the box's bottom
-  check(lastDraw().x == groundX + 3 and lastDraw().y == ground, "PACK moves it by the pack's metrics")
+  -- how far off the box's bottom a species' art is drawn, and how far its share should lift it
+  -- (a 58 px box: one no other check has drawn, so the frame is rendered, not taken from the cache)
+  local B = 58
+  local function lifted(key, share)
+    local cell = atlas.cell(key, "front")
+    local cw, ch = cell.ux1 - cell.ux0, cell.uy1 - cell.uy0
+    local s = math.min(1, B / cw, B / ch)
+    draws = {}
+    atlas.boxFrame(key, "front", 0, B, B)
+    local free = B - math.floor(ch * s + 0.5)
+    local top = lastDraw().y + cell.uy0 * s
+    local want = share and free - math.max(0, math.floor(free - math.max(2, math.floor(ch * share + 0.5)) * s)) or 0
+    return math.floor(free - top + 0.5), want
+  end
+  check(atlas.info(41).fl == true, "Zubat floats")
+  local got, want = lifted(41, 0.35)
+  check(want > 0 and got == want, "a floater is lifted off the ground by 35% of its height (" .. got .. " px)")
+  check(lifted(1) == 0, "a grounded species is not")
+  -- Haunter: by its own share of its height (tools/build_atlas.py FLOAT_LIFTS)
+  check(atlas.info(93).fl == 0.07, "Haunter's own lift share is in the index")
+  got, want = lifted(93, 0.07)
+  check(want == 4 and got == 4, "a floater with its own share is lifted by that share")
+  check(atlas.info(16).fl == nil and lifted(16) == 0, "Pidgey, a Flying type drawn standing (FLOAT_STANDS), stands")
+  check(atlas.info(16).pm == nil or atlas.info(16).pm.fx == nil, "the index keeps only the shadow of the pack's metrics")
   draws = {}
   atlas.boxFrame(1, "back", 0, 64, 64, { shadow = true })
   check(#draws == 2 and draws[1].img ~= draws[2].img, "a shadow is drawn first, under the Pokemon")
@@ -165,33 +150,31 @@ end
 -- the options
 do
   local opts = {}
-  Gen1.options = function(key) return opts[key] end
+  atlas.option = function(key) return opts[key] end
   NOW = 0.5
   local still = atlas.boxFrame(1, "front", 0, 56, 56)
-  check(Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56) ~= still, "animated: a later frame at 0.5 s")
+  check(Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56) ~= still, "animated: a later frame at 0.5 s")
+  check(Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56) == atlas.boxFrame(1, "front", 4, 56, 56),
+    "8 frames a second, as on FireRed to Emerald")
   opts.animate_sprites = false
-  check(Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56) == still, "ANIMATE off: the first frame")
+  check(Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56) == still, "ANIMATE off: the first frame")
   opts.animate_sprites = nil
-  opts.sprite_size = 3
-  draws = {}
-  Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56)
-  check(math.abs(lastDraw().kx - 1 / 3) < 1e-9, "SPRITE SIZE SMALL: a third")
-  opts.sprite_size = nil
+  -- a value saved for an option that is gone changes nothing
+  local now = Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56)
+  for k, v in pairs({ sprite_size = 3, sprite_fps = 24, sprite_anchor = 1, sprite_float = false,
+                      battle_shadows = false, summary_size = 25, sprite_shiny = false, party_icons = false }) do opts[k] = v end
+  check(Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56) == now, "a removed option's saved value is ignored")
   local shinyMon = { species = "BULBASAUR", shiny = true }
-  check(Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56, shinyMon)
-        ~= Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56), "a shiny gets its shiny art")
-  opts.sprite_shiny = false
-  check(Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56, shinyMon)
-        == Gen1.frame(atlas, data, "BULBASAUR", "front", 56, 56), "SHINY ART off: the normal art")
-  opts.sprite_shiny = nil
-  check(Gen1.frame(atlas, data, "NOT_A_SPECIES", "front", 56, 56) == nil, "nil for a species without art")
+  check(Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56, shinyMon)
+        ~= Classic.frame(atlas, data, "BULBASAUR", "front", 56, 56), "a shiny gets its shiny art")
+  check(Classic.frame(atlas, data, "NOT_A_SPECIES", "front", 56, 56) == nil, "nil for a species without art")
   NOW = nil
 end
 
 -- the battle hooks
 do
   local opts = {}
-  Gen1.options = function(key) return opts[key] end
+  atlas.option = function(key) return opts[key] end
   local BattleState = {}
   local layerSprites
   function BattleState:drawPicsLayer() layerSprites = { self.enemy and self.enemy.sprite, self.player and self.player.sprite } end
@@ -221,13 +204,20 @@ do
   battle:drawPicsLayer()
   local mewKey = atlas.keyFor("MEW")
   check(type(layerSprites[2]) == "table"
-        and layerSprites[2] == Gen1.frame(atlas, data, "MEW", "back", 64, 64, battle.player.mon,
-                                          { shadow = true, mirror = false }),
+        and layerSprites[2] == Classic.frame(atlas, data, "MEW", "back", 64, 64, battle.player.mon,
+                                          { shadow = true }),
         "a Transformed Pokemon shows the species it copied (" .. tostring(mewKey) .. ")")
   -- BATTLE SPRITES off: the game's pics back
   opts.enable_battle_sprites = false
   battle:drawPicsLayer()
   check(layerSprites[1] == "front/pidgey.png", "BATTLE SPRITES off: the game's own pic")
+  check(BattleState.resolveBattleScale(data, "back", nil, "BULBASAUR") == 2, "... at the game's scale")
+  local newer = { data = data, drawPicsLayer = BattleState.drawPicsLayer,
+    enemy = { sprite = "placeholder.png", mon = { species = "TURTWIG" } },
+    player = { sprite = "placeholder.png", mon = { species = "CHARIZARD_MEGA_X" }, isPlayer = true } }
+  newer:drawPicsLayer()
+  check(type(layerSprites[1]) == "table" and type(layerSprites[2]) == "table",
+    "... but ours for a species or a form the game has no pic for, as on FireRed to Emerald")
   opts.enable_battle_sprites = nil
 
   -- WoobleView: each battle frame is tagged with its full frame, anchored on the feet
@@ -257,7 +247,7 @@ do
   check(foe and math.abs(foe.scale - want) < 1e-9 and math.abs(foe.scale - fd.kx) > 1e-3,
         "the foe's size is its species', not the box's")
   -- (the species it shows: a Transform above left it copying another)
-  local mineKey = Gen1.keyOf(atlas, battle.data, battle.player.__woobleAs or battle.player.mon.species)
+  local mineKey = Classic.keyOf(atlas, battle.data, battle.player.__woobleAs or battle.player.mon.species)
   local bcell = mineKey and atlas.cell(mineKey, "back")
   local mineWant = bcell and atlas.battleSize(mineKey, bcell, true) * Atlas.GB_UNIT
   check(mine and mineWant and math.abs(mine.scale - mineWant) < 1e-9, "and the player's back's")
@@ -321,7 +311,7 @@ end
 
 -- the screen wraps: once each, and again over another mod's replacement
 do
-  Gen1.options = nil
+  atlas.option = nil
   package.loaded["src.ui.SummaryMenu"] = { draw = function(self) self.drawn = self.sprite end }
   package.loaded["src.ui.PartyMenu"] = { drawIcon = function() return "game's icon" end }
   local done = Gen1.installScreens(atlas)
@@ -350,10 +340,10 @@ do
   check(Party.drawIcon({ data = data }, { species = "TURTWIG", isEgg = true }, 0, 0) == "game's icon", "an egg keeps the game's")
 end
 
--- party icons: ours for every Pokemon with PARTY ICONS on; the game's own with it off
+-- party icons: ours for every Pokemon
 do
   local opts = {}
-  Gen1.options = function(key) return opts[key] end
+  atlas.option = function(key) return opts[key] end
   local Party = package.loaded["src.ui.PartyMenu"]
   data.pokemon.CHIKORITA = { dex = 152 }
   draws = {}
@@ -362,27 +352,26 @@ do
   draws = {}
   Party.drawIcon({ data = data }, { species = "CHIKORITA" }, 0, 0)
   check(#draws == 1, "Chikorita (#152, none in the game) gets ours")
-  opts.party_icons = false
-  check(Party.drawIcon({ data = data }, { species = "PIKACHU" }, 0, 0) == "game's icon", "PARTY ICONS off: the game's")
-  check(Party.drawIcon({ data = data }, { species = "CHIKORITA" }, 0, 0) == "game's icon", "PARTY ICONS off: the game's for #152 too")
-  Gen1.options = nil
+  local meowstic = { species = "MEOWSTIC", gender = "female" }
+  draws = {}
+  Party.drawIcon({ data = data }, meowstic, 0, 0)
+  check(#draws == 1 and draws[1].quad == atlas.icon(atlas.keyFor("MEOWSTIC")).quads[0],
+    "a female with a sheet of her own: the species' icon")
+  atlas.option = nil
 end
 
--- the HD party screen (with PARTY ICONS on): a 640x576 page drawn at 4x, the anchors held, and a classic screen pushed
+-- the party page: a 640x576 page drawn at 4x, the anchors held, and a classic screen pushed
 -- over it dressed for the same page
 do
   local opts = {}
-  Gen1.options = function(key) return opts[key] end
+  atlas.option = function(key) return opts[key] end
   local PartyMenu = { draw = function() end, sgbPalettes = function() return { { x = 1, y = 2, w = 3, h = 4 } } end }
   PartyMenu.__index = PartyMenu
   local StateStack = {}
   function StateStack:push(state) self.states[#self.states + 1] = state end
   check(Gen1.installPartyScreen(PartyMenu, StateStack), "party screen installed")
-  opts.party_icons = false
-  check(select(1, PartyMenu.uiSize()) == 160 and PartyMenu.holdsUIAnchors == nil, "PARTY ICONS off: the game's 160x144 page")
-  opts.party_icons = nil
   local w, h = PartyMenu.uiSize()
-  check(w == 640 and h == 576 and PartyMenu.holdsUIAnchors ~= nil, "PARTY ICONS on (default): a 640x576 page, anchors held")
+  check(w == 640 and h == 576 and PartyMenu.holdsUIAnchors ~= nil, "a 640x576 page, anchors held")
   check(PartyMenu.isWideBattleLayout() and PartyMenu.wantsFillScale(), "... a wide page that fills the window")
   local z = PartyMenu.sgbPalettes({}, {})[1]
   check(z.x == 4 and z.y == 8 and z.w == 12 and z.h == 16, "its colour zones take the 4x")
@@ -399,9 +388,7 @@ do
   love.graphics.scale = function(k) sx = sx * k end
   box:draw()
   check(drawnAt == 4, "... and drawn at 4x")
-  opts.party_icons = false
-  check(select(1, box.uiSize()) == 160, "... and back to its own size with PARTY ICONS off")
-  Gen1.options = nil
+  atlas.option = nil
 end
 
 -- colour: where the colour pass would recolour, the art is in the four shades and not marked true
@@ -480,7 +467,7 @@ end
 -- playing now, front or back, shiny; nothing for any other request or with BATTLE SPRITES off
 do
   local opts = {}
-  Gen1.options = function(key) return opts[key] end
+  atlas.option = function(key) return opts[key] end
   local ex = Gen1.exports(atlas, function() return data end)
   local mon = { species = "BULBASAUR" }
   local cell = atlas.cell(1, "front")
@@ -502,7 +489,9 @@ do
   check(ex.monPic({ natural = true, side = "front", mon = { species = "BULBASAUR", isEgg = true } }) == nil, "monPic: an egg, nil")
   opts.enable_battle_sprites = false
   check(ex.monPic({ natural = true, side = "front", mon = mon }) == nil, "monPic: BATTLE SPRITES off, nil")
-  Gen1.options = nil
+  check(ex.monPic({ natural = true, side = "front", mon = { species = "TURTWIG" } }) ~= nil,
+    "... but ours for a species the game has no pic for")
+  atlas.option = nil
 end
 
 print(string.format("%d/%d checks passed (g9-battle-sprites-gen3 gen 1)", passed, passed + failed))

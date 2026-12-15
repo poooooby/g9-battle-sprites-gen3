@@ -1,7 +1,7 @@
 -- Gen 2 (Gold / Silver / Crystal): the atlas art on the game's own screens.
 --
--- The same art, options and fitting as Red / Blue / Yellow (src/gen1.lua: Gen1.frame, the
--- options, the exports), on Gold's screens. Those differ from Gen 1's in three ways:
+-- The same art, options and fitting as Red / Blue / Yellow (src/classic.lua), on Gold's screens.
+-- Those differ from Gen 1's in three ways:
 --
 --   * every screen asks a method for its pic (BattleState:pic, SummaryMenu:picFor ...), which
 --     is handed back as (image, trueColor), so each is wrapped where it asks;
@@ -35,11 +35,8 @@ local FRONT_BOX = 56         -- the 7x7-tile front pic box
 local BACK_BOX = 48          -- the player's 6x6-tile back pic box
 local BGP_IDENTITY = 0xE4    -- rBGP / a pic's shade at rest: shade n is shade n
 
--- src/gen1.lua: the shared frame, options and helpers (set by Gen2.install)
-local Gen1 = nil
-local function opt(key, default) return Gen1.opt(key, default) end
-local function on(key) return Gen1.on(key) end
-local function require_(name) return Gen1.require_(name) end
+local Classic = nil          -- src/classic.lua (set by Gen2.install)
+local function require_(name) return Classic.require(name) end
 
 local function gbc() return require_("src.render.GbcPalette") end
 local function palettes() return require_("src.world.gen2.Palettes") end
@@ -78,7 +75,7 @@ end
 function Gen2.frame(atlas, data, species, side, box, mon, extra)
   local o = { dpi = DPI }
   for k, v in pairs(extra or {}) do o[k] = v end
-  return Gen1.frame(atlas, data, species, side, box, box, mon, o)
+  return Classic.frame(atlas, data, species, side, box, box, mon, o)
 end
 
 -- the game's palette for a species (for a pic drawn here rather than by the screen)
@@ -101,11 +98,11 @@ end
 
 -- Crystal's animated pics: a view whose Pokemon we draw plays no frames of its own. The view
 -- notes its scene and the atlas key of its Pokemon (from the species record it is started
--- with) when it starts; `serves[scene]()` says whether that screen shows ours.
-local serves = {}
+-- with) when it starts. The scenes of the screens that show ours:
+local OUR_SCENES = { menu = true, hatch = true, evolve = true, hof = true, trade = true }
 local function installAnimViews(atlas)
   local View = require_("src.render.MonAnimView")
-  Gen1.wrap(View, "start", function(orig)
+  Classic.wrap(View, "start", function(orig)
     return function(def, mon, scene, ...)
       local view = orig(def, mon, scene, ...)
       if type(view) == "table" and type(def) == "table" then
@@ -115,10 +112,10 @@ local function installAnimViews(atlas)
       return view
     end
   end)
-  Gen1.wrap(View, "frame", function(orig)
+  Classic.wrap(View, "frame", function(orig)
     return function(self, ...)
-      local check, key = serves[self.__woobleScene], self.__woobleKey
-      if check and key and check() and atlas.cell(key, "front") then return nil end
+      local key = self.__woobleKey
+      if key and OUR_SCENES[self.__woobleScene] and atlas.cell(key, "front") then return nil end
       return orig(self, ...)
     end
   end)
@@ -132,10 +129,8 @@ function Gen2.installBattle(atlas, BattleState)
 
   local origPic = BattleState.pic
   function BattleState:pic(mon, back)
-    if on("enable_battle_sprites") and type(mon) == "table" and mon.species ~= nil then
-      local side = back and "back" or "front"
-      -- 3DB FRONTAL / 3DB FLIP: the player's Pokemon shows its front, optionally facing the foe
-      local frontal = back and opt("battle_frontal", false) == true
+    local data = self.game and self.game.data
+    if type(mon) == "table" and mon.species ~= nil and Classic.battleArt(atlas, data, mon.species) then
       -- a move's colour effects recolour the pic, so it goes in the four shades for them as it
       -- does in the mono colour modes. A move recolours through the pic's shade or the BG
       -- palette register (a flash, an invert: set on GbcPalette while the battle is drawn);
@@ -152,18 +147,13 @@ function Gen2.installBattle(atlas, BattleState)
         if bgp and bgp ~= BGP_IDENTITY then effect = true end
       end)
       local shaded = effect or not Gen2.keepsColour()
-      local f = Gen2.frame(atlas, self.game and self.game.data, Gen2.speciesOf(mon),
-        frontal and "front" or side, back and BACK_BOX or FRONT_BOX, mon,
-        { shadow = on("battle_shadows"), shades = shaded,
-          mirror = frontal and opt("battle_front_flip", false) == true,
-          -- tagged for WoobleView (window resolution in the original battle screen) when it
-          -- keeps its own colours
-          hdSide = not shaded and (back and "player" or "enemy") or nil })
+      local f = Classic.battleFrame(atlas, data, Gen2.speciesOf(mon), back, back and BACK_BOX or FRONT_BOX,
+        mon, shaded, DPI)
       if f then
         managed[mon] = true
         -- (a path the game has none of: frontPicReplaced then keeps Crystal's own animation
         -- from starting over ours)
-        return f, not shaded, "wooble-sprite:" .. side
+        return f, not shaded, "wooble-sprite:" .. (back and "back" or "front")
       end
     end
     if type(mon) == "table" then managed[mon] = nil end
@@ -255,7 +245,7 @@ end
 function Gen2.installScreens(atlas)
   local done = {}
   local function hooked(name, ok) if ok then done[#done + 1] = name end end
-  local wrap = Gen1.wrap
+  local wrap = Classic.wrap
   -- -> the frame and whether it is true colour; nil when there is no art. `opts.blackout`:
   -- the screen is showing it as a silhouette, in shades for the palette to blacken.
   local function front(game, species, mon, side, box, opts)
@@ -267,30 +257,24 @@ function Gen2.installScreens(atlas)
     if not f then return nil end
     return f, keeps
   end
-  local function other(game, species, mon, side, box, opts)
-    if not on("other_sprites") then return nil end
-    return front(game, species, mon, side, box, opts)
-  end
 
-  -- the status screen: SUMMARY SPRITES, SUMMARY SIZE
+  -- the status screen
   hooked("summary", wrap(require_("src.ui.gen2.SummaryMenu"), "picFor", function(orig)
     return function(self, mon, ...)
-      if on("summary_sprites") and type(mon) == "table" then
-        local f, tc = front(self.game, Gen2.speciesOf(mon), mon, "front", FRONT_BOX,
-          { shrink = (tonumber(opt("summary_size", 100)) or 100) / 100, hdDex = true })
+      if type(mon) == "table" then
+        local f, tc = front(self.game, Gen2.speciesOf(mon), mon, "front", FRONT_BOX, { hdDex = true })
         if f then return f, tc end
       end
       return orig(self, mon, ...)
     end
   end))
-  serves.menu = function() return on("summary_sprites") end
 
   -- the Pokedex: the species on show (the National Dex's form browsing sets formId while one
   -- of its forms is on show), Unown as the letter the player met first
   local Dex = require_("src.ui.gen2.PokedexMenu")
   hooked("pokedex", wrap(Dex, "picFor", function(orig)
     return function(self, species, ...)
-      if on("dex_sprites") and species ~= nil then
+      if species ~= nil then
         local shown = species
         if self.formId and self.formId ~= species and self.formBase == species then shown = self.formId end
         if species == "UNOWN" then
@@ -307,8 +291,7 @@ function Gen2.installScreens(atlas)
   -- the Unown page's pic of each letter
   wrap(Dex, "drawUnownPic", function(orig)
     return function(self, letter, tx, ty, ...)
-      local f, keeps = nil, nil
-      if on("dex_sprites") then f, keeps = front(self.game, Gen2.unownId(letter), nil, nil, nil, { hdDex = true }) end
+      local f, keeps = front(self.game, Gen2.unownId(letter), nil, nil, nil, { hdDex = true })
       if not f then return orig(self, letter, tx, ty, ...) end
       local G = love.graphics
       G.setColor(1, 1, 1, 1)
@@ -320,7 +303,7 @@ function Gen2.installScreens(atlas)
   hooked("pc box", wrap(require_("src.ui.gen2.BoxMenu"), "picFor", function(orig)
     return function(self, mon, ...)
       if type(mon) == "table" then
-        local f, tc = other(self.game, Gen2.speciesOf(mon), mon)
+        local f, tc = front(self.game, Gen2.speciesOf(mon), mon)
         if f then return f, tc end
       end
       return orig(self, mon, ...)
@@ -332,51 +315,47 @@ function Gen2.installScreens(atlas)
     return function(self, ...)
       if self.showMon then
         local mon = self.mon
-        local f, tc = other(self.game or { data = self.data },
+        local f, tc = front(self.game or { data = self.data },
           Gen2.speciesOf(mon, self.species), type(mon) == "table" and not mon.isEgg and mon or nil)
         if f then return f, tc end
       end
       return orig(self, ...)
     end
   end))
-  serves.hatch = function() return on("other_sprites") end
 
   -- evolution: both species, as a silhouette while it flashes (blackout)
   hooked("evolution", wrap(require_("src.ui.gen2.EvolutionAnim"), "pic", function(orig)
     return function(self, species, ...)
-      local f, tc = other(self.game or { data = self.data }, Gen2.speciesOf(self.mon, species),
+      local f, tc = front(self.game or { data = self.data }, Gen2.speciesOf(self.mon, species),
         self.mon, "front", FRONT_BOX, { blackout = self.blackout and true or nil })
       if f then return f, tc end
       return orig(self, species, ...)
     end
   end))
-  serves.evolve = function() return on("other_sprites") end
 
   -- the Hall of Fame: each Pokemon's front, and its back for the sweep ahead of it
   hooked("hall of fame", wrap(require_("src.ui.gen2.HallOfFame"), "monPic", function(orig)
     return function(self, mon, back, ...)
       if type(mon) == "table" then
-        local f, tc = other(self.game or { data = self.data }, Gen2.speciesOf(mon), mon,
+        local f, tc = front(self.game or { data = self.data }, Gen2.speciesOf(mon), mon,
           back and "back" or "front", back and BACK_BOX or FRONT_BOX)
         if f then return f, tc end
       end
       return orig(self, mon, back, ...)
     end
   end))
-  serves.hof = function() return on("other_sprites") end
 
   -- the trade movie: the Pokemon sent and the one received, and their icons in the tube
   local Trade = require_("src.ui.gen2.TradeAnim")
   hooked("trade", wrap(Trade, "pic", function(orig)
     return function(self, record, ...)
       if type(record) == "table" then
-        local f, tc = other({ data = self.data }, Gen2.speciesOf(record), record)
+        local f, tc = front({ data = self.data }, Gen2.speciesOf(record), record)
         if f then return f, tc end
       end
       return orig(self, record, ...)
     end
   end))
-  serves.trade = function() return on("other_sprites") end
 
   -- Oak's speech: the Pokemon he shows (the demo's, or one a build names)
   local Oak = require_("src.ui.gen2.OakSpeech")
@@ -393,7 +372,7 @@ function Gen2.installScreens(atlas)
       local pic = self.pic
       local species = pic ~= nil and (shownBy[pic] or (pic == self.marillPic and self.demoSpecies)) or nil
       local f, keeps = nil, nil
-      if species then f, keeps = other(self.game, species) end
+      if species then f, keeps = front(self.game, species) end
       if not f then return orig(self, ...) end
       local colors = self.picColors
       self.pic = f
@@ -408,7 +387,7 @@ function Gen2.installScreens(atlas)
   hooked("photo studio", wrap(require_("src.ui.gen2.PhotoStudio"), "picFor", function(orig)
     return function(self, species, ...)
       local mon = self.mon
-      local f, tc = other(self.game, Gen2.speciesOf(mon, species), mon)
+      local f, tc = front(self.game, Gen2.speciesOf(mon, species), mon)
       if f then return f, tc end
       return orig(self, species, ...)
     end
@@ -417,7 +396,7 @@ function Gen2.installScreens(atlas)
   -- the Unown printer's letters
   hooked("unown printer", wrap(require_("src.ui.gen2.UnownPrinter"), "picFor", function(orig)
     return function(self, letter, ...)
-      local f, tc = other(self.game, Gen2.unownId(letter))
+      local f, tc = front(self.game, Gen2.unownId(letter))
       if f then return f, tc end
       return orig(self, letter, ...)
     end
@@ -462,14 +441,10 @@ local function iconCanvas(atlas, entry, key, f, shades)
   return canvas
 end
 
--- The atlas key of a Pokemon's icon, or nil when it keeps the game's own (PARTY ICONS off, an
--- egg, no art): ours for every Pokemon, the game's own included (they share a few dozen shapes).
+-- The atlas key of a Pokemon's icon, or nil when it keeps the game's own (an egg, no art): ours
+-- for every Pokemon, the game's own included (they share a few dozen shapes).
 local function iconKey(atlas, data, mon)
-  if not on("party_icons") or type(mon) ~= "table" or mon.isEgg then return nil end
-  local key = Gen1.keyOf(atlas, data, Gen2.speciesOf(mon))
-  if not key then return nil end
-  if on("sprite_female") and Gen1.femaleOf(mon) then key = atlas.femaleKey(key) or key end
-  return atlas.icon(key) and key or nil
+  return type(mon) == "table" and Classic.iconKey(atlas, data, Gen2.speciesOf(mon), mon) or nil
 end
 
 local quads = {}
@@ -484,7 +459,7 @@ end
 function Gen2.installIcons(atlas)
   local done = {}
   local Party = require_("src.ui.gen2.PartyMenu")
-  local ok = Gen1.wrap(Party, "drawIcon", function(orig)
+  local ok = Classic.wrap(Party, "drawIcon", function(orig)
     return function(self, mon, px, py, ...)
       local key = iconKey(atlas, self.game and self.game.data, mon)
       if not key then return orig(self, mon, px, py, ...) end
@@ -522,7 +497,7 @@ function Gen2.installIcons(atlas)
   if ok then done[#done + 1] = "party icons" end
 
   -- the trade tube's icon (the first frame, as the game's)
-  Gen1.wrap(require_("src.ui.gen2.TradeAnim"), "drawIcon", function(orig)
+  Classic.wrap(require_("src.ui.gen2.TradeAnim"), "drawIcon", function(orig)
     return function(self, record, x, y, ...)
       local key = iconKey(atlas, self.data, record)
       if not key then return orig(self, record, x, y, ...) end
@@ -537,19 +512,18 @@ function Gen2.installIcons(atlas)
   return done
 end
 
---- The exports (src/gen1.lua Gen1.exports), with the summary picture drawn as Gold's: not
+--- The exports other mods read (Classic.exports), and the summary picture drawn as Gold's: not
 --- mirrored, in the 7x7 block at the top left, through the Pokemon's palette where the colour
 --- mode recolours.
 function Gen2.exports(atlas, dataOf)
-  local ex = Gen1.exports(atlas, dataOf)
-  ex.speciesOf = Gen2.speciesOf
+  local ex = Classic.exports(atlas, dataOf, Gen2.speciesOf)
   ex.drawSummaryFrame = function(mon, box)
     box = type(box) == "table" and box or { x = 0, w = FRONT_BOX, bottom = FRONT_BOX }
-    if not on("summary_sprites") or type(mon) ~= "table" or mon.isEgg == true then return false end
+    if type(mon) ~= "table" or mon.isEgg == true then return false end
     local data = dataOf()
     local keeps = Gen2.keepsColour()
     local f = Gen2.frame(atlas, data, Gen2.speciesOf(mon), "front", FRONT_BOX, mon,
-      { shrink = (tonumber(opt("summary_size", 100)) or 100) / 100, shades = not keeps })
+      { shades = not keeps })
     if not f then return false end
     local w, h = f:getDimensions()
     local x = (box.x or 0) + ((box.w or w) - w) / 2
@@ -564,8 +538,9 @@ end
 
 --- Installs every Gen 2 hook it can (again on each call: a screen another mod replaced since is
 --- wrapped in turn). Returns the names of the screens hooked.
-function Gen2.install(atlas, gen1)
-  Gen1 = gen1
+function Gen2.install(atlas, classic)
+  Classic = classic
+  Classic.lastDex = 251
   local done = {}
   installAnimViews(atlas)
   if Gen2.installBattle(atlas, require_("src.ui.gen2.BattleState")) then done[#done + 1] = "battle" end

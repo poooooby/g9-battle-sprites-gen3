@@ -43,19 +43,11 @@ local function keyFor(atlas, Pokemon, slot, personality)
   return key
 end
 
--- The player's options (main.lua sets atlas.option, the mod's option getter): `default` when
--- unset or unreadable.
-local function opt(atlas, key, default)
-  local ok, v = pcall(function() return atlas.option and atlas.option(key) end)
-  if not ok or v == nil then return default end
-  return v
-end
-
 -- BATTLE SPRITES off: a battle pic is the game's own where the cart has one (Gen 1-3 and
 -- Unown's letters, below FIRST_NEW_SLOT); a species the cart has no pic for keeps the pack's.
 local function gameBattlePic(atlas, species)
   local sp = tonumber(species)
-  return opt(atlas, "enable_battle_sprites", true) == false and sp ~= nil and sp > 0
+  return atlas.opt("enable_battle_sprites", true) == false and sp ~= nil and sp > 0
     and sp < FIRST_NEW_SLOT
 end
 Hooks._gameBattlePic = gameBattlePic
@@ -273,10 +265,10 @@ function Hooks.install(Pokemon, atlas, Battle, MonAnim)
       local entry
       -- 3DB FRONTAL: its front art, standing where the back stands (3DB FLIP: facing the foe);
       -- a female's own front where it has one (the Pokemon's personality)
-      if not inForm(form) and opt(atlas, "battle_frontal", false) == true then
+      if not inForm(form) and atlas.opt("battle_frontal", false) == true then
         local personality = type(mon) == "table" and mon.personality or nil
         entry = picFor(atlas, "front", keyFor(atlas, Pokemon, species, personality), shiny, true, nil,
-          opt(atlas, "battle_front_flip", false) == true and "flip" or "front")
+          atlas.opt("battle_front_flip", false) == true and "flip" or "front")
       end
       entry = entry or (not inForm(form) and picFor(atlas, "back", slotOf(atlas, species), shiny))
       if entry then return entry end

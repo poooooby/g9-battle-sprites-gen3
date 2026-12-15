@@ -48,9 +48,7 @@ local BACK_WIDE = true
 local BACK_WIDE_MAX = 96     -- most px the canvas grows past the box in any direction
 local BACK_MIN_W = 0.7       -- (no WIDE) at least this share of the creature's width stays visible
 local BACK_MIN_H = 0.5       -- ... and this share of its height
-local BACK_ZOOM_MIN = 1      -- the exact zoom (gen3-hd-sprites) only zooms IN, never out: stays between these
-local BACK_ZOOM_MAX = 3
-local BACK_RAISE = 4         -- px a back pic WITHOUT a cart reference is lifted, to sit on the platform
+local BACK_FEET = 67         -- the player's feet line, a box row (screen y 119), for a cell with no `bfl`
 
 -- Realism scaling (gen3-hd-sprites only): a Pokemon's size from its real height, pulled toward
 -- the neutral height like a rubber band. L = ln(h / center); above the neutral height
@@ -119,63 +117,26 @@ end
 
 --- Where a back pic's frame goes in the PIC_BOX x PIC_BOX box: scale `s` and the
 --- frame's top-left (`ox`, `oy`), in box px, plus the canvas's extent `xmin`, `xmax`,
---- `ymin`, `ymax` in box px (0 .. PIC_BOX unless `wide`). `cell` carries the
---- creature's typical box in its frame (cx0, cy0, cx1, cy1, source px; what it is
---- anchored on) and its box over the whole animation (ux0, uy0, ux1, uy1; how much
---- room it needs), both written by tools/build_atlas.py; an older index without them
---- falls back to the whole frame. A cell framed from the cart's own sprite (tools/back_framing.py)
---- also has `bt`, the box row its body's top sits on, and `bs`, the scale (1, 1.5 or 2) that
---- brings its body to the cart's on-screen height: the body is then drawn at that scale with its
---- top on row `bt`, and whatever runs below the box is what the battle GUI covers. Pure.
-function Atlas.backLayout(cell, wide, exact, force, dy)
+--- `ymin`, `ymax` in box px (0 .. PIC_BOX unless `wide`). It is stood on its feet, like the
+--- fronts: the resting pose's bottom row (`bfr`, source px) on the player's feet line (`bfl`, a
+--- box row), at the art's own size, and whatever runs below the box is what the battle GUI
+--- covers. `cell` carries the creature's typical box in its frame (cx0, cy0, cx1, cy1, source px;
+--- what it is centred on) and its box over the whole animation (ux0, uy0, ux1, uy1; how much room
+--- it needs), both written by tools/build_atlas.py. `force`: the size gen3-hd-sprites draws it at
+--- (hand-set, realism), scaled about the feet. `dy`: this game's offset (Atlas.coordShift). Pure.
+function Atlas.backLayout(cell, wide, force, dy)
   local fs = cell.fs or PIC_BOX
   local x0, y0 = cell.cx0 or 0, cell.cy0 or 0
   local x1, y1 = cell.cx1 or fs, cell.cy1 or fs
-  local cw, ch = math.max(1, x1 - x0), math.max(1, y1 - y0)
-  local s, oy, anchorX, zoomTop
-  if cell.bfl and cell.bfr then
-    -- stood on its feet, like the fronts: the resting pose's bottom row (`bfr`, source px) on
-    -- the player's feet line (`bfl`, box rows; tools/build_atlas.py BACK_FEET_ROW), at the art's
-    -- own size. A size set by hand (data/sprite_scale.lua, HD only) scales about the feet.
-    if wide or exact then
-      s = force or 1
-    else
-      s = math.min(1, PIC_BOX / (BACK_MIN_W * cw), PIC_BOX / (BACK_MIN_H * ch))
-    end
-    oy = cell.bfl + Atlas.backShift - s * cell.bfr
-  elseif cell.bt then
-    -- framed like the cart: the body's top on the reference's row, at the reference's size
-    s = cell.bs or 1
-    if exact and cell.bv then
-      -- gen3-hd-sprites draws at window resolution, so any zoom keeps every pixel: the body
-      -- is zoomed to exactly the cart sprite's on-screen height instead of a clean step
-      s = math.max(BACK_ZOOM_MIN, math.min(BACK_ZOOM_MAX, cell.bv / ch))
-      anchorX = cell.bx            -- ... and put where the cart sprite's body is, side to side too
-    end
-    if exact and cell.bz then
-      -- fitted over the cart's static back sprite (tools/back_fit.py): its own zoom, any value
-      s = math.max(0.5, math.min(BACK_ZOOM_MAX, cell.bz))
-      anchorX = cell.bzx
-      zoomTop = cell.bzt
-    end
-    if force then s = force end    -- a size set by hand (data/sprite_scale.lua)
-    oy = (zoomTop or cell.bt) - s * y0
-  else
-    if wide then
-      s = 1
-    else
-      s = math.min(1, PIC_BOX / (BACK_MIN_W * cw), PIC_BOX / (BACK_MIN_H * ch))
-    end
-    if ch * s >= PIC_BOX then
-      oy = -s * y0               -- top at the box top: the overflow is cut at the bottom
-    else
-      oy = PIC_BOX - s * y1      -- fits whole: feet on the box bottom
-    end
-    oy = oy - BACK_RAISE
+  local s = force or 1
+  if not (wide or force) then
+    local cw, ch = math.max(1, x1 - x0), math.max(1, y1 - y0)
+    s = math.min(1, PIC_BOX / (BACK_MIN_W * cw), PIC_BOX / (BACK_MIN_H * ch))
   end
+  local oy = (cell.bfl or BACK_FEET) + Atlas.backShift - s * (cell.bfr or y1)
   oy = oy + (dy or 0)            -- this game's offset against FireRed's (Atlas.coordShift)
   -- centred on the creature
-  local ox = (anchorX or PIC_BOX / 2) - s * (x0 + x1) / 2
+  local ox = PIC_BOX / 2 - s * (x0 + x1) / 2
   local xmin, xmax, ymin, ymax = 0, PIC_BOX, 0, PIC_BOX
   if wide then
     local u0, v0 = cell.ux0 or x0, cell.uy0 or y0
@@ -782,11 +743,15 @@ function Atlas.new(mod, load)
 
   -- Which frame plays now. Each cell has `frames`; the clock is shared, so
   -- every battler of one species animates in step.
-  -- ANIMATE (Gen 3: main.lua sets `self.option`, the mod's option getter) off: the first frame.
-  local function still()
-    local ok, v = pcall(function() return self.option and self.option("animate_sprites") end)
-    return ok and v == false
+  --- The player's option `key` (options.lua), through the getter main.lua sets as `self.option`;
+  --- `default` when unset or unreadable. Read as a pic is drawn, so a change shows at once.
+  function self.opt(key, default)
+    local ok, v = pcall(function() return self.option and self.option(key) end)
+    if not ok or v == nil then return default end
+    return v
   end
+  -- ANIMATE off: the first frame
+  local function still() return self.opt("animate_sprites", true) == false end
   self.still = still
 
   function self.frameIndex(cell)
@@ -897,7 +862,6 @@ function Atlas.new(mod, load)
       local back = self.cell(dex, "back")
       lc.bfr = tonumber(cell.ffr) or tonumber(cell.cy1) or cell.fs
       lc.bfl = back and back.bfl or nil
-      if not lc.bfl then lc.bfr = nil end
       lc.bn = nil
     end
     local big = isBack or battle == true
@@ -942,7 +906,7 @@ function Atlas.new(mod, load)
         -- brought to its own front art's size, so a Pokemon is the same size from both sides)
         local bn = 1
         if realismCfg.on ~= false and realismCfg.match_backs ~= false then bn = tonumber(lc.bn) or 1 end
-        ls, ox, oy = Atlas.backLayout(lc, true, true, (tonumber(own.back) or 1) * real * bn, gdy)
+        ls, ox, oy = Atlas.backLayout(lc, true, (tonumber(own.back) or 1) * real * bn, gdy)
       else
         ls, ox, oy = Atlas.frontLayout(cell, gdy)
       end
@@ -956,7 +920,7 @@ function Atlas.new(mod, load)
       -- is in source px, and `src` may be a reduced copy of the frame
       local ls
       wide = BACK_WIDE and installDrawWrap()
-      ls, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(lc, wide, nil, nil, gdy)
+      ls, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(lc, wide, nil, gdy)
       s = ls / (w / fw)
     else
       -- fitted by the art, not the frame (Atlas.boxLayout); `src` may be a reduced copy
@@ -1063,7 +1027,7 @@ function Atlas.new(mod, load)
     return canvas
   end
 
-  --- A species' own record in the index (its dex, height, `fl` floats, `pm` pack metrics ...).
+  --- A species' own record in the index (its dex, height, `fl` floats, `pm` its shadow ...).
   function self.info(key)
     local rec = bySlot[tonumber(key)]
     return rec and rec.cells or nil
@@ -1101,7 +1065,7 @@ function Atlas.new(mod, load)
   end
 
   local FLOAT_LIFT, FLOAT_LIFT_MIN = 0.35, 2        -- a floater's lift: share of its height, px
-  local PACK_FRONT, PACK_BACK = 2, 3                -- the pack's own render scale (its metrics)
+  local PACK_FRONT, PACK_BACK = 2, 3                -- the pack's own render scale (`pm`'s units)
   local SHADOW_W = { base = 0.55, step = 0.10, neg = 0.05, min = 0.15, max = 1 }
 
   -- The Game Boy's four shades, by brightness: Gen 1's colour pass recolours a pic by its
@@ -1130,13 +1094,9 @@ function Atlas.new(mod, load)
   --- Frame `f` of a cell fitted to a bw x bh box, for the games whose screens draw a pic as a
   --- plain image of the box's size (Gen 1 / 2): none of Gen 3's placement data is used. The
   --- art's union over the whole animation (ux0..uy1) is what is placed, so the Pokemon stays
-  --- still in its box while it animates; it is drawn as tectorifter's g9-battle-sprites drew it.
-  ---   opts.divisor  0 (default): 1:1, shrunk only to fit; n: the art divided by n, still fitted
-  ---   opts.anchor   "feet" (default) or "box": the art bottom-centred in the box; "pack": moved
-  ---                 by the pack's own SpeciesMetrics (the record's `pm`)
-  ---   opts.float    "feet" only: a floating species (`fl`) is lifted by a share of its height
+  --- still in its box while it animates: 1:1, shrunk only to fit, bottom-centred, and a floating
+  --- species (`fl`) lifted by a share of its height.
   ---   opts.shadow   the pack's contact shadow behind it, on the box's bottom (a battle pic)
-  ---   opts.shrink   a further factor (the summary's size option), 1 by default
   ---   opts.mirror   flipped left to right
   ---   opts.dpi      the canvas's dpiscale (1: the game's own pixels)
   ---   opts.silhouette  all black (Gen 1's credits show each Pokemon as a silhouette)
@@ -1159,11 +1119,6 @@ function Atlas.new(mod, load)
     if not cell then return nil end
     local info = self.info(key) or {}
     local isBack = variant == "back" or variant == "back_shiny"
-    local anchor = (opts.anchor == "pack" or opts.anchor == "box") and opts.anchor or "feet"
-    local div = tonumber(opts.divisor) or 0
-    local shrink = tonumber(opts.shrink) or 1
-    local float = anchor == "feet" and opts.float and info.fl and true or false
-    local pm = anchor == "pack" and type(info.pm) == "table" and info.pm or nil
     local shadowSize = type(info.pm) == "table" and tonumber(info.pm.sz) or 1
     local shadow = opts.shadow and shadowSize ~= 0
       and shadowArt(math.max(1, math.min(3, shadowSize))) or nil
@@ -1187,9 +1142,8 @@ function Atlas.new(mod, load)
       end)
       if okH and live then hd = self.hd end
     end
-    local ckey = string.format("box:%s:%s:%d:%dx%d:%s:%g:%g:%s:%s:%s:%g:%s%s%s", tostring(key), variant, f,
-      bw, bh, anchor, div, shrink, float and "f" or "", shadow and "s" or "", mirror and "m" or "",
-      dpi, black and "k" or "", shades and "g" or "",
+    local ckey = string.format("box:%s:%s:%d:%dx%d:%g:%s%s%s%s%s", tostring(key), variant, f, bw, bh, dpi,
+      shadow and "s" or "", mirror and "m" or "", black and "k" or "", shades and "g" or "",
       hd and (opts.hdSide and ":hd:" .. opts.hdSide or ":dex") or "")
     local hit = self.frames[ckey]
     if hit then
@@ -1202,25 +1156,18 @@ function Atlas.new(mod, load)
     local x0, y0, x1, y1 = 0, 0, fs, fs
     if cell.ux0 then x0, y0, x1, y1 = cell.ux0, cell.uy0, cell.ux1, cell.uy1 end
     local cw, ch = math.max(1, x1 - x0), math.max(1, y1 - y0)
-    -- the size: 1:1 when it fits (never larger), else shrunk to fit; or divided by `div`
-    local s = math.min(div > 0 and 1 / div or 1, bw / cw, bh / ch) * shrink
+    -- the size: 1:1 when it fits (never larger), else shrunk to fit
+    local s = math.min(1, bw / cw, bh / ch)
     local dw, dh = math.max(1, math.floor(cw * s + 0.5)), math.max(1, math.floor(ch * s + 0.5))
-    -- the place: bottom-centred, then moved by the pack's metrics (in the pack's own units,
-    -- `offset * 2 / its render scale` sheet px, with the margins the union trimmed put back)
-    -- or lifted off the bottom when it floats; kept inside the box
-    local offX, offY = 0, 0
-    if pm then
-      local d = isBack and PACK_BACK or PACK_FRONT
-      local mx, my = tonumber(isBack and pm.bx or pm.fx), tonumber(isBack and pm.by or pm.fy)
-      if mx then offX = mx * 2 / d - ((fs - x1) - x0) / 2 end
-      if my then offY = my * 2 / d - (fs - y1) end
-    elseif float then
-      -- (`fl` is true, or the species' own share of its height: tools/build_atlas.py FLOAT_LIFTS)
+    -- the place: bottom-centred, lifted off the bottom when it floats (`fl` is true, or the
+    -- species' own share of its height: tools/build_atlas.py FLOAT_LIFTS); kept inside the box
+    local lift = 0
+    if info.fl then
       local share = type(info.fl) == "number" and info.fl or FLOAT_LIFT
-      offY = -math.max(FLOAT_LIFT_MIN, math.floor(ch * share + 0.5))
+      lift = math.max(FLOAT_LIFT_MIN, math.floor(ch * share + 0.5))
     end
-    local ox = math.floor((bw - dw) / 2 + offX * s)
-    local oy = math.floor(bh - dh + offY * s)
+    local ox = math.floor((bw - dw) / 2)
+    local oy = math.floor(bh - dh - lift * s)
     ox = math.max(0, math.min(bw - dw, ox))
     oy = math.max(0, math.min(bh - dh, oy))
     -- (always a new canvas, never a dropped one rendered into again: Gen 1 / 2's battle mods

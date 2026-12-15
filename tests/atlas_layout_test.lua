@@ -8,44 +8,26 @@ local function check(cond, msg)
   if cond then passed = passed + 1 else failed = failed + 1; print("FAIL: " .. msg) end
 end
 local function near(a, b) return math.abs(a - b) < 1e-9 end
-local RAISE = 4 -- BACK_RAISE in src/atlas.lua: every back pic sits this many px higher
 
--- Abomasnow: a 94x94 frame, the creature 83 wide x 70 tall inside it (x 7-90, y 15-85).
--- Wider and taller than the box: full size, cropped at the sides and the bottom.
-do
-  local s, ox, oy = Atlas.backLayout({ fs = 94, cx0 = 7, cy0 = 15, cx1 = 90, cy1 = 85 })
-  check(s == 1, "a big creature is not shrunk (s = " .. s .. ")")
-  check(near(ox, -16.5), "centred on the creature: cropped evenly at both sides (ox = " .. ox .. ")")
-  check(near(oy, -15 - RAISE), "its top sits at the box top, the bottom is cut off (oy = " .. oy .. ")")
-end
+-- every back is stood on its feet: the row `bfr` (else its box's bottom) on the feet line `bfl`
+-- (else box row 67), centred on the creature
 
--- a small creature: whole, with its feet on the box bottom, not the frame's bottom
+-- not wide (the draw wrap could not be installed): a giant is reduced only as far as needed to
+-- keep a useful share in view, anything else is drawn at its own size
 do
-  local s, ox, oy = Atlas.backLayout({ fs = 60, cx0 = 10, cy0 = 12, cx1 = 50, cy1 = 48 })
-  check(s == 1, "a small creature stays at full size")
-  check(near(ox, 32 - 30), "...centred on the creature (ox = " .. ox .. ")")
-  check(near(oy, 64 - 48 - RAISE), "...feet on the box bottom, empty rows below it ignored (oy = " .. oy .. ")")
-end
-
--- a creature exactly as tall as the box counts as a close-up (top aligned, nothing to cut)
-do
-  local _, _, oy = Atlas.backLayout({ fs = 64, cx0 = 0, cy0 = 0, cx1 = 64, cy1 = 64 })
-  check(near(oy, -RAISE), "a 64px creature fills the box, lifted")
-end
-
--- a giant is reduced only as far as needed to keep a useful share in view
-do
-  local s = Atlas.backLayout({ fs = 182, cx0 = 0, cy0 = 0, cx1 = 182, cy1 = 182 })
-  check(s < 1, "a giant is reduced (s = " .. s .. ")")
-  check(64 / (182 * s) >= 0.7 - 1e-9, "...but still shows at least 70% of its width")
+  local s, ox, oy = Atlas.backLayout({ fs = 94, cx0 = 7, cy0 = 15, cx1 = 90, cy1 = 85, bfr = 85, bfl = 67 })
+  check(s == 1 and near(ox, 32 - 48.5) and near(oy, 67 - 85), "Abomasnow: full size, centred, on its feet")
+  local giant = Atlas.backLayout({ fs = 182, cx0 = 0, cy0 = 0, cx1 = 182, cy1 = 182 })
+  check(giant < 1, "a giant is reduced (s = " .. giant .. ")")
+  check(64 / (182 * giant) >= 0.7 - 1e-9, "...but still shows at least 70% of its width")
   local tall = Atlas.backLayout({ fs = 160, cx0 = 60, cy0 = 0, cx1 = 100, cy1 = 160 })
   check(near(tall, 64 / (0.5 * 160)), "a tall, narrow one is limited by its height share (s = " .. tall .. ")")
 end
 
--- an older index without the creature's box falls back to the whole frame
+-- a cell with no feet line or box: the standard line, the whole frame as the creature
 do
-  local s, ox, oy = Atlas.backLayout({ fs = 80 })
-  check(s == 1 and near(ox, -8) and near(oy, -RAISE), "no box: the whole frame is the creature")
+  local s, ox, oy = Atlas.backLayout({ fs = 80 }, true)
+  check(s == 1 and near(ox, -8) and near(oy, 67 - 80), "no feet line, no box: the frame's bottom on row 67")
 end
 
 -- ------- wide mode: the canvas grows to hold the whole creature, never shrunk
@@ -56,7 +38,7 @@ do
   check(xmin < 0 and xmax > 64, "wide: the canvas extends past both sides of the box (" .. xmin .. " .. " .. xmax .. ")")
   check(near(ox + 11, xmin) or ox + 11 >= xmin, "wide: the creature's left edge is inside the canvas")
   check(ox + 171 <= xmax + 1e-9, "wide: ...and so is its right edge")
-  check(near(oy, -38 - RAISE), "wide: the top is still at the box top, the bottom still cut off")
+  check(near(oy, 67 - 145), "wide: on its feet")
   -- Abomasnow (x 7-90): a little past the box
   local _, _, _, ax0, ax1 = Atlas.backLayout({ fs = 94, cx0 = 7, cy0 = 15, cx1 = 90, cy1 = 85 }, true)
   check(ax0 == -10 and ax1 == 74, "wide: Abomasnow gets the 10px it needs each side (" .. ax0 .. " .. " .. ax1 .. ")")
@@ -74,12 +56,13 @@ end
 -- ------- wide mode: a head that swings above its typical pose is not cut off either
 do
   -- Blacephalon: typical pose x 38-100, y 69-144; over the animation x 29-114, y 0-144
-  local cell = { fs = 144, cx0 = 38, cy0 = 69, cx1 = 100, cy1 = 144, ux0 = 29, uy0 = 0, ux1 = 114, uy1 = 144 }
+  local cell = { fs = 144, cx0 = 38, cy0 = 69, cx1 = 100, cy1 = 144, ux0 = 29, uy0 = 0, ux1 = 114, uy1 = 144,
+                 bfr = 144, bfl = 67 }
   local s, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(cell, true)
   check(s == 1, "tall: not shrunk")
-  check(near(oy, -69 - RAISE), "tall: still anchored with the typical pose's top at the box top (oy = " .. oy .. ")")
-  check(ymin == -69 - RAISE, "tall: the canvas reaches up to where the head swings (ymin = " .. ymin .. ")")
-  check(ymax == 75 - RAISE, "tall: ...and down to the frame's bottom, past the box (ymax = " .. ymax .. ")")
+  check(near(oy, 67 - 144), "tall: anchored on its feet (oy = " .. oy .. ")")
+  check(ymin == 67 - 144, "tall: the canvas reaches up to where the head swings (ymin = " .. ymin .. ")")
+  check(ymax == 67, "tall: ...and down to the feet, past the box (ymax = " .. ymax .. ")")
   check(xmin <= ox + 29 and xmax >= ox + 114, "tall: and holds the animation's full width")
   -- the vertical extent is capped too
   local _, _, _, _, _, tmin, tmax = Atlas.backLayout({ fs = 600, cx0 = 0, cy0 = 300, cx1 = 64, cy1 = 600, ux0 = 0, uy0 = 0, ux1 = 64, uy1 = 600 }, true)
@@ -112,50 +95,6 @@ do
   check(ymin == -16 and ymax == 84, "front drop: the canvas holds the frame in its new place (" .. ymin .. " .. " .. ymax .. ")")
   local _, _, oy0, _, _, y0, y1 = Atlas.frontLayout({ fs = 100 })
   check(near(oy0, -36) and y0 == -36 and y1 == 64, "front drop: no `fy` is the plain layout")
-end
-
--- ------- back pics framed like the cart: body top on the reference's row, at its scale
-do
-  -- Abomasnow-sized body (x 7-90, y 15-85), reference body top on row 4, drawn at 1x
-  local cell = { fs = 94, cx0 = 7, cy0 = 15, cx1 = 90, cy1 = 85, bt = 4, bs = 1,
-                 ux0 = 0, uy0 = 0, ux1 = 94, uy1 = 94 }
-  local s, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(cell, true)
-  check(s == 1, "framed: scale 1")
-  check(near(oy, 4 - 15), "framed: the body's top sits on the reference's row, with no extra lift (oy = " .. oy .. ")")
-  check(near(ox, 32 - 48.5), "framed: centred on the body (ox = " .. ox .. ")")
-  check(ymin == math.floor(oy), "framed: the canvas still reaches the top of the animation (" .. ymin .. ")")
-  -- upscaled: 1.5x grows the body down from the same row, and the canvas grows with it
-  local up = { fs = 60, cx0 = 10, cy0 = 12, cx1 = 50, cy1 = 48, bt = 8, bs = 1.5,
-               ux0 = 4, uy0 = 6, ux1 = 56, uy1 = 54 }
-  local s2, ox2, oy2, x0, x1, y0, y1 = Atlas.backLayout(up, true)
-  check(s2 == 1.5, "framed: 1.5x is kept")
-  check(near(oy2, 8 - 1.5 * 12), "framed: the top is still on the reference's row (oy = " .. oy2 .. ")")
-  check(near(ox2, 32 - 1.5 * 30), "framed: centred at the new size (ox = " .. ox2 .. ")")
-  check(x1 - x0 >= 1.5 * (56 - 4) - 1, "framed: the canvas holds the scaled animation's width (" .. x0 .. " .. " .. x1 .. ")")
-  -- a cell with no reference is laid out as before (this one fits whole, feet on the box bottom, lifted)
-  local _, _, oy3 = Atlas.backLayout({ fs = 60, cx0 = 10, cy0 = 12, cx1 = 50, cy1 = 48 }, true)
-  check(near(oy3, 64 - 48 - RAISE), "no reference: unchanged (oy = " .. oy3 .. ")")
-end
-
--- ------- exact zoom and anchor (gen3-hd-sprites): the body matches the cart sprite's height and column
-do
-  -- Treecko-like: body 44 x 46 starting at (9, 12); the cart's body is 51 rows tall from row 7, centred on column 31
-  local cell = { fs = 63, cx0 = 9, cy0 = 12, cx1 = 53, cy1 = 58, bt = 7, bs = 1, bv = 51, bx = 31,
-                 ux0 = 9, uy0 = 0, ux1 = 55, uy1 = 63 }
-  local s, ox, oy = Atlas.backLayout(cell, true, true)
-  check(near(s, 51 / 46), "exact: zoomed to the cart's height, not a clean step (s = " .. s .. ")")
-  check(near(oy, 7 - s * 12), "exact: the body's top is on the cart's row (oy = " .. oy .. ")")
-  check(near(ox, 31 - s * 31), "exact: centred on the cart body's column (ox = " .. ox .. ")")
-  local s1 = Atlas.backLayout(cell, true, false)
-  check(s1 == 1, "not exact: the clean step is used")
-  -- clamped
-  local huge = { fs = 40, cx0 = 0, cy0 = 0, cx1 = 20, cy1 = 10, bt = 0, bs = 2, bv = 64, bx = 32 }
-  check(Atlas.backLayout(huge, true, true) == 3, "exact: never more than 3x")
-  local tiny = { fs = 200, cx0 = 0, cy0 = 0, cx1 = 100, cy1 = 200, bt = 0, bs = 1, bv = 40, bx = 32 }
-  check(Atlas.backLayout(tiny, true, true) == 1, "exact: zooms in only, never below 1x")
-  -- no reference height: the clean step
-  local old = { fs = 63, cx0 = 9, cy0 = 12, cx1 = 53, cy1 = 58, bt = 7, bs = 1.5 }
-  check(Atlas.backLayout(old, true, true) == 1.5, "exact: an index without `bv` keeps its step")
 end
 
 -- ------- the draw wrap swaps the engine's (32, 32) origin for a wide canvas's own pivot
@@ -199,7 +138,7 @@ do
   check(near(oy + 80, 67), "its feet row lands on the feet line (oy = " .. oy .. ")")
   check(near(ox, 32 - 45), "centred on the body (ox = " .. ox .. ")")
   check(ymin <= oy + 4, "the canvas reaches up to the animation's top (ymin = " .. ymin .. ")")
-  local s2, _, oy2 = Atlas.backLayout(cell, true, true, 0.5)
+  local s2, _, oy2 = Atlas.backLayout(cell, true, 0.5)
   check(s2 == 0.5 and near(oy2 + 0.5 * 80, 67), "a size set by hand scales about the feet")
   Atlas.backShift = 4
   local _, _, oy3 = Atlas.backLayout(cell, true)
@@ -227,7 +166,7 @@ do
   check(ymin <= oy1 and ymax >= oy1 + 48, "... inside a canvas that still holds the whole frame")
   local back = { fs = 47, cx0 = 1, cy0 = 6, cx1 = 41, cy1 = 46, bfr = 46, bfl = 59 }
   local _, _, b0 = Atlas.backLayout(back, true)
-  local _, _, b1 = Atlas.backLayout(back, true, nil, nil, 2)
+  local _, _, b1 = Atlas.backLayout(back, true, nil, 2)
   check(b1 == b0 + 2, "a back is lowered by its shift")
 end
 

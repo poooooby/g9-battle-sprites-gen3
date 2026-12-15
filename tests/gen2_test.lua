@@ -1,7 +1,7 @@
 -- Run from the mod root: luajit tests/gen2_test.lua
 -- Gen 2 (Gold / Silver / Crystal): the battle's pic (its boxes, DPI, the colour modes and the
 -- screen's own colour effects, Crystal's animation kept off ours), the screens, Unown's letters,
--- the National Dex's forms, Crystal's animated pics, the party icons, the G9 page and the exports.
+-- the National Dex's forms, Crystal's animated pics, the party icons and the exports.
 local passed, failed = 0, 0
 local function check(cond, msg)
   if cond then passed = passed + 1 else failed = failed + 1; print("FAIL: " .. msg) end
@@ -53,11 +53,11 @@ local Atlas = dofile("src/atlas.lua")
 local index = dofile("data/atlas_index.lua")
 local atlas = Atlas.new({ path = "x", log = { warn = function() end } },
   function(path) return path == "data/atlas_index.lua" and index or nil end)
-local Gen1 = dofile("src/gen1.lua")
+local Classic = dofile("src/classic.lua")
 
 local Gen2 = dofile("src/gen2.lua")
 local opts = {}
-Gen1.options = function(key) return opts[key] end
+atlas.option = function(key) return opts[key] end
 
 -- the engine's Gen 2 modules, as far as the hooks use them
 local gbc = { mode = "gbc", available = function() return true end,
@@ -127,12 +127,12 @@ local preload = {
 }
 for name, m in pairs(preload) do package.loaded[name] = m end
 
-local done = Gen2.install(atlas, Gen1)
+local done = Gen2.install(atlas, Classic)
 local list = table.concat(done, ",")
 check(list:find("battle") and list:find("summary") and list:find("pokedex") and list:find("evolution")
   and list:find("party icons") and not list:find("party screen"), "installed: " .. list)
 local wrapped = Summary.picFor
-Gen2.install(atlas, Gen1)
+Gen2.install(atlas, Classic)
 check(Summary.picFor == wrapped and BattleState.__woobleSprites2, "never wrapped twice")
 
 -- ids
@@ -147,7 +147,8 @@ check(Gen2.keepsColour() == false, "DMG: recoloured")
 gbc.mode = "gbc"
 
 -- battle
-local game = { data = { pokemon = { TURTWIG = { dex = 387 } } } }
+local game = { data = { pokemon = { TURTWIG = { dex = 387 }, CHIKORITA = { dex = 152 },
+  RATTATA_ALOLA = { dex = 19, baseSpecies = "RATTATA" } } } }
 do
   local b = setmetatable({ game = game }, BattleState)
   local mon = { species = "CYNDAQUIL" }
@@ -181,6 +182,9 @@ do
   gbc.bgp = nil
   opts.enable_battle_sprites = false
   check(b:pic(mon, false) == "VANILLA", "BATTLE SPRITES off: the game's own")
+  check(b:pic({ species = "TURTWIG" }, false) ~= "VANILLA" and b:pic({ species = "RATTATA_ALOLA" }, true) ~= "VANILLA",
+    "... but ours for a species or a form the game has no pic for, as on FireRed to Emerald")
+  check(b:pic({ species = "CHIKORITA" }, false) == "VANILLA", "... the game's own for #152-251 too")
   opts.enable_battle_sprites = nil
   opts.battle_frontal = true
   check(b:pic(mon, true):getWidth() == 48, "3DB FRONTAL: the front, in the back's box")
@@ -247,9 +251,6 @@ do
   local s = setmetatable({ game = game }, Summary)
   check(s:picFor({ species = "CHIKORITA" }) ~= "VANILLA", "summary: ours")
   check(s:picFor({ species = "CHIKORITA", isEgg = true }) == "VANILLA", "an egg: the game's")
-  opts.summary_sprites = false
-  check(s:picFor({ species = "CHIKORITA" }) == "VANILLA", "SUMMARY SPRITES off")
-  opts.summary_sprites = nil
 
   local d = setmetatable({ game = game, save = { firstUnownSeen = 3 } }, Dex)
   d.formId, d.formBase = "CHARIZARD_MEGA_X", "CHARIZARD"
@@ -260,9 +261,6 @@ do
   check(alola ~= "VANILLA" and alola ~= d:picFor("RATTATA"), "a form's own art")
   local other = setmetatable({ game = game, save = { firstUnownSeen = 1 } }, Dex)
   check(d:picFor("UNOWN") ~= other:picFor("UNOWN"), "Unown as the letter met first")
-  opts.dex_sprites = false
-  check(d:picFor("CHARIZARD") == "VANILLA" and d:drawUnownPic(3, 0, 0) == "VANILLA", "DEX SPRITES off")
-  opts.dex_sprites = nil
   draws = {}
   d:drawUnownPic(3, 1, 2)
   check(#draws == 1 and draws[1].quad == 8 and draws[1].x == 16, "the Unown page: ours at its tile (an unquadded draw: x, y)")
@@ -295,18 +293,13 @@ do
   check(select(2, e:pic("QUILAVA")) == true, "evolution: ours")
   e.blackout = true
   check(select(2, e:pic("QUILAVA")) == false, "its silhouette: shaded, for the palette to blacken")
-  opts.other_sprites = false
-  check(e:pic("QUILAVA") == "VANILLA", "OTHER SCREENS off")
-  opts.other_sprites = nil
 end
 
 -- Crystal's animated pics on a screen that shows ours
 do
   local v = View.start({ id = "CYNDAQUIL", dex = 155 }, nil, "menu")
   check(View.frame(v) == nil, "the summary's animation: none over ours")
-  opts.summary_sprites = false
-  check(View.frame(v) == "SHEET", "plays when the summary shows the game's own")
-  opts.summary_sprites = nil
+  check(View.frame(View.start({ id = "CYNDAQUIL", dex = 155 }, nil, "elsewhere")) == "SHEET", "plays on a screen we do not draw")
   check(View.frame(View.start({ id = "NOT_A_MON" }, nil, "menu")) == "SHEET", "and for a species with no art")
 end
 
@@ -322,10 +315,9 @@ do
   draws = {}
   p:drawIcon({ species = "TURTWIG", item = "BERRY" }, 0, 0)
   check(#draws >= 4, "holding an item: three quarters and the game's marker")
-  opts.party_icons = false
-  check(p:drawIcon({ species = "TURTWIG" }, 0, 0) == "VANILLA", "PARTY ICONS off")
-  check(p:drawIcon({ species = "CHIKORITA" }, 0, 0) == "VANILLA", "PARTY ICONS off: a cart species keeps its icon")
-  opts.party_icons = nil
+  draws = {}
+  check(p:drawIcon({ species = "MEOWSTIC", gender = "female" }, 0, 0) == nil and #draws > 0,
+    "a female with a sheet of her own: the species' icon, not the game's")
   check(p:drawWidescreen(800, 720) == "VANILLA", "the party page is the game's own")
 end
 

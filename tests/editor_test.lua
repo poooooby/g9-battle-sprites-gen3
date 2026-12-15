@@ -10,10 +10,8 @@ end
 
 love = { timer = { getTime = function() return 0 end } }
 
-local Gen1 = dofile("src/gen1.lua")
+local Classic = dofile("src/classic.lua")
 local Editor = dofile("src/editor.lua")
-local opts = {}
-Gen1.options = function(key) return opts[key] end
 
 -- a fake atlas: PIKACHU 25 (shiny too), UNOWN 201, UNOWN_C its own sheet, MEOWSTIC 678 (female 10678)
 local framesDrawn = {}
@@ -44,7 +42,7 @@ package.loaded["src.core.gen2.Unown"] = {
   index = function(letter) return ("ABCDEFGHIJKLMNOPQRSTUVWXYZ"):find(letter, 1, true) end,
 }
 
-check(Editor.install(fakeAtlas("first"), Gen1, fit), "installed with the editor's modules there")
+check(Editor.install(fakeAtlas("first"), Classic, fit), "installed with the editor's modules there")
 local wrapped = MonEditor.sprite
 local red = { gen = 1, data = { pokemon = { PIKACHU = { dex = 25 } } } }
 local crystal = { gen = 2, data = { pokemon = { UNOWN = { dex = 201 }, PIKACHU = { dex = 25 } } } }
@@ -60,19 +58,14 @@ check(MonEditor.sprite(emerald, 25, {}) == "EDITOR'S 25", "a Gen 3 save: the edi
 check(MonEditor.sprite(red, "MISSINGNO", {}) == "EDITOR'S MISSINGNO", "no art: the editor's own")
 check(MonEditor.sprite(red, "PIKACHU", { species = "PIKACHU", isEgg = true }) == "EDITOR'S PIKACHU", "an egg: the editor's own")
 
--- shiny (a mod's mon.shiny, or the DVs), and SHINY ART off
+-- shiny (a mod's mon.shiny, or the DVs)
 local shiny = MonEditor.sprite(red, "PIKACHU", { species = "PIKACHU", shiny = true })
 check(shiny.copy.variant == "front_shiny", "a shiny Pikachu shows its shiny art")
-opts.sprite_shiny = false
-check(MonEditor.sprite(red, "PIKACHU", { species = "PIKACHU", shiny = true }).copy.variant == "front", "SHINY ART off: the normal art")
-opts.sprite_shiny = nil
 
--- female, and FEMALE ART off
+-- female
 red.data.pokemon.MEOWSTIC = { dex = 678 }
 check(MonEditor.sprite(red, "MEOWSTIC", { species = "MEOWSTIC", gender = "female" }).copy.key == 10678, "a female Meowstic: her own art")
-opts.sprite_female = false
-check(MonEditor.sprite(red, "MEOWSTIC", { species = "MEOWSTIC", gender = "female" }).copy.key == 678, "FEMALE ART off: one look")
-opts.sprite_female = nil
+check(MonEditor.sprite(red, "MEOWSTIC", { species = "MEOWSTIC", gender = "male" }).copy.key == 678, "a male one: the species'")
 
 -- Unown's letters on Gold / Silver / Crystal
 check(MonEditor.sprite(crystal, "UNOWN", { species = "UNOWN", letter = "C" }).copy.key == 2001, "Crystal: Unown C, its own letter")
@@ -81,20 +74,20 @@ check(MonEditor.sprite(crystal, "PIKACHU", {}).copy.key == 25, "Crystal: Pikachu
 
 -- only a copy is handed out: a frame that could not be read back gives the editor's own
 local frame = nil
-check(Editor.install(fakeAtlas("second"), Gen1, function(e) frame = e.image return e end), "a second load")
+check(Editor.install(fakeAtlas("second"), Classic, function(e) frame = e.image return e end), "a second load")
 check(MonEditor.sprite == wrapped, "the wrap is put on once")
 check(MonEditor.sprite(red, "PIKACHU", {}) == "EDITOR'S PIKACHU" and frame and frame.tag == "second",
   "a frame that is not copied: the editor's own (and the new load's atlas is used)")
-Editor.install(fakeAtlas("third"), Gen1, fit)
+Editor.install(fakeAtlas("third"), Classic, fit)
 check(MonEditor.sprite(red, "PIKACHU", {}).copy.tag == "third", "a later load: its own atlas, its own pictures")
 
 -- a failing lookup never breaks the editor
-Editor.install({ keyFor = function() error("boom") end }, Gen1, fit)
+Editor.install({ keyFor = function() error("boom") end }, Classic, fit)
 check(MonEditor.sprite(red, "PIKACHU", {}) == "EDITOR'S PIKACHU", "an error: the editor's own")
 
 -- outside the editor
 package.loaded["MonEditor"] = nil
-check(not Editor.install(fakeAtlas("x"), Gen1, fit), "not the editor: nothing to wrap")
+check(not Editor.install(fakeAtlas("x"), Classic, fit), "not the editor: nothing to wrap")
 
 print(("%d/%d checks passed (g9-battle-sprites-gen3 save editor)"):format(passed, passed + failed))
 if failed > 0 then os.exit(1) end

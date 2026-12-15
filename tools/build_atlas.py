@@ -102,7 +102,7 @@ ICON_STEMS = {
 FEMALE_SHEETS = {"MEOWSTIC_FEMALE": "MEOWSTIC", "OINKOLOGNE_FEMALE": "OINKOLOGNE"}
 
 # Flying or floating by the pack's dbk_float.lua (made from types and abilities), but drawn
-# standing: never lifted by Gen 1 / 2's FLOATERS. Picked by eye, one by one (2026-11-23).
+# standing: never lifted on Red to Crystal. Picked by eye, one by one (2026-11-23).
 FLOAT_STANDS = {
     "CHARIZARD", "PIDGEY", "PIDGEOT", "SPEAROW", "ARTICUNO", "DRAGONITE", "GENGAR", "SCYTHER",
     "HOOTHOOT", "NOCTOWL", "LEDYBA", "TOGETIC", "NATU", "XATU", "MURKROW", "TAILLOW", "SWELLOW",
@@ -455,19 +455,6 @@ def front_fy(sid: str) -> int:
     """The front cell's whole drop: FRONT_DROP + FRONT_RAISE + FRONT_NUDGE + FRONT_HAND (0 = none)."""
     return int(FRONT_DROP.get(sid, 0) + FRONT_RAISE.get(sid, 0) + FRONT_NUDGE.get(sid, 0)
                + hand_px(FRONT_HAND, sid))
-
-
-BACK_SCALES = (1.0, 1.5, 2.0)   # the clean steps a back sprite may be upscaled by (2 px art pixels -> 2/3/4 px)
-
-
-def back_scale(visible: int, height: int) -> float:
-    """The scale a back sprite is drawn at: the reference's visible height over our body's
-    first-frame height, snapped to the nearest clean step and never below 1 (no downsizing).
-    Pure; shared with tools/back_framing.py."""
-    if height <= 0 or visible <= 0:
-        return 1.0
-    exact = visible / height
-    return min(BACK_SCALES, key=lambda s: (abs(s - exact), s))
 
 
 def trim_window(trims: dict, sid: str, variant: str, frames: int) -> tuple[int, int] | None:
@@ -881,12 +868,12 @@ def build_dex_fronts(ref: Path, species: list[tuple[int, str]], out_dir: Path,
 
 
 def read_dbk_metrics(path: Path) -> dict[str, dict[str, int]]:
-    """dbk_metrics.lua: stem -> its SpeciesMetrics fields (fx, fy, bx, by, sx, sz), {} when absent."""
+    """dbk_metrics.lua: stem -> its contact shadow (METRIC_KEYS), {} when absent."""
     if not path.is_file():
         return {}
     out = {}
     for m in re.finditer(r'\["([^"]+)"\]=\{([^}]*)\}', path.read_text(encoding="utf-8")):
-        out[m.group(1)] = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", m.group(2))}
+        out[m.group(1)] = {k: int(v) for k, v in re.findall(r"(\w+)=(-?\d+)", m.group(2)) if k in METRIC_KEYS}
     return out
 
 
@@ -897,7 +884,7 @@ def read_dbk_float(path: Path) -> set[str]:
     return set(re.findall(r'\["([^"]+)"\]=true', path.read_text(encoding="utf-8")))
 
 
-METRIC_KEYS = ("fx", "fy", "bx", "by", "sx", "sz")
+METRIC_KEYS = ("sx", "sz")       # the contact shadow: its x offset and size
 
 
 def write_index(index: dict[str, dict], path: Path, species: list[tuple[int, str]],
@@ -914,7 +901,7 @@ def write_index(index: dict[str, dict], path: Path, species: list[tuple[int, str
         "-- Battle Fit measures it by; a flier's whole animation spans far more than itself).",
         "-- party_icons_<page>.png: `frames` 32x32 cells side by side from x, y.",
         "-- dex_fronts_<page>.png (dexpic): the cart's two 64x64 front frames side by side from x, y.",
-        "-- fl: the art floats (true: lifted 35% of its height, or a number: its own share); pm: the pack's SpeciesMetrics (front fx, fy, back bx, by, shadow sx, sz).",
+        "-- fl: the art floats (true: lifted 35% of its height, or a number: its own share); pm: its contact shadow, from the pack's SpeciesMetrics (sx its x offset, sz its size).",
         "-- slot: the engine species slot the entry answers for. A form (WORMADAM_SANDY) has a",
         "-- slot of its own and its base species' dex; it reuses its base's cells where the",
         "-- pack has no sheet or icon of its own.",
@@ -963,7 +950,7 @@ def write_index(index: dict[str, dict], path: Path, species: list[tuple[int, str
         if entry.get("ht"):
             owner += f', ht = {entry["ht"]}'      # height, dm (realism scaling)
         if entry.get("fl") is True:
-            owner += ", fl = true"                 # the art floats (Gen 1 / 2 FLOATERS)
+            owner += ", fl = true"                 # the art floats (Red to Crystal lift it)
         elif entry.get("fl"):
             owner += f', fl = {entry["fl"]:g}'     # ...lifted by this share of its height
         if entry.get("pm"):
@@ -984,10 +971,10 @@ def add_source_args(ap: argparse.ArgumentParser) -> None:
     ap.add_argument("--dbk", type=Path, default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_data.lua")
     ap.add_argument("--dbk-metrics", type=Path,
                     default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_metrics.lua",
-                    help="the pack's SpeciesMetrics per sheet stem (GROUND ANCHOR PACK, BATTLE SHADOWS)")
+                    help="the pack's SpeciesMetrics per sheet stem (the contact shadow)")
     ap.add_argument("--dbk-float", type=Path,
                     default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_float.lua",
-                    help="the sheet stems whose art floats or flies (FLOATERS)")
+                    help="the sheet stems whose art floats or flies")
     ap.add_argument("--gen10", type=Path, default=ROOT.parent / "1SpriteReferences" / "gen10",
                     help="the art of WoobleDex's species past #1025 (see NEW_ART)")
 
@@ -1099,8 +1086,8 @@ def main() -> None:
             no_height.append(sid)
     print(f"  heights: {len(index) - len(no_height)}/{len(index)} species"
           + (f" (none for {', '.join(sorted(no_height))})" if no_height else ""))
-    # the pack's own data for each sheet, for Gen 1 / 2's options: whether its art floats
-    # (FLOATERS), and its SpeciesMetrics offsets and shadow (GROUND ANCHOR PACK, BATTLE SHADOWS)
+    # the pack's own data for each sheet, for Red to Crystal: whether its art floats, and its
+    # contact shadow
     metrics = read_dbk_metrics(args.dbk_metrics)
     floats = read_dbk_float(args.dbk_float)
     with_pm = 0
@@ -1112,7 +1099,7 @@ def main() -> None:
             entry["pm"] = metrics[stem]
             with_pm += 1
     print(f"  pack data: {sum(1 for e in index.values() if e.get('fl'))} floating, "
-          f"{with_pm}/{len(index)} with metrics")
+          f"{with_pm}/{len(index)} with a shadow of their own")
     write_index(index, args.out / "data" / "atlas_index.lua", classic + species + females + new_ids, slots)
     print("wrote", args.out / "data" / "atlas_index.lua")
 

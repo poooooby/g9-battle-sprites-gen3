@@ -75,14 +75,33 @@ local function editorClosed()
   package.preload["App"] = function() return { getState = function() return nil end } end
 end
 
+-- the options the in-game Mod Manager lists: the same four in every game, and ANIMATED TRAINERS
+-- on FireRed to Emerald
+local SHARED = "enable_battle_sprites,animate_sprites,battle_frontal,battle_front_flip"
+local function keys(defined) return table.concat(defined or {}, ",") end
+
 local version = 1
 package.loaded["src.core.GameVersion"] = { generation = function() return version end }
 
--- a Red game, with the editor never opened: the Red to Crystal hooks and all the options
+-- a Red game, with the editor never opened: the Red to Crystal hooks, the shared options
 do
   local read, defined = load()
   check(read["src/gen1.lua"] and not read["src/editor.lua"], "Red: the Red to Crystal hooks")
-  check(defined and #defined > 5, "Red: every option")
+  check(keys(defined) == SHARED, "Red: the shared options (" .. keys(defined) .. ")")
+  check(read["src/classic.lua"] and not read["src/gen2.lua"], "Red: no Gold to Crystal code")
+end
+
+-- Crystal and FireRed
+do
+  version = 2
+  local read, defined = load()
+  check(read["src/classic.lua"] and read["src/gen2.lua"] and not read["src/gen1.lua"], "Crystal: the Gold to Crystal hooks")
+  check(keys(defined) == SHARED, "Crystal: the shared options")
+  version = 3
+  read, defined = load()
+  check(not read["src/classic.lua"] and not read["src/gen1.lua"], "FireRed: no Red to Crystal code")
+  check(keys(defined) == SHARED .. ",animated_trainers", "FireRed: the shared options and ANIMATED TRAINERS")
+  version = 1
 end
 
 -- a Red game after the editor was opened and closed (the report: the game's own pics in battle)
@@ -90,7 +109,7 @@ editorClosed()
 do
   local read, defined = load()
   check(read["src/gen1.lua"] and not read["src/editor.lua"], "Red after the editor: the Red to Crystal hooks")
-  check(defined and #defined > 5, "Red after the editor: every option")
+  check(keys(defined) == SHARED, "Red after the editor: the shared options")
 end
 
 -- the editor open: the Gen 3 host whatever the version says (its default version is Red's),
@@ -106,7 +125,7 @@ end
 editorModules(false)
 do
   local read, defined = load()
-  check(defined and #defined > 5 and not read["src/editor.lua"], "the editor unloaded: a game")
+  check(keys(defined) == SHARED and not read["src/editor.lua"], "the editor unloaded: a game")
 end
 
 print(("%d/%d checks passed (g9-battle-sprites-gen3 host)"):format(passed, passed + failed))

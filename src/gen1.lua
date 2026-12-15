@@ -1,13 +1,8 @@
--- Gen 1 (Red / Blue / Yellow): the atlas art on the game's own screens.
+-- Gen 1 (Red / Blue / Yellow): the atlas art on the game's own screens (which art, and the
+-- frames: src/classic.lua, shared with Gold / Silver / Crystal).
 --
--- Gen 1 names a species by its id (mon.species = "ABRA"), so a pic is found by id, then by the
--- base species of a form the atlas has no art for (a Mega shows its base), then by dex number
--- (Atlas keyFor). The screens draw a pic as a plain image the size of its box, in Game Boy
--- pixels, so every frame comes from Atlas boxFrame, fitted to that box.
---
--- The hook approach follows tectorifter's g9-battle-sprites (the Gen 1 / 2 mod this one was
--- forked from): the battle's pic is chosen by locals (makeBattler, getImage), so the frame is
--- put in the battler's `sprite` on every draw of the pics layer.
+-- The battle's pic is chosen by locals (makeBattler, getImage), so the frame is put in the
+-- battler's `sprite` on every draw of the pics layer.
 --
 --   battle   BattleState.drawPicsLayer   the frame for each battler, every draw
 --            BattleState.resolveBattleScale  1 for ours (the frames come at their box's size;
@@ -18,18 +13,11 @@
 local Gen1 = {}
 
 local FRONT_BOX = 56         -- the enemy's 7x7-tile pic box
-local BACK_BOX = 64          -- the player's back pic (the cart's is 28x28 drawn at 2x; 64 as
-                             -- g9-battle-sprites drew it, its feet on the text box at y 96)
+local BACK_BOX = 64          -- the player's back pic (the cart's is 28x28 drawn at 2x), its feet
+                             -- on the text box at y 96
 
--- The player's options (options.lua), through the getter main.lua sets: nil means the default.
-Gen1.options = nil
-local function opt(key, default)
-  local ok, v = pcall(function() return Gen1.options and Gen1.options(key) end)
-  if not ok or v == nil then return default end
-  return v
-end
-local function on(key) return opt(key, true) ~= false end
-local ANCHORS = { [0] = "feet", [1] = "pack", [2] = "box" }
+local Classic = nil          -- src/classic.lua (Gen1.use)
+function Gen1.use(classic) Classic = classic end
 
 -- Colour. The colour pass recolours a pic by its shade unless it keeps the pic's own colours:
 -- off the battle screen only with the ADVANCED COLORS (PaletteFX.honorsTrueColor), and in
@@ -62,69 +50,6 @@ local function ghostEncounter(battle)
     or battle.ghostReveal ~= nil) or false
 end
 
--- The atlas key of a species id: the id itself, else its record's base species (a form with
--- no art), else its dex number.
-function Gen1.keyOf(atlas, data, species)
-  if species == nil then return nil end
-  local def = type(data) == "table" and type(data.pokemon) == "table" and data.pokemon[species] or nil
-  local dex = type(def) == "table" and tonumber(def.dex) or nil
-  local base = type(def) == "table" and def.baseSpecies or nil
-  return atlas.keyFor(species, dex, base)
-end
-
--- Gen 1 has no shiny Pokemon, but the engine keeps Gen 2's rule for its DVs ("virtual shiny");
--- a mod may also set mon.shiny
-function Gen1.shinyOf(mon)
-  if type(mon) ~= "table" then return false end
-  if mon.shiny ~= nil then return mon.shiny == true end
-  if type(mon.dvs) ~= "table" then return false end
-  local ok, Stats = pcall(require, "src.pokemon.Stats")
-  if not (ok and type(Stats) == "table" and type(Stats.isShiny) == "function") then return false end
-  local okS, shiny = pcall(Stats.isShiny, mon.dvs)
-  return okS and shiny == true
-end
-
--- (a National Dex mod's gender fields; Gen 1 itself has none)
-function Gen1.femaleOf(mon)
-  if type(mon) ~= "table" then return false end
-  return mon.isFemale == true or mon.gender == "female" or mon.gender == "F" or mon.sex == "female"
-end
-
--- The variant to draw: the shiny one when the Pokemon is shiny and the atlas has it.
-local function variantFor(atlas, key, side, shiny)
-  if shiny and atlas.cell(key, side .. "_shiny") then return side .. "_shiny" end
-  return side
-end
-
--- The frame playing now: ANIMATE and SPRITE SPEED.
-local function frameNo(cell)
-  local n = math.max(1, tonumber(cell.frames) or 1)
-  if n == 1 or not on("animate_sprites") then return 0 end
-  local fps = tonumber(opt("sprite_fps", 12)) or 12
-  fps = math.max(1, math.min(60, fps))
-  return math.floor(love.timer.getTime() * fps) % n
-end
-
---- The current animation frame of `species` for one side ("front" / "back") in a w x h box,
---- or nil when the atlas has no art for it. `mon` (optional) picks shiny and female art; the
---- size and placement follow the options (SPRITE SIZE, GROUND ANCHOR, FLOATERS), and `extra`
---- adds a screen's own boxFrame options (shadow, mirror, shrink ...).
-function Gen1.frame(atlas, data, species, side, w, h, mon, extra)
-  local key = Gen1.keyOf(atlas, data, species)
-  if not key then return nil end
-  if mon and on("sprite_female") and Gen1.femaleOf(mon) then key = atlas.femaleKey(key) or key end
-  local variant = variantFor(atlas, key, side, mon and on("sprite_shiny") and Gen1.shinyOf(mon))
-  local cell = atlas.cell(key, variant)
-  if not cell then return nil end
-  local opts = {
-    divisor = tonumber(opt("sprite_size", 0)) or 0,
-    anchor = ANCHORS[tonumber(opt("sprite_anchor", 0)) or 0] or "feet",
-    float = on("sprite_float"),
-  }
-  for k, v in pairs(extra or {}) do opts[k] = v end
-  return atlas.boxFrame(key, variant, frameNo(cell), w, h, opts)
-end
-
 function Gen1.installBattle(atlas, BattleState)
   if type(BattleState) ~= "table" or type(BattleState.drawPicsLayer) ~= "function" then return false end
   if BattleState.__woobleSprites then return true end
@@ -147,16 +72,10 @@ function Gen1.installBattle(atlas, BattleState)
     end
     local species = battler.__woobleAs or battler.mon.species
     local side = back and "back" or "front"
-    -- 3DB FRONTAL / 3DB FLIP: the player's Pokemon shows its front, optionally facing the foe
-    local frontal = back and opt("battle_frontal", false) == true
-    local box = back and BACK_BOX or FRONT_BOX
-    -- (hdSide: tagged for WoobleView, which redraws it at window resolution in the original
-    -- battle screen; not in the mono modes, where the pics are drawn after the colour pass)
-    local mono = Gen1.monoBattle()
-    local frame = Gen1.frame(atlas, battle.data, species, frontal and "front" or side, box, box,
-      battler.mon, { shadow = on("battle_shadows"), shades = mono,
-                     mirror = frontal and opt("battle_front_flip", false) == true,
-                     hdSide = not mono and (back and "player" or "enemy") or nil })
+    -- (shaded in the mono modes, where the pics are drawn after the colour pass)
+    local frame = Classic.battleArt(atlas, battle.data, species)
+      and Classic.battleFrame(atlas, battle.data, species, back, back and BACK_BOX or FRONT_BOX,
+                              battler.mon, Gen1.monoBattle())
     if frame then
       ours[frame] = true
       battler.sprite = frame
@@ -167,23 +86,18 @@ function Gen1.installBattle(atlas, BattleState)
     end
   end
 
-  local function restore(battler, side)
+  local function restoreFoe(battler)
     if type(battler) ~= "table" then return end
     if ours[battler.sprite] and battler.__woobleVanilla ~= nil then battler.sprite = battler.__woobleVanilla end
-    if type(battler.mon) == "table" then managed[side][battler.mon.species] = nil end
+    if type(battler.mon) == "table" then managed.front[battler.mon.species] = nil end
   end
 
   local ghostFront = false
   local origLayer = BattleState.drawPicsLayer
   function BattleState:drawPicsLayer(...)
     ghostFront = ghostEncounter(self)
-    if not on("enable_battle_sprites") then
-      restore(self.enemy, "front")
-      restore(self.player, "back")
-    else
-      if ghostFront then restore(self.enemy, "front") else swap(self, self.enemy, false) end
-      swap(self, self.player, true)
-    end
+    if ghostFront then restoreFoe(self.enemy) else swap(self, self.enemy, false) end
+    swap(self, self.player, true)
     local ok, a, b, c = pcall(origLayer, self, ...)
     ghostFront = false
     if not ok then error(a, 0) end
@@ -232,19 +146,6 @@ function Gen1.installBattle(atlas, BattleState)
   return true
 end
 
--- Replaces T[name] with make(current). Asked again on every install: a function that is no
--- longer ours (a mod that loaded later put its own there, the National Dex's Pokedex page)
--- is wrapped in turn, and ours is never wrapped twice. True when ours is in place.
-local function wrap(T, name, make)
-  if type(T) ~= "table" or type(T[name]) ~= "function" then return false end
-  T.__woobleSprites = type(T.__woobleSprites) == "table" and T.__woobleSprites or {}
-  if T.__woobleSprites[name] == T[name] then return true end
-  local fn = make(T[name])
-  T[name] = fn
-  T.__woobleSprites[name] = fn
-  return true
-end
-
 local function markTrue(x, y, w, h)
   local ok, PaletteFX = pcall(require, "src.render.PaletteFX")
   if ok and type(PaletteFX) == "table" and PaletteFX.markTrueColor then
@@ -265,11 +166,6 @@ local function speciesOfDef(data, def)
   return idOfDef[def] or nil
 end
 
-local function require_(name)
-  local ok, m = pcall(require, name)
-  return ok and type(m) == "table" and m or nil
-end
-
 --- Every other screen that shows a Pokemon's picture. Their pics are kept in a field the
 --- screen draws each frame (self.sprite ...) or come from a method; the field is set to the
 --- current frame before each draw, so the art animates. Each gets the frame and whether it is
@@ -278,28 +174,23 @@ end
 function Gen1.installScreens(atlas)
   local done = {}
   -- -> the frame, and true when it is in its own colours; nil when there is no art
-  local function front(game, species, mon, w, h, opts)
+  local function front(game, species, mon, opts)
     if species == nil then return nil end
     local keeps = Gen1.keepsColour()
     local o = { shades = not keeps }
     for k, v in pairs(opts or {}) do o[k] = v end
-    local f = Gen1.frame(atlas, game and game.data, species, "front", w or FRONT_BOX, h or FRONT_BOX, mon, o)
+    local f = Classic.frame(atlas, game and game.data, species, "front", FRONT_BOX, FRONT_BOX, mon, o)
     if not f then return nil end
     return f, keeps
   end
-  -- the screens the original never drew (OTHER SCREENS)
-  local function other(game, species, mon, w, h, opts)
-    if not on("other_sprites") then return nil end
-    return front(game, species, mon, w, h, opts)
-  end
+  local wrap, require_ = Classic.wrap, Classic.require
   local function hooked(name, ok) if ok then done[#done + 1] = name end end
 
-  -- the status screen (drawn mirrored, as the cart's): SUMMARY SPRITES, SUMMARY SIZE
+  -- the status screen (drawn mirrored, as the cart's)
   hooked("summary", wrap(require_("src.ui.SummaryMenu"), "draw", function(orig)
     return function(self, ...)
-      if on("summary_sprites") and type(self.mon) == "table" then
-        local f, tc = front(self.game, self.mon.species, self.mon, nil, nil,
-                            { shrink = (tonumber(opt("summary_size", 100)) or 100) / 100, hdDex = true })
+      if type(self.mon) == "table" then
+        local f, tc = front(self.game, self.mon.species, self.mon, { hdDex = true })
         if f then self.sprite, self.spriteTrueColor = f, tc end
       end
       return orig(self, ...)
@@ -312,10 +203,8 @@ function Gen1.installScreens(atlas)
   local inDexDraw = false
   hooked("pokedex", wrap(Dex, "draw", function(orig)
     return function(self, ...)
-      if on("dex_sprites") then
-        local f, tc = front(self.game, self.formId or self.species, nil, nil, nil, { hdDex = true })
-        if f then self.sprite, self.spriteTrueColor = f, tc end
-      end
+      local f, tc = front(self.game, self.formId or self.species, nil, { hdDex = true })
+      if f then self.sprite, self.spriteTrueColor = f, tc end
       inDexDraw = true
       local ok, a, b = pcall(orig, self, ...)
       inDexDraw = false
@@ -325,8 +214,8 @@ function Gen1.installScreens(atlas)
   end))
   wrap(Dex, "render", function(orig)
     return function(game, def, sprite, forceOwned, trueColor, ...)
-      if sprite ~= nil and not inDexDraw and on("dex_sprites") then
-        local f, tc = front(game, speciesOfDef(game and game.data, def), nil, nil, nil, { hdDex = true })
+      if sprite ~= nil and not inDexDraw then
+        local f, tc = front(game, speciesOfDef(game and game.data, def), nil, { hdDex = true })
         if f then sprite, trueColor = f, tc end
       end
       return orig(game, def, sprite, forceOwned, trueColor, ...)
@@ -340,9 +229,9 @@ function Gen1.installScreens(atlas)
       local mon = self.mon
       if type(mon) == "table" then
         self.__woobleFrom = self.__woobleFrom or mon.species
-        local a, atc = other(self.game, self.__woobleFrom, mon)
+        local a, atc = front(self.game, self.__woobleFrom, mon)
         if a then self.oldSprite, self.oldSpriteTrueColor = a, atc end
-        local b, btc = other(self.game, self.newSpecies, mon)
+        local b, btc = front(self.game, self.newSpecies, mon)
         if b then self.newSprite, self.newSpriteTrueColor = b, btc end
       end
       return orig(self, ...)
@@ -353,11 +242,11 @@ function Gen1.installScreens(atlas)
   hooked("trade", wrap(require_("src.ui.TradeAnim"), "draw", function(orig)
     return function(self, ...)
       if type(self.sent) == "table" then
-        local a, tc = other(self.game, self.sent.species, self.sent)
+        local a, tc = front(self.game, self.sent.species, self.sent)
         if a then self.sentSprite, self.sentSpriteTrueColor = a, tc end
       end
       if type(self.received) == "table" then
-        local b, tc = other(self.game, self.received.species, self.received)
+        local b, tc = front(self.game, self.received.species, self.received)
         if b then self.recvSprite, self.recvSpriteTrueColor = b, tc end
       end
       return orig(self, ...)
@@ -369,7 +258,7 @@ function Gen1.installScreens(atlas)
   local HoF = require_("src.ui.HallOfFame")
   hooked("hall of fame", wrap(HoF, "spriteFor", function(orig)
     return function(self, species, ...)
-      local f, tc = other(self.game, species)
+      local f, tc = front(self.game, species)
       if f then
         if type(self.spriteTrueColor) == "table" then self.spriteTrueColor[species] = tc end
         return f
@@ -381,9 +270,9 @@ function Gen1.installScreens(atlas)
     return function(self, ...)
       local party = self.game and self.game.save and self.game.save.party
       local mon = type(party) == "table" and party[self.index] or nil
-      if type(mon) == "table" and on("other_sprites") then
+      if type(mon) == "table" then
         local keeps = Gen1.keepsColour()
-        local f = Gen1.frame(atlas, self.game.data, mon.species, "back", 28, 28, mon,
+        local f = Classic.frame(atlas, self.game.data, mon.species, "back", 28, 28, mon,
                              { dpi = 2, shades = not keeps })
         if f then return f, keeps end
       end
@@ -396,7 +285,7 @@ function Gen1.installScreens(atlas)
     return function(self, ...)
       local mon = type(self.currentMon) == "function" and self:currentMon() or nil
       if type(mon) == "table" and type(self.sprites) == "table" then
-        local f, tc = other(self.game, mon.species, mon)
+        local f, tc = front(self.game, mon.species, mon)
         if f then
           self.sprites[mon.species] = f
           if type(self.spriteTrueColor) == "table" then self.spriteTrueColor[mon.species] = tc end
@@ -410,7 +299,7 @@ function Gen1.installScreens(atlas)
   hooked("title", wrap(require_("src.ui.TitleState"), "currentSprite", function(orig)
     return function(self, ...)
       local species = type(self.cycleSpecies) == "table" and self.cycleSpecies[self.cycleIndex] or nil
-      local f, tc = other(self.game, species)
+      local f, tc = front(self.game, species)
       if f then return f, tc end
       return orig(self, ...)
     end
@@ -428,7 +317,7 @@ function Gen1.installScreens(atlas)
       elseif type(desc) == "table" and desc.type == "pokemon" then
         species = desc.id
       end
-      local f, tc = other(game, species)
+      local f, tc = front(game, species)
       if f then return f, flip, tc end
       return img, flip, trueColor
     end
@@ -437,19 +326,18 @@ function Gen1.installScreens(atlas)
   -- the credits: each Pokemon as a silhouette (black in every colour mode)
   hooked("credits", wrap(require_("src.ui.Credits"), "monSprite", function(orig)
     return function(self, species, ...)
-      local f = other(self.game, species, nil, nil, nil, { silhouette = true })
+      local f = front(self.game, species, nil, { silhouette = true })
       if f then return f, false end
       return orig(self, species, ...)
     end
   end))
 
   -- party icons: ours for every Pokemon (the game's own are a handful of shared shapes), at
-  -- full detail on the HD party screen's 4x page (Gen1.installPartyScreen). Two frames,
+  -- full detail on the party page (Gen1.installPartyScreen). Two frames,
   -- alternating as the game's own do.
   hooked("party icons", wrap(require_("src.ui.PartyMenu"), "drawIcon", function(orig)
     return function(game, mon, x, y, selected, counter, forceAlt, obp, ...)
-      local key = on("party_icons") and type(mon) == "table" and not mon.isEgg
-        and Gen1.keyOf(atlas, game and game.data, mon.species) or nil
+      local key = type(mon) == "table" and Classic.iconKey(atlas, game and game.data, mon.species, mon)
       local entry = key and atlas.icon(key)
       if not entry then return orig(game, mon, x, y, selected, counter, forceAlt, obp, ...) end
       local alt = forceAlt or false
@@ -473,90 +361,19 @@ function Gen1.installScreens(atlas)
   return done
 end
 
---- The exports tectorifter's g9-battle-sprites gave other mods (portraits, party icons), with
---- its signatures and return values, from this atlas. `dataOf()` -> the game's data (for a
---- species' dex number and base species; nil before a game is up).
+--- The exports other mods read (Classic.exports), and the summary picture drawn as this game's.
 function Gen1.exports(atlas, dataOf)
-  local ex = {}
-  -- (the species to look the art up by: Gen2.exports swaps in Gen2.speciesOf for Unown's letters)
-  ex.speciesOf = function(mon) return mon.species end
-  local function keyOfMon(mon)
-    if type(mon) ~= "table" or mon.isEgg == true then return nil end
-    local key = Gen1.keyOf(atlas, dataOf(), ex.speciesOf(mon))
-    if key and on("sprite_female") and Gen1.femaleOf(mon) then key = atlas.femaleKey(key) or key end
-    return key
-  end
-  local function iconFrame(frame)
-    if tonumber(frame) then return math.max(0, math.min(1, math.floor(tonumber(frame)))) end
-    if not on("animate_sprites") then return 0 end
-    return math.floor(love.timer.getTime() * (tonumber(opt("sprite_fps", 12)) or 12)) % 2
-  end
-
-  --- The front art's first frame at 1:1, cut to the art (always on, whatever the options):
-  --- (image, width, height, box = the whole image, head = 0), or nil when there is none.
-  ex.frontArt = function(mon)
-    local key = keyOfMon(mon)
-    if not key then return nil end
-    local variant = variantFor(atlas, key, "front", on("sprite_shiny") and Gen1.shinyOf(mon))
-    local cell = atlas.cell(key, variant)
-    if not cell then return nil end
-    local w = (tonumber(cell.ux1) or cell.fs) - (tonumber(cell.ux0) or 0)
-    local h = (tonumber(cell.uy1) or cell.fs) - (tonumber(cell.uy0) or 0)
-    local img = atlas.boxFrame(key, variant, 0, w, h, {})
-    if not img then return nil end
-    return img, w, h, { x = 0, y = 0, w = w, h = h }, 0
-  end
-
-  --- The engine's battle.mon_pic hook, asked at the art's natural size (ctx.natural: NaviPlay's
-  --- MODDED pictures for Pokemon-Amie and Super Training): the frame of ctx.mon's front or back
-  --- art playing now, at 1:1 and cut to the whole animation's box, so a caller sampling the clock
-  --- (NaviPlay's stillPic) finds the resting pose. nil (the caller's own picture) when BATTLE
-  --- SPRITES is off, the request is not a natural-size one, or there is no art.
-  ex.monPic = function(ctx)
-    if type(ctx) ~= "table" or ctx.natural ~= true or not on("enable_battle_sprites") then return nil end
-    local mon = type(ctx.mon) == "table" and ctx.mon or { species = ctx.species }
-    local key = keyOfMon(mon)
-    if not key then return nil end
-    local side = ctx.side == "back" and "back" or "front"
-    local shiny = ctx.shiny
-    if type(shiny) ~= "boolean" then shiny = Gen1.shinyOf(mon) end
-    local variant = variantFor(atlas, key, side, on("sprite_shiny") and shiny)
-    local cell = atlas.cell(key, variant)
-    if not cell then return nil end
-    local w = (tonumber(cell.ux1) or cell.fs) - (tonumber(cell.ux0) or 0)
-    local h = (tonumber(cell.uy1) or cell.fs) - (tonumber(cell.uy0) or 0)
-    return atlas.boxFrame(key, variant, frameNo(cell), w, h, {})
-  end
-
-  --- The party icon at its own detail: (quads = { full = quad }, image, cell pixels, box of its
-  --- opaque pixels in the cell), or nil when there is none. `frame` (0-based) picks one frame,
-  --- else the one playing now.
-  ex.iconArtHD = function(mon, frame)
-    local key = keyOfMon(mon)
-    local entry = key and atlas.icon(key)
-    if not entry then return nil end
-    local f = iconFrame(frame)
-    return { full = entry.quads[f] or entry.quads[0] }, entry.image, entry.w, atlas.iconBox(key, f)
-  end
-
-  --- The same icon, for callers that draw it in a 16x16 slot: (quads, image, cell pixels).
-  ex.iconArt16 = function(mon, frame)
-    local key = keyOfMon(mon)
-    local entry = key and atlas.icon(key)
-    if not entry then return nil end
-    local f = iconFrame(frame)
-    return { full = entry.quads[f] or entry.quads[0] }, entry.image, entry.w
-  end
+  local ex = Classic.exports(atlas, dataOf, function(mon) return mon.species end)
 
   --- The summary screen's picture, live, drawn into the caller's box ({ x, w, bottom }; the
   --- game's own by default): centred, its feet on `bottom`, mirrored as the summary draws it.
-  --- false when SUMMARY SPRITES is off or there is no art.
+  --- false when there is no art.
   ex.drawSummaryFrame = function(mon, box)
     box = type(box) == "table" and box or { x = 8, w = 56, bottom = 56 }
-    if not on("summary_sprites") or type(mon) ~= "table" or mon.isEgg == true then return false end
+    if type(mon) ~= "table" or mon.isEgg == true then return false end
     local keeps = Gen1.keepsColour()
-    local f = Gen1.frame(atlas, dataOf(), mon.species, "front", FRONT_BOX, FRONT_BOX, mon,
-      { shrink = (tonumber(opt("summary_size", 100)) or 100) / 100, shades = not keeps })
+    local f = Classic.frame(atlas, dataOf(), mon.species, "front", FRONT_BOX, FRONT_BOX, mon,
+      { shades = not keeps })
     if not f then return false end
     local w, h = f:getDimensions()
     local x = (box.x or 0) + ((box.w or w) - w) / 2
@@ -569,16 +386,14 @@ function Gen1.exports(atlas, dataOf)
   return ex
 end
 
--- The HD party screen, on whenever PARTY ICONS is (the game's 16x16 list would shrink our icons
--- to its pixels): the party menu drawn on a 640x576 page, 4x the Game Boy's screen and filling
--- the window, from the game's own parts (rows, HP bars, cursor, its own action list), so each
--- Pokemon's icon shows at its own detail. A classic screen pushed
--- over it (a message box, the summary) is drawn on the same page. tectorifter's
--- g9-battle-sprites' party screen, as it drew it on Red / Blue / Yellow.
-local G9_SCALE = 4
-local G9_W, G9_H = 160 * G9_SCALE, 144 * G9_SCALE
-
-function Gen1.hdParty() return on("party_icons") end
+-- The party page. The game's 160x144 party list would shrink our icons to its own pixels, so the
+-- party menu is drawn on a 640x576 page: 4x the Game Boy's screen, filling the window, from the
+-- game's own parts (rows, HP bars, cursor, its own action list), each icon at its own detail. A
+-- classic screen pushed over it (a message box, the summary) is drawn on the same page.
+local PAGE_SCALE = 4
+local PAGE_W, PAGE_H = 160 * PAGE_SCALE, 144 * PAGE_SCALE
+local function yes() return true end
+local function pageSize() return PAGE_W, PAGE_H end
 
 -- `name` on a state, its own or through its class (an __index table or function)
 local function methodOf(state, name)
@@ -600,8 +415,8 @@ local function scaleZones(zones)
   local out = {}
   for i, z in ipairs(zones) do
     if type(z) == "table" then
-      out[i] = { colors = z.colors, x = (z.x or 0) * G9_SCALE, y = (z.y or 0) * G9_SCALE,
-                 w = (z.w or 0) * G9_SCALE, h = (z.h or 0) * G9_SCALE }
+      out[i] = { colors = z.colors, x = (z.x or 0) * PAGE_SCALE, y = (z.y or 0) * PAGE_SCALE,
+                 w = (z.w or 0) * PAGE_SCALE, h = (z.h or 0) * PAGE_SCALE }
     end
   end
   return out
@@ -612,11 +427,11 @@ local function drawOnPage(draw, self, ...)
   local P = paletteFX()
   local mark = P and P.markTrueColor
   if type(mark) == "function" then
-    P.markTrueColor = function(x, y, w, h) return mark(x * G9_SCALE, y * G9_SCALE, w * G9_SCALE, h * G9_SCALE) end
+    P.markTrueColor = function(x, y, w, h) return mark(x * PAGE_SCALE, y * PAGE_SCALE, w * PAGE_SCALE, h * PAGE_SCALE) end
   end
   local G = love.graphics
   G.push()
-  G.scale(G9_SCALE, G9_SCALE)
+  G.scale(PAGE_SCALE, PAGE_SCALE)
   local ok, a, b = pcall(draw, self, ...)
   G.pop()
   if type(mark) == "function" then P.markTrueColor = mark end
@@ -630,7 +445,7 @@ local function ownsPage(party)
   local ui = methodOf(party, "uiSize")
   if not ui then return false end
   local ok, w, h = pcall(ui, party)
-  return ok and w == G9_W and h == G9_H
+  return ok and w == PAGE_W and h == PAGE_H
 end
 
 -- A classic 160x144 screen pushed over the page is drawn on it at the same 4x (one that already
@@ -646,60 +461,32 @@ local function dress(state)
   local draw = methodOf(state, "draw")
   if not draw then return end
   state.__woobleDressed = true
-  state.uiSize = function()
-    if not Gen1.hdParty() then return 160, 144 end
-    return G9_W, G9_H
-  end
-  state.isWideBattleLayout = function() return Gen1.hdParty() end
-  state.wantsFillScale = function() return Gen1.hdParty() end
+  state.uiSize, state.isWideBattleLayout, state.wantsFillScale = pageSize, yes, yes
   local sgb = methodOf(state, "sgbPalettes")
   if sgb then
-    state.sgbPalettes = function(self, game)
-      local zones = sgb(self, game)
-      if not Gen1.hdParty() then return zones end
-      return scaleZones(zones)
-    end
+    state.sgbPalettes = function(self, game) return scaleZones(sgb(self, game)) end
   end
-  state.draw = function(self, ...)
-    if not Gen1.hdParty() then return draw(self, ...) end
-    return drawOnPage(draw, self, ...)
-  end
+  state.draw = function(self, ...) return drawOnPage(draw, self, ...) end
 end
 
---- Installs the page on the party menu and the dressing of what is pushed over it. With
---- PARTY ICONS off, everything answers as the game's own.
+--- Installs the page on the party menu and the dressing of what is pushed over it.
 function Gen1.installPartyScreen(PartyMenu, StateStack)
   if type(PartyMenu) ~= "table" or type(PartyMenu.draw) ~= "function" then return false end
-  if PartyMenu.__woobleG9 then return true end
-  PartyMenu.__woobleG9 = true
+  if PartyMenu.__wooblePage then return true end
+  PartyMenu.__wooblePage = true
   local draw, sgb = PartyMenu.draw, PartyMenu.sgbPalettes
-  -- (the engine asks uiSize every frame: the anchor hold, a plain field it reads from the
-  -- stack, follows the option from there)
-  PartyMenu.uiSize = function()
-    local g9 = Gen1.hdParty()
-    PartyMenu.holdsUIAnchors = g9 and function() return true end or nil
-    if not g9 then return 160, 144 end
-    return G9_W, G9_H
-  end
-  PartyMenu.isWideBattleLayout = function() return Gen1.hdParty() end
-  PartyMenu.wantsFillScale = function() return Gen1.hdParty() end
-  PartyMenu.draw = function(self, ...)
-    if not Gen1.hdParty() then return draw(self, ...) end
-    return drawOnPage(draw, self, ...)
-  end
-  PartyMenu.sgbPalettes = function(self, game)
-    local zones = sgb and sgb(self, game) or nil
-    if not Gen1.hdParty() then return zones end
-    return scaleZones(zones)
-  end
+  PartyMenu.uiSize, PartyMenu.isWideBattleLayout, PartyMenu.wantsFillScale = pageSize, yes, yes
+  PartyMenu.holdsUIAnchors = yes
+  PartyMenu.draw = function(self, ...) return drawOnPage(draw, self, ...) end
+  PartyMenu.sgbPalettes = function(self, game) return scaleZones(sgb and sgb(self, game) or nil) end
   -- every screen pushed while the page is on the stack is dressed for it (StateStack.push is
   -- where screen.pushed comes from too)
-  if type(StateStack) == "table" and type(StateStack.push) == "function" and not StateStack.__woobleG9 then
-    StateStack.__woobleG9 = true
+  if type(StateStack) == "table" and type(StateStack.push) == "function" and not StateStack.__wooblePage then
+    StateStack.__wooblePage = true
     local push = StateStack.push
     StateStack.push = function(self, state, ...)
       local a, b = push(self, state, ...)
-      if Gen1.hdParty() and type(self) == "table" and type(self.states) == "table" then
+      if type(self) == "table" and type(self.states) == "table" then
         for i = 1, #self.states do
           local party = self.states[i]
           local mt = getmetatable(party)
@@ -717,20 +504,16 @@ end
 
 --- Installs every Gen 1 hook it can (again on each call: a screen another mod replaced since is
 --- wrapped in turn). Returns the names of the screens hooked.
-function Gen1.install(atlas, log)
+function Gen1.install(atlas, classic)
+  Gen1.use(classic)
+  local require_ = Classic.require
   local done = {}
-  local okB, BattleState = pcall(require, "src.battle.BattleState")
-  if okB and Gen1.installBattle(atlas, BattleState) then done[#done + 1] = "battle" end
+  if Gen1.installBattle(atlas, require_("src.battle.BattleState")) then done[#done + 1] = "battle" end
   for _, name in ipairs(Gen1.installScreens(atlas)) do done[#done + 1] = name end
   if Gen1.installPartyScreen(require_("src.ui.PartyMenu"), require_("src.core.StateStack")) then
     done[#done + 1] = "party screen"
   end
   return done
 end
-
--- shared with src/gen2.lua (Gold / Silver / Crystal), which draws from the same atlas the same
--- way and reads the same options
-Gen1.opt, Gen1.on, Gen1.wrap, Gen1.require_ = opt, on, wrap, require_
-Gen1.variantFor, Gen1.speciesOfDef = variantFor, speciesOfDef
 
 return Gen1

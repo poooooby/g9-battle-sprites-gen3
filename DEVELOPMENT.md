@@ -116,8 +116,8 @@ Output is deterministic: the same inputs give identical bytes. Supporting tools:
   judged by eye on a review page of every back, `tools/back_hand.json`, px, positive = down; a
   female sheet takes its species' value, here and in `front_hand.json`). Ruby / Sapphire
   draw the player's pic 4 px higher; `Atlas.backShift` adds them back at runtime. A tall back is
-  left to WoobleView's Battle Fit. (`tools/back_framing.py` and `tools/back_fit.py`, the old
-  cart framing, are no longer used by the build.)
+  left to WoobleView's Battle Fit. A back cell without `bfl` stands on row 67, its box's bottom
+  as the feet.
 - Both are placed against FireRed / LeafGreen's per-species offsets (the engine's
   `pic_coords.lua` FRLG tables). Ruby / Sapphire / Emerald have their own front / back offsets and
   enemy elevations (Emerald's Pidgey hovers 16 px for its flying-pose art), so on game start
@@ -196,11 +196,13 @@ that box, so the art itself fills that share of it, and the art's height at its 
 so the other battler is sized as before. Nothing in WoobleView is needed for it. Battle Fit keeps the back's body top at or below the
 enemy's HP box (y 44; on the Game Boy, the enemy's HUD's bottom, y 32). When it can, it also keeps at most 30% of the body under the player's HP box and the text box. A back's `top` (its whole animation) only has to stay on the screen.
 
-**Gen 3 takes five options.** `main.lua` defines only `GEN3_OPTIONS` there
-(`enable_battle_sprites`, `animate_sprites`, `battle_frontal`, `battle_front_flip` and Gen 3's
-own `animated_trainers`, below), so the in-game Mod Manager lists only those; the launcher reads
-`options.lua` as data without knowing the game and lists all 17. The first four
-are read live through `atlas.option` (the mod's getter):
+**Options.** `options.lua` has five: `enable_battle_sprites`, `animate_sprites`,
+`battle_frontal` and `battle_front_flip` for every game, and Gen 3's own `animated_trainers`
+(below), which `main.lua` (`GEN3_ONLY`) leaves out of the in-game list on Red to Crystal; the
+launcher reads `options.lua` as data without knowing the game and lists all five. Every game
+reads them live through `atlas.opt(key, default)` (`src/atlas.lua`, over the mod's getter
+`atlas.option`); a saved value for a key that is gone (Red to Crystal's old SPRITE SIZE, GROUND
+ANCHOR, PARTY ICONS ...) is never read. On Gen 3:
 
 - BATTLE SPRITES off (`Hooks._gameBattlePic`): inside `Battle.draw` `frontPic` hands on to the
   engine, `backPic` always, and `MonAnim.framePic` gives the cart's frame-1 art again, for
@@ -307,14 +309,21 @@ reads the plain canvas.
 
 `main.lua` picks the game from `src.core.GameVersion.generation()` before it requires any engine
 module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always Gen 3. Gen 3 runs
-`src/hooks.lua` as above. Gen 1 runs `src/gen1.lua` on the same atlas; Gen 2 runs
-`src/gen2.lua`, which builds on it (see the next section).
+`src/hooks.lua` as above. Red to Crystal share `src/classic.lua` (species keys, shiny and
+female, the BATTLE SPRITES rule, the frame, `wrap` and the exports) and the save editor uses it
+too; Gen 1 adds `src/gen1.lua` (its screens and party page), Gen 2 `src/gen2.lua` (the next
+section). They follow Gen 3's options and clock: 8 frames a second (`atlas.frameIndex`, still
+with ANIMATE off).
+
+- **BATTLE SPRITES off** (`Classic.battleArt`): the game's own pic for a species it has (dex
+  up to `Classic.lastDex`, 151, or 251 on Gold to Crystal, and not a form: no `baseSpecies`),
+  ours for the rest, as on Gen 3. The same rule answers `monPic`.
 
 - **Save editor, Red to Crystal saves** (`src/editor.lua`): the editor loads a Gen 1 / 2
   species' `spriteFront` PNG itself, so `MonEditor.sprite` is wrapped (once per process;
   each load hands it its atlas through `MonEditor.__woobleEditor`). For a Gen 1 / 2 save it
   answers the front art's first frame, copied out of the frame cache by `Hooks.fit`, with
-  shiny / female / Unown's letter as in the game (`Gen1.shinyOf`, `Gen1.femaleOf`, the letter
+  shiny / female / Unown's letter as in the game (`Classic.monKey`, the letter
   from `Unown.monLetter`). An egg or a species with no art gets the editor's own. It is
   installed before the Gen 3 Pokémon module is required, which a Gen 1 / 2 editor session
   does not have.
@@ -328,14 +337,12 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
   - 1:1 when it fits, else shrunk; nearest-neighbour;
   - none of Gen 3's placement data is used.
 
-  The options decide the rest:
-  - `sprite_size`: a divisor;
-  - `sprite_anchor`: feet / pack / box;
-  - `sprite_float`: lifts records with `fl`;
-  - PACK reads `pm`, the pack's SpeciesMetrics;
-  - `battle_shadows`: draws `assets/shadow/1..3.png` behind the Pokémon, sized by `pm.sz`.
+  - bottom-centred: the union's bottom on the box's bottom;
+  - a record with `fl` is lifted off the ground;
+  - `shadow` (battle) draws `assets/shadow/1..3.png` behind it, sized by `pm.sz` / `pm.sx`.
 
-  `fl` and `pm` come from the pack's `dbk_float.lua` and `dbk_metrics.lua` at build time.
+  `fl` and `pm` come from the pack's `dbk_float.lua` and `dbk_metrics.lua` at build time (`pm`
+  keeps only the shadow's fields, `METRIC_KEYS` in `tools/build_atlas.py`).
   `dbk_float.lua` is made from types and abilities, so it flags Flying types drawn standing
   (Pidgey); `FLOAT_STANDS` in `tools/build_atlas.py` (picked by eye) drops their `fl`. A
   floater is lifted 35% of its height (`FLOAT_LIFT` in `src/atlas.lua`), or by its own share
@@ -357,7 +364,7 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
     front's perspective, or a back's `bn`; × `all`, plus the hand-set nudge), times
     `Atlas.GB_UNIT` (144 / 160: the same share of the screen as on the GBA). The box-fitted
     size squeezed every big Pokémon to 56 px and drew small ones at their full size, so a
-    Diglett stood as tall as a Typhlosion; `sprite_size` only shapes the stand-in now. Not in the mono COLORS (the
+    Diglett stood as tall as a Typhlosion. Not in the mono COLORS (the
     pics are drawn after the colour pass there). A mirrored 3DB FLIP frame adds `flip = true`
     (its `lowPivot` mirrored about the box, the rest as in the atlas), only where WoobleView
     has `features.flip`; with an older one it stays untagged. The contact shadow is baked into
@@ -402,9 +409,8 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
   `Pokemon.icon` wrap leaves keys below 451 to the game). The icon sources are 2× pixel art, so
   the 32 px cells hold every art pixel. Every species gets ours, keys 1–151 (the cart's
   species) included: Red / Blue / Yellow's own icons are a handful of shared shapes.
-- **HD party screen** (`Gen1.installPartyScreen`, on whenever PARTY ICONS is: `Gen1.hdParty`;
-  the old `g9_party_screen` option is gone and a saved value is ignored): `PartyMenu.uiSize`
-  answers 640×576, `isWideBattleLayout` / `wantsFillScale` true, and its draw runs under
+- **HD party screen** (`Gen1.installPartyScreen`, always on): `PartyMenu.uiSize`
+  answers 640×576 (`PAGE_SCALE` 4), `isWideBattleLayout` / `wantsFillScale` true, and its draw runs under
   `scale(4)`, with `markTrueColor` rects and `sgbPalettes` zones scaled to match.
   `holdsUIAnchors`, a field the engine reads off the stack, is set from `uiSize`. A classic
   screen pushed over the page (`StateStack.push`) is dressed the same way. The icons are
@@ -412,8 +418,8 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
 
 ## Gold, Silver and Crystal
 
-`src/gen2.lua` reuses Gen 1's frame (`Gen1.frame`: the options, `keyOf`, shiny, female), its
-`wrap` and its exports; `Gen2.install(atlas, Gen1)` hands it over. What differs:
+`src/gen2.lua` uses the shared module (`Classic.frame`, `keyOf`, shiny, female, `wrap` and the
+exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to Yellow:
 
 - **Every screen asks a method for its pic**, answered as `(image, trueColor)`. The engine's
   `pokemon.sprite` seam only substitutes a path, so each method is wrapped:
@@ -465,7 +471,7 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
   A trainer's pic and a Pokemon with no art of ours are baked as before.
 - **Crystal's animated pics:** `MonAnimView.start` notes each view's scene and atlas key (from
   the species record it starts with), and `MonAnimView:frame` answers nil while that scene's
-  screen shows ours (`serves[scene]`: `menu` the summary, `hatch`, `evolve`, `hof`, `trade`).
+  screen shows ours (`OUR_SCENES`: `menu` the summary, `hatch`, `evolve`, `hof`, `trade`).
 - **Party icons:** every Pokémon gets ours, the cart's species included (the game's own are
   a few dozen shared shapes), in the party list and the trade tube, drawn into a small canvas
   (shaded where the palette recolours) so the game's held-item marker can replace its
@@ -478,7 +484,7 @@ module (a Gen 2 module on a Gen 1 boot is an error); the save editor is always G
 ```sh
 luajit tests/hooks_test.lua            # the gate test
 luajit tests/forms_coverage_test.lua   # forms coverage
-luajit tests/gen1_test.lua             # Red / Blue / Yellow: keys, box frames, options, hooks
+luajit tests/gen1_test.lua             # Red / Blue / Yellow: keys, box frames, 8 fps, hooks, party page
 luajit tests/gen2_test.lua             # Gold / Silver / Crystal: pics, colour, anims, icons, exports
 luajit tests/editor_test.lua           # the save editor with a Red to Crystal save
 luajit tests/host_test.lua             # the host: a game started after the save editor closed is a game

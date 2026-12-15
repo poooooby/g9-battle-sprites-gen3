@@ -20,6 +20,7 @@ end
 local calls = {}
 local atlas = {
   hasSlot = has,
+  opt = function(_, default) return default end,
   cell = function(slot, variant)
     if has(slot) then return { page = 0, x = 0, y = 0, fw = 64, fh = 64, cols = 1, frames = 1 } end
     return nil
@@ -280,6 +281,7 @@ do
     end,
     icon = atlas.icon,
     option = function(key) return opts[key] end,
+    opt = function(key, default) local v = opts[key]; if v == nil then return default end; return v end,
   }
   local inside
   local Battle = { draw = function(fn) return fn() end }

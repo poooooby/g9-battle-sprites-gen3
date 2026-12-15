@@ -57,9 +57,10 @@ Red to Crystal.
 
 ## ⚙️ Options
 
-Four options work in every game and one is for FireRed to Emerald only; the rest are for Red to
-Crystal, since FireRed to Emerald follow the game's own layout (the in-game Mod Manager shows
-only the ones for the game you're playing).
+Every game works the same way, with five options: four for all games and one for FireRed to
+Emerald only (the in-game Mod Manager shows only the ones for the game you're playing).
+Everything else is set up for you: shiny and female looks, sprites shown at their own size, and
+the art on every screen.
 
 | Option | Games | Choices | Default |
 |---|---|---|---|
@@ -68,18 +69,6 @@ only the ones for the game you're playing).
 | 3DB FRONTAL (your Pokémon faces you) | all | on / off | off |
 | 3DB FLIP (...and faces the foe) | all | on / off | off |
 | ANIMATED TRAINERS (and VS screens) | FireRed to Emerald | on / off | on |
-| SPRITE SPEED | Red to Crystal | slow / normal / fast / very fast | normal |
-| SHINY ART | Red to Crystal | on / off | on |
-| FEMALE ART | Red to Crystal | on / off | on |
-| SPRITE SIZE | Red to Crystal | max detail / small / normal / big | max detail |
-| GROUND ANCHOR | Red to Crystal | feet / pack / box | feet |
-| FLOATERS | Red to Crystal | on / off | on |
-| BATTLE SHADOWS | Red to Crystal | on / off | on |
-| DEX SPRITES | Red to Crystal | on / off | on |
-| SUMMARY SPRITES | Red to Crystal | on / off | on |
-| SUMMARY SIZE | Red to Crystal | real size / 75% / 50% / 25% | real size |
-| OTHER SCREENS | Red to Crystal | on / off | on |
-| PARTY ICONS | Red to Crystal | on / off | on |
 
 ## 💾 Installation
 
@@ -108,8 +97,11 @@ only the ones for the game you're playing).
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
 - Mega and Gigantamax forms show their normal sprites; no Tera or Dynamax effects.
 - On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
-  own. With BATTLE SPRITES off there, battles show the game's own sprites for #1–386, and the
-  pack's for the Pokémon the game has none of.
+  own.
+- With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
+  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald) and this art for the
+  ones and the forms it has none of.
+- 🎞️ Sprites play at the same speed in every game.
 - 🧑‍🤝‍🧑 Trainers without animated art keep the game's own sprite: Hoenn's Elite Four, Teams
   Aqua and Magma, the Battle Frontier and some Hoenn classes. VS screens are FireRed and LeafGreen
   only (there's no Hoenn VS art); Lorelei, Agatha and every Hoenn battle keep the game's own

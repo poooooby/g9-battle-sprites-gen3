@@ -7,8 +7,8 @@ This is a gen3 rewrite of **g9-battle-sprites** by **tectorifter**
 The gen1/gen2 mod it came from is the original work this project builds on;
 its licence text ships unchanged as [LICENSE](LICENSE). The artwork credits
 below carry over from that project. On Red, Blue, Yellow, Gold, Silver and Crystal this mod takes its place: the way it
-hooks those games' screens, its options, its exports, and the pack data behind GROUND ANCHOR,
-FLOATERS and BATTLE SHADOWS (`dbk_metrics.lua`, `dbk_float.lua`) are tectorifter's.
+hooks those games' screens, its exports, and the pack data behind the floating Pokémon and the battle shadows
+(`dbk_metrics.lua`, `dbk_float.lua`) are tectorifter's.
 
 This mod ships **full-colour animated battle sprites** for the national dex,
 **party / UI icons**, and the effect art it composites over them. Nearly all of
@@ -68,9 +68,6 @@ from the community projects that pokeemerald-expansion credits in its own `CREDI
 - **Sugimori Palettes and Sprites** (<https://www.pokecommunity.com/showthread.php?t=336945>)
 - **DS Style Gen VI Sprites** (<https://www.pokecommunity.com/showthread.php?t=314422>)
 - **Gen VII and Beyond Sprites** (<https://www.pokecommunity.com/showthread.php?t=368703>)
-
-The same checkout's 64×64 back sprites are used by the build tools (`tools/back_framing.py`,
-`tools/back_fit.py`) as references for framing the battle back pics; they are not shipped.
 
 ### Animated trainers and VS screens (FireRed to Emerald)
 

@@ -1,15 +1,19 @@
 -- WoobleSpritePack (g9-battle-sprites-gen3): animated true-colour battle pics, Pokedex and
--- summary front pics for every species, #1-1025, and party icons for #387-1025, on
--- FireRed, LeafGreen, Ruby, Sapphire and Emerald.
+-- summary front pics for every species, #1-1025, and party icons, from Red to Emerald.
 --
 -- Everything is drawn from the atlases in assets/atlas/ (built by
--- tools/build_atlas.py). The game's own party icons for #1-386 are kept, and so is a
+-- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept, and so is a
 -- Castform in its weather forms. Unown's letters have a sheet each, at the cart's letter slots.
 --
 -- Module map:
---   src/atlas.lua  reads the atlases, renders animation frames, builds icons
---   src/hooks.lua  wraps Pokemon.frontPic / backPic / icon for the species the atlas has
---   src/api.lua    mod.exports
+--   src/atlas.lua     every game: reads the atlases, renders animation frames, builds icons
+--   src/hooks.lua     FireRed to Emerald: wraps Pokemon.frontPic / backPic / icon
+--   src/trainers.lua  ... their animated trainers, and src/vs.lua the VS screens
+--   src/classic.lua   Red to Crystal: which art a Pokemon gets, its frame, the exports
+--   src/gen1.lua      ... Red / Blue / Yellow's screens
+--   src/gen2.lua      ... Gold / Silver / Crystal's screens
+--   src/editor.lua    the save editor's pictures with a Red to Crystal save
+--   src/api.lua       mod.exports
 
 local function loadSibling(mod, name)
   local source = mod:read(name)
@@ -58,33 +62,27 @@ local function generation()
   return (gen == 1 or gen == 2) and gen or 3
 end
 
--- The options FireRed, LeafGreen, Ruby, Sapphire and Emerald take (src/hooks.lua, src/atlas.lua);
--- the rest are Red to Crystal's only.
-local GEN3_OPTIONS = {
-  enable_battle_sprites = true, animate_sprites = true, battle_frontal = true, battle_front_flip = true,
-  animated_trainers = true,
-}
+-- Every game takes the same options (options.lua) but these, which only FireRed to Emerald use.
+local GEN3_ONLY = { animated_trainers = true }
 
--- Gen 1 / 2: the same atlas, fitted to those games' pic boxes (src/gen1.lua, and src/gen2.lua
--- on top of it for Gold / Silver / Crystal).
-local function classic(mod, gen, Api, Atlas)
-  local Gen1 = loadSibling(mod, "src/gen1.lua")
-  local Gen2 = gen == 2 and loadSibling(mod, "src/gen2.lua") or nil
-  if gen == 2 and not Gen2 then Gen1 = nil end
+-- Gen 1 / 2: the same atlas, fitted to those games' pic boxes (src/classic.lua, with src/gen1.lua
+-- or src/gen2.lua for the game's screens).
+local function playClassic(mod, gen, Api, Atlas)
+  local Classic = loadSibling(mod, "src/classic.lua")
+  local Screens = Classic and loadSibling(mod, gen == 2 and "src/gen2.lua" or "src/gen1.lua")
   local atlas, logged = nil, nil
   local function install()
-    if not Gen1 then return end
+    if not Screens then return end
     if not atlas then
       atlas = Atlas.new(mod, function(path) return loadSibling(mod, path) end)
       if not atlas then
         mod.log:error("data/atlas_index.lua is missing -- reinstall the mod")
-        Gen1 = nil
+        Screens = nil
         return
       end
+      atlas.option = function(key) return mod.options:get(key) end
     end
-    Gen1.options = function(key) return mod.options:get(key) end
-    local list = Gen2 and Gen2.install(atlas, Gen1) or Gen1.install(atlas, mod.log)
-    local done = table.concat(list, ", ")
+    local done = table.concat(Screens.install(atlas, Classic), ", ")
     if done ~= "" and done ~= logged then
       logged = done
       mod.log:info("Gen %d: hooked %s", gen, done)
@@ -114,9 +112,9 @@ local function classic(mod, gen, Api, Atlas)
     pcall(linkHd)
   end)
   pcall(install)
-  Api(mod, { active = Gen1 ~= nil, atlas = function() return atlas end })
-  -- the exports g9-battle-sprites gave other mods (src/gen1.lua Gen1.exports, Gen2.exports)
-  if Gen1 then
+  Api(mod, { active = Screens ~= nil, atlas = function() return atlas end })
+  -- the exports other mods read (src/classic.lua Classic.exports)
+  if Screens then
     local function dataOf()
       local g = game or mod.game
       return type(g) == "table" and g.data or nil
@@ -124,7 +122,7 @@ local function classic(mod, gen, Api, Atlas)
     local ex = nil
     local function exports()
       if not atlas then return nil end
-      ex = ex or (Gen2 and Gen2.exports(atlas, dataOf) or Gen1.exports(atlas, dataOf))
+      ex = ex or Screens.exports(atlas, dataOf)
       return ex
     end
     for _, name in ipairs({ "frontArt", "iconArtHD", "iconArt16", "drawSummaryFrame" }) do
@@ -153,15 +151,15 @@ return function(mod)
   local Atlas = loadSibling(mod, "src/atlas.lua")
   if not (Hooks and Api and Atlas) then return end
 
-  -- the options (options.lua, also the manifest's options_schema). FireRed to Emerald take only
-  -- GEN3_OPTIONS, so the in-game Mod Manager lists only those there (the launcher, which knows
-  -- no game, reads options.lua itself and lists them all)
+  -- the options (options.lua, also the manifest's options_schema): the in-game Mod Manager lists
+  -- the ones this game uses (the launcher, which knows no game, reads options.lua itself and
+  -- lists them all)
   local gen = generation()
   local schema = loadSibling(mod, "options.lua")
-  if type(schema) == "table" and gen == 3 then
+  if type(schema) == "table" and gen ~= 3 then
     local rows = {}
     for _, row in ipairs(schema) do
-      if type(row) == "table" and GEN3_OPTIONS[row.key] then rows[#rows + 1] = row end
+      if type(row) == "table" and not GEN3_ONLY[row.key] then rows[#rows + 1] = row end
     end
     schema = rows
   end
@@ -170,7 +168,7 @@ return function(mod)
     if not ok then mod.log:warn("options could not be defined: %s", tostring(err)) end
   end
 
-  if gen ~= 3 then return classic(mod, gen, Api, Atlas) end
+  if gen ~= 3 then return playClassic(mod, gen, Api, Atlas) end
 
   -- national_dex_gen3 is optional: without it the species slots are simply
   -- never asked for, and the hooks answer nothing. Checked once every mod has loaded
@@ -224,20 +222,16 @@ return function(mod)
       mod.log:error("data/atlas_index.lua is missing -- reinstall the mod")
       return
     end
-    -- the player's options (GEN3_OPTIONS), read as they are drawn so a change shows at once
     atlas.option = function(key) return mod.options:get(key) end
     -- (Hooks.fit; a FireRed to Emerald game started after the editor closed is a game)
     Hooks.inEditor = inEditor()
     -- the editor with a Red to Crystal save open loads its pictures itself (src/editor.lua);
     -- there the Gen 3 Pokemon module below is not loaded
     if Hooks.inEditor then
-      local Gen1 = loadSibling(mod, "src/gen1.lua")
+      local Classic = loadSibling(mod, "src/classic.lua")
       local Editor = loadSibling(mod, "src/editor.lua")
-      if Gen1 and Editor then
-        Gen1.options = function(key) return mod.options:get(key) end
-        if Editor.install(atlas, Gen1, Hooks.fit) then
-          mod.log:info("save editor: Gen 1 / 2 pictures drawn from the atlas")
-        end
+      if Classic and Editor and Editor.install(atlas, Classic, Hooks.fit) then
+        mod.log:info("save editor: Gen 1 / 2 pictures drawn from the atlas")
       end
     end
     local okPok, Pokemon = pcall(require, "src.core.game3.pokemon")
