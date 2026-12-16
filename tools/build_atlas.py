@@ -83,6 +83,11 @@ STEM_OVERRIDES = {
     **{f"FURFROU_{trim}": f"FURFROU_{n}"
        for n, trim in enumerate(("HEART", "STAR", "DIAMOND", "DEBUTANTE", "MATRON", "DANDY", "LA_REINE",
                                  "KABUKI", "PHARAOH"), 1)},
+    # the battle gimmicks' forms (slots 1310+): the pack's map gives Mega Floette _2 (the orange
+    # flower) and has no Terastal Ogerpon (_4.._7: teal, then the masks in _1.._3's order)
+    "FLOETTE_MEGA": "FLOETTE_5",
+    "OGERPON_TERA": "OGERPON_4", "OGERPON_WELLSPRING_MASK_TERA": "OGERPON_5",
+    "OGERPON_HEARTHFLAME_MASK_TERA": "OGERPON_6", "OGERPON_CORNERSTONE_MASK_TERA": "OGERPON_7",
 }
 
 # Party icons live in their own folder (the Gen 9 Pack's Icons/), numbered like the sheets for

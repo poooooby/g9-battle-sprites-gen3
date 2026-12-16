@@ -95,7 +95,8 @@ the art on every screen.
 - Can't be on together with G9 Battle Sprites.
 - 🎨 Full colour everywhere needs the ADVANCED colours on Red/Blue/Yellow or GEN 2 colours on
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
-- Mega and Gigantamax forms show their normal sprites; no Tera or Dynamax effects.
+- 💎 With WoobleDex's Mega Evolution, Primal Reversion, Ultra Burst and Terastallization, the
+  changed Pokémon show their own sprites. Gigantamax forms show their normal ones.
 - On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
   own.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
