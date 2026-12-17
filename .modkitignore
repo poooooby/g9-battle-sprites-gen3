@@ -199,6 +199,28 @@ assets/atlas/battle_front_shiny_6.png
 assets/atlas/battle_front_shiny_7.png
 assets/atlas/battle_front_shiny_8.png
 assets/atlas/battle_front_shiny_9.png
+assets/atlas/battle_back_21.png
+assets/atlas/battle_back_22.png
+assets/atlas/battle_back_23.png
+assets/atlas/battle_back_24.png
+assets/atlas/battle_back_25.png
+assets/atlas/battle_back_shiny_22.png
+assets/atlas/battle_back_shiny_23.png
+assets/atlas/battle_back_shiny_24.png
+assets/atlas/battle_back_shiny_25.png
+assets/atlas/battle_back_shiny_26.png
+assets/atlas/battle_front_26.png
+assets/atlas/battle_front_27.png
+assets/atlas/battle_front_28.png
+assets/atlas/battle_front_29.png
+assets/atlas/battle_front_30.png
+assets/atlas/battle_front_31.png
+assets/atlas/battle_front_shiny_26.png
+assets/atlas/battle_front_shiny_27.png
+assets/atlas/battle_front_shiny_28.png
+assets/atlas/battle_front_shiny_29.png
+assets/atlas/battle_front_shiny_30.png
+assets/atlas/battle_front_shiny_31.png
 # end battle pages
 
 # dist/ (managed by tools/build_dist.py; do not edit)
