@@ -57,7 +57,13 @@ function VS.new(mod, trainers)
     if not trainers.enabled() then return nil end
     local id = tonumber(opts.trainerId)
     if not id then return nil end
-    local ok, info = pcall(function() return require("src.core.game3.scripting.trainers").get(id) end)
+    -- Trainers.info, as the battle asks: the rival and champion are stored as "TERRY" and named by
+    -- the player's rival (the battle passes session.rivalName; the transition's opts carry none)
+    local ok, info = pcall(function()
+      local Trainers = require("src.core.game3.scripting.trainers")
+      if type(Trainers.info) ~= "function" then return Trainers.get(id) end
+      return Trainers.info(id, { rivalName = VS.rivalName(opts) })
+    end)
     if not (ok and type(info) == "table") or info.doubleBattle then return nil end
     local name, game = trainers.picName(tonumber(info.pic))
     local vs = trainers.map.vs and trainers.map.vs[game]
@@ -251,6 +257,17 @@ function VS.new(mod, trainers)
 end
 
 VS._ours = setmetatable({}, { __mode = "k" })
+
+--- The player's rival's name, as the battle takes it (src/core/game3/battle_bridge.lua: opts, then
+--- the session), or nil.
+function VS.rivalName(opts)
+  local function name(s) return type(s) == "string" and s ~= "" and s or nil end
+  local n = type(opts) == "table" and name(opts.rivalName)
+  if n then return n end
+  local Runtime = package.loaded["src.core.game3.runtime"]
+  local ok, session = pcall(function() return Runtime and Runtime.getSession and Runtime.getSession() end)
+  return ok and type(session) == "table" and name(session.rivalName) or nil
+end
 
 -- a shader that draws a texture's shape in the current colour (the foe's silhouette)
 local silhouette = nil

@@ -40,7 +40,7 @@ love = {
 -- ---- the engine's constants and trainers, faked -------------------------------------------------
 local GAME = "firered"
 local PICS = {
-  firered = { [84] = "TRAINER_PIC_LASS", [116] = "TRAINER_PIC_LEADER_BROCK", [113] = "TRAINER_PIC_ELITE_FOUR_BRUNO",
+  firered = { [125] = "TRAINER_PIC_RIVAL_EARLY", [84] = "TRAINER_PIC_LASS", [116] = "TRAINER_PIC_LEADER_BROCK", [113] = "TRAINER_PIC_ELITE_FOUR_BRUNO",
               [112] = "TRAINER_PIC_ELITE_FOUR_LORELEI", [999] = "TRAINER_PIC_NOT_IN_THE_PACK" },
   emerald = { [40] = "TRAINER_PIC_LEADER_ROXANNE", [1] = "TRAINER_PIC_AQUA_GRUNT_M" },
 }
@@ -51,7 +51,20 @@ local TRAINERS = {
   [1] = { pic = 116, name = "BROCK" }, [2] = { pic = 84, name = "LASS" },
   [3] = { pic = 116, name = "BROCK", doubleBattle = true }, [4] = { pic = 112, name = "LORELEI" },
 }
-package.loaded["src.core.game3.scripting.trainers"] = { get = function(id) return TRAINERS[id] end }
+TRAINERS[5] = { pic = 125, name = "TERRY", class = 81 }
+-- the engine's Trainers.info: the rival and champion classes (81, 89, 90) take opts.rivalName
+package.loaded["src.core.game3.scripting.trainers"] = {
+  get = function(id) return TRAINERS[id] end,
+  info = function(id, o)
+    local t = TRAINERS[id]
+    if not t then return nil end
+    local info = setmetatable({}, { __index = t })
+    if (t.class == 81 or t.class == 89 or t.class == 90) and o and o.rivalName and o.rivalName ~= "" then
+      info.name = o.rivalName
+    end
+    return info
+  end,
+}
 
 local Atlas = dofile("src/atlas.lua")
 local Trainers = dofile("src/trainers.lua")
@@ -175,6 +188,14 @@ GAME = "firered"
 local v = VS.new(mod, t)
 check(v.screenFor({ trainerId = 1 }) and v.screenFor({ trainerId = 1 }).foe == "hgss_vs_LEADER_Brock",
   "Brock: his HGSS VS screen")
+check(v.screenFor({ trainerId = 1 }).name == "BROCK", "Brock: his name on the bar")
+-- the rival is stored as "TERRY": the bar shows the player's rival, from the session as the battle does
+package.loaded["src.core.game3.runtime"] = { getSession = function() return { rivalName = "GARY" } end }
+check(v.screenFor({ trainerId = 5 }).name == "GARY", "the rival: the player's rival's name, not TERRY")
+check(v.screenFor({ trainerId = 5, rivalName = "ASH" }).name == "ASH", "the rival: the transition's own name first")
+check(v.screenFor({ trainerId = 1 }).name == "BROCK", "a leader keeps his own name")
+package.loaded["src.core.game3.runtime"] = nil
+check(v.screenFor({ trainerId = 5 }).name == "TERRY", "no session: the trainer's own name")
 check(v.screenFor({ trainerId = 2 }) == nil, "a Lass: no VS screen")
 check(v.screenFor({ trainerId = 3 }) == nil, "a double battle: none")
 check(v.screenFor({ trainerId = 4 }) == nil, "Lorelei (no VS art): the game's own mugshot")

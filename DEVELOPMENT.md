@@ -297,8 +297,12 @@ reads the plain canvas.
 
 **VS screens** (`src/vs.lua`). `vs.install` wraps `BattleTransition.start`, `tick` and `abort`.
 - `start`: if the battle gets a VS screen, it is kept as pending. That means a single battle (not
-  `doubleBattle`, wild, Trainer Tower or e-Reader) whose trainer (`scripting.trainers.get(
+  `doubleBattle`, wild, Trainer Tower or e-Reader) whose trainer (`scripting.trainers.info(
   trainerId).pic`) is in `vs`, with the option on.
+- The name on the bar is `Trainers.info(id, { rivalName = VS.rivalName(opts) }).name`, the same
+  lookup the battle uses. FireRed stores the rival and champion as "TERRY", and `info` swaps in the
+  player's rival for those classes. The transition's options carry no rival name, so `VS.rivalName`
+  reads `session.rivalName`, as `battle_bridge` does. (`get` alone gave "TERRY".)
 - `tick`: the game's opening flashes run (`_phase` "intro"). From the next phase the screen
   replaces the effect (the original `tick` is not called) and is drawn from a `render.hud` wrap
   over the whole window. After `VS.DURATION` (4.0 s, real time) it calls `BattleTransition.finish()`,
