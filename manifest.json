@@ -37,6 +37,7 @@
   "github": "poooooby/g9-battle-sprites-gen3",
   "dependency_sources": {
     "national_dex_gen3": "https://github.com/poooooby/national_dex_gen3",
+    "gen3-hd-sprites": "https://github.com/poooooby/gen3-hd-sprites",
     "national_dex": "https://github.com/sanjinpepic/gen1recomp-national-dex"
   }
 }
