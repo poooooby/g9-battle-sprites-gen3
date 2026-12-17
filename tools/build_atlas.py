@@ -520,6 +520,8 @@ def build_battle(find, species: list[tuple[int, str]],
             else:
                 with Image.open(path) as im:
                     img = im.convert("RGBA")
+            if sid in FEW_COLOURS:
+                img = few_colours(img, FEW_COLOURS[sid])
             # true size: every frame keeps its source pixels; the runtime
             # shrinks only what does not fit the box
             fs = img.height
@@ -723,7 +725,30 @@ def build_icons(icon_dir: Path, species: list[tuple[int, str]], out_dir: Path,
 DEX_CELL = 64              # the cart's front pic: two 64x64 frames, one above the other
 DEX_REF = ROOT.parent / "pokeemerald-expansion" / "graphics" / "pokemon"
 # Forms whose pic the expansion keeps under another name than <base>/<form>
+# sheets with more colours than tools/build_numbers.py's 256 numbers hold: reduced to this many
+# opaque colours (median cut, no dither; alpha kept). Stellar Terapagos' crystal has 839.
+FEW_COLOURS = {"TERAPAGOS_STELLAR": 255}
+
+
+def few_colours(img: Image.Image, n: int) -> Image.Image:
+    """`img` (RGBA) with its colours reduced to `n`, the transparent pixels cleared."""
+    alpha = img.getchannel("A")
+    rgb = img.convert("RGB").quantize(n, method=Image.Quantize.MEDIANCUT, dither=Image.Dither.NONE)
+    out = rgb.convert("RGB").convert("RGBA")
+    out.putalpha(alpha)
+    clear = Image.new("RGBA", img.size, (0, 0, 0, 0))
+    return Image.composite(out, clear, alpha.point(lambda a: 255 if a else 0))
+
+
 DEX_FRONT_DIRS = {
+    # WoobleDex's battle gimmick forms the folder name doesn't find (one Mega Meowstic pic for both)
+    "MEOWSTIC_MALE_MEGA": "meowstic/mega", "MEOWSTIC_FEMALE_MEGA": "meowstic/mega",
+    "MAGEARNA_ORIGINAL_MEGA": "magearna/original_color/mega",
+    "TATSUGIRI_CURLY_MEGA": "tatsugiri/mega", "TATSUGIRI_DROOPY_MEGA": "tatsugiri/droopy/mega",
+    "TATSUGIRI_STRETCHY_MEGA": "tatsugiri/stretchy/mega",
+    "OGERPON_TERA": "ogerpon/teal_tera", "OGERPON_WELLSPRING_MASK_TERA": "ogerpon/wellspring_tera",
+    "OGERPON_HEARTHFLAME_MASK_TERA": "ogerpon/hearthflame_tera",
+    "OGERPON_CORNERSTONE_MASK_TERA": "ogerpon/cornerstone_tera",
     "TAUROS_PALDEA_COMBAT_BREED": "tauros/paldea_combat",
     "TAUROS_PALDEA_BLAZE_BREED": "tauros/paldea_blaze",
     "TAUROS_PALDEA_AQUA_BREED": "tauros/paldea_aqua",

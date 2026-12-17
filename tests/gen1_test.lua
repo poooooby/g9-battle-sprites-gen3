@@ -58,7 +58,8 @@ Gen1.use(Classic)
 
 -- ids to keys
 check(atlas.keyFor("CHARIZARD") == 6, "CHARIZARD is slot 6")
-check(atlas.keyFor("CHARIZARD_MEGA_X", 6, "CHARIZARD") == 6, "a Mega the atlas has no art for shows its base")
+check(atlas.keyFor("CHARIZARD_GMAX", 6, "CHARIZARD") == 6, "a form the atlas has no art for shows its base")
+check(atlas.keyFor("CHARIZARD_MEGA_X", 6, "CHARIZARD") == 1311, "a Mega has art of its own (WoobleDex's slot)")
 check(atlas.keyFor("SOMETHING_NEW", 25) == 25, "an unknown id falls back to its dex number")
 check(atlas.keyFor(nil, 387) == 451, "dex 387 (Turtwig) is slot 451")
 check(atlas.keyFor(nil, 201) == 201, "dex 201 is Unown A, not a letter")
@@ -66,8 +67,9 @@ check(atlas.keyFor("RATTATA_ALOLA") ~= nil and atlas.keyFor("RATTATA_ALOLA") ~= 
 check(atlas.keyFor("NIDORAN_F") == 29 and atlas.keyFor("MR_MIME") == 122, "the Gen 1 ids match")
 check(atlas.femaleKey(atlas.keyFor("MEOWSTIC")) == -atlas.keyFor("MEOWSTIC"), "Meowstic's female sheet")
 check(atlas.femaleKey(6) == nil, "no female sheet for Charizard")
-local data = { pokemon = { CHARIZARD_MEGA_X = { dex = 6, baseSpecies = "CHARIZARD" }, TURTWIG = { dex = 387 } } }
-check(Classic.keyOf(atlas, data, "CHARIZARD_MEGA_X") == 6, "keyOf reads the record's base species")
+local data = { pokemon = { CHARIZARD_MEGA_X = { dex = 6, baseSpecies = "CHARIZARD" },
+                           CHARIZARD_GMAX = { dex = 6, baseSpecies = "CHARIZARD" }, TURTWIG = { dex = 387 } } }
+check(Classic.keyOf(atlas, data, "CHARIZARD_GMAX") == 6, "keyOf reads the record's base species")
 check(Classic.keyOf(atlas, data, "TURTWIG") == 451, "keyOf: a National Dex species")
 
 -- the last sprite draw of a boxFrame call (not its shadow)

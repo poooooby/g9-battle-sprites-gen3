@@ -83,7 +83,10 @@ number in red), each number one (normal, shiny) colour pair; the real colours ar
 variant of `assets/numbers/palette.png`. `data/numbers_index.lua` maps each cell of
 `data/atlas_index.lua` (`"<variant>:<sheet>:<start>:<ox>:<oy>"`) to `{ shard, y, w, h, palette row }`
 and records the pages' SHA-256 for `--check`. The tool decodes every block back and compares it with
-its page before writing. ~44 MB shipped instead of ~100 MB of pages.
+its page before writing. ~44 MB shipped instead of ~100 MB of pages. A normal / shiny pair with
+more than 256 colour pairs between them (Mega Zygarde's back) is numbered as two blocks; a sheet
+with more than 256 colours of its own is reduced at build time (`FEW_COLOURS` in
+`tools/build_atlas.py`: Stellar Terapagos' crystal, 839 -> 255, median cut, no dither).
 
 `src/atlas.lua` rebuilds a species' block the first time it is drawn: the strip is cut from its
 shard, laid out as a grid of frames (`Atlas.blockCols`, about square, so no side passes 4096 px),

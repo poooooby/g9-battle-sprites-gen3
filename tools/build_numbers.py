@@ -132,9 +132,16 @@ def build() -> int:
     jobs = collect_jobs(ATLAS_INDEX.read_text(encoding="utf-8"))
     with ProcessPoolExecutor() as pool:
         results = list(pool.map(number_block, jobs, chunksize=4))
+        # a normal / shiny pair with more than 256 colour pairs between them (Mega Zygarde's back)
+        # is numbered as two blocks, each with numbers of its own
+        split = [i for i, (j, r) in enumerate(zip(jobs, results)) if r is None and len(j) == 2]
+        for i in reversed(split):
+            singles = [[m] for m in jobs[i]]
+            jobs[i:i + 1] = singles
+            results[i:i + 1] = list(pool.map(number_block, singles))
     too_many = [cell_key(*j[0]) for j, r in zip(jobs, results) if r is None]
     if too_many:
-        # never seen with the current pack; would need a full-colour fallback before shipping
+        # a sheet too colourful even alone: reduce it in tools/build_atlas.py (FEW_COLOURS)
         print(f"{len(too_many)} blocks need more than {MAX_COLOURS} colours (first: {too_many[0]})", file=sys.stderr)
         return 1
 
