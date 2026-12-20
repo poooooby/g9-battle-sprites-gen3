@@ -17,10 +17,15 @@ Red to Crystal.
 
 - 🎞️ **Every species animated:** front and back sprites for #1–1025, normal and shiny, in
   battle, the Pokédex and the summary screen.
-- 🌍 **Forms included:** regional and alternate forms, female looks, all 28 Unown letters, and the
-  forms a Pokémon changes into with WoobleDex: Arceus's and Silvally's 17 types, Genesect's Drives,
-  Keldeo's Resolute Form, Burmy's cloaks, Deerling's and Sawsbuck's seasons, Furfrou's trims and
-  battle forms such as Aegislash's Blade Forme, Ash-Greninja and Terapagos's Terastal Form.
+- 🌍 **Forms included:** regional and alternate forms, female Meowstic, Oinkologne and
+  Basculegion, all 28 Unown letters, and the forms a Pokémon changes into with WoobleDex: Arceus's
+  and Silvally's 17 types, Genesect's Drives, Keldeo's Resolute Form, Burmy's cloaks, Deerling's
+  and Sawsbuck's seasons, Furfrou's trims and battle forms such as Aegislash's Blade Forme,
+  Ash-Greninja and Terapagos's Terastal Form.
+- 💎 **Mega Evolution and more:** 105 forms in all (the Mega Evolutions, Primal Groudon and
+  Kyogre, Ultra Necrozma and the Terastal forms), each with its own battle sprites, shiny,
+  Pokédex picture and party icon, ready for WoobleDex's Mega Evolution, Primal Reversion, Ultra
+  Burst and Terastallization.
 - 🌱 **Generation X starters:** WoobleDex's Browt, Pombon and Gecqua lines are animated too,
   from Brumpeak and Bushawk to Bonshin, Baronguard, Tailash and Shengong, with party icons and
   shinies coloured after Torchic's, Charmander's and Quaxly's.
@@ -92,11 +97,11 @@ the art on every screen.
 
 ## 📌 Good to Know
 
-- Can't be on together with G9 Battle Sprites.
+- Can't be on together with G9 Battle Sprites or 1025Dex.
 - 🎨 Full colour everywhere needs the ADVANCED colours on Red/Blue/Yellow or GEN 2 colours on
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
-- 💎 With WoobleDex's Mega Evolution, Primal Reversion, Ultra Burst and Terastallization, the
-  changed Pokémon show their own sprites. Gigantamax forms show their normal ones.
+- 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette uses Floette's party
+  icon.
 - On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
   own.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
@@ -125,5 +130,6 @@ Fusion tool after fan designs by [sbg1990](https://www.deviantart.com/sbg1990) a
 ---
 
 Licence: GPL-3.0-or-later, as the original mod. See [LICENSE](LICENSE),
-[CREDITS.md](CREDITS.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). Working on the
-mod? See [DEVELOPMENT.md](DEVELOPMENT.md).
+[CREDITS.md](CREDITS.md) and [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md). What changed in
+each version: the [release notes](https://github.com/poooooby/g9-battle-sprites-gen3/releases).
+Working on the mod? See [DEVELOPMENT.md](DEVELOPMENT.md).
