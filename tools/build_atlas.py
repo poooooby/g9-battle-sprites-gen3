@@ -88,6 +88,24 @@ STEM_OVERRIDES = {
     "FLOETTE_MEGA": "FLOETTE_5",
     "OGERPON_TERA": "OGERPON_4", "OGERPON_WELLSPRING_MASK_TERA": "OGERPON_5",
     "OGERPON_HEARTHFLAME_MASK_TERA": "OGERPON_6", "OGERPON_CORNERSTONE_MASK_TERA": "OGERPON_7",
+    # the looks a Pokemon is born with (slots 1415+, WoobleDex 1.27.0): Vivillon's sheets run
+    # alphabetically from Archipelago (the plain sheet) to Sun, then Tundra, Fancy, Poke Ball, so
+    # WoobleDex's base Vivillon (Meadow) is _8; Active Xerneas _1, Spiky-eared Pichu _2; and
+    # Alcremie's sheets are 7 x cream + sweet (Vanilla first; Strawberry, Berry, Love, Star,
+    # Clover, Flower, Ribbon)
+    "VIVILLON": "VIVILLON_8", "VIVILLON_ARCHIPELAGO": "VIVILLON",
+    **{f"VIVILLON_{pattern}": f"VIVILLON_{n}"
+       for n, pattern in enumerate(("CONTINENTAL", "ELEGANT", "GARDEN", "HIGH_PLAINS", "ICY_SNOW", "JUNGLE",
+                                    "MARINE", None, "MODERN", "MONSOON", "OCEAN", "POLAR", "RIVER",
+                                    "SANDSTORM", "SAVANNA", "SUN", "TUNDRA", "FANCY", "POKE_BALL"), 1)
+       if pattern},
+    "XERNEAS_ACTIVE": "XERNEAS_1",
+    "PICHU_SPIKY_EARED": "PICHU_2",
+    **{"ALCREMIE" + (f"_{cream}" if cream else "") + f"_{sweet}_SWEET": f"ALCREMIE_{7 * k + j}"
+       for k, cream in enumerate((None, "RUBY_CREAM", "MATCHA_CREAM", "MINT_CREAM", "LEMON_CREAM",
+                                  "SALTED_CREAM", "RUBY_SWIRL", "CARAMEL_SWIRL", "RAINBOW_SWIRL"))
+       for j, sweet in enumerate(("STRAWBERRY", "BERRY", "LOVE", "STAR", "CLOVER", "FLOWER", "RIBBON"))
+       if j > 0},
 }
 
 # Party icons live in their own folder (the Gen 9 Pack's Icons/), numbered like the sheets for
@@ -792,6 +810,34 @@ DEX_FRONT_RECOLOURS["MINIOR_RED"] = ("minior/core", "minior/core/red/normal.pal"
 # Deerling's seasons: the species' pic in the season's palette (Sawsbuck's have pics of their own)
 DEX_FRONT_RECOLOURS.update({
     f"DEERLING_{s}": ("deerling", f"deerling/{s.lower()}/normal.pal") for s in ("SUMMER", "AUTUMN", "WINTER")
+})
+# The looks a Pokemon is born with (WoobleDex 1.27.0): the female Indeedee, Ash's caps, and
+# Vivillon (the expansion's plain pic is Icy Snow, WoobleDex's base Vivillon is Meadow);
+# Minior's Cores in their palettes; each Alcremie sweet's pic in the cream's palette (Vanilla =
+# the sweet's `default` palette)
+DEX_FRONT_DIRS.update({
+    "INDEEDEE_FEMALE": "indeedee/f",
+    "VIVILLON": "vivillon/meadow", "VIVILLON_ICY_SNOW": "vivillon",
+    # (the expansion's plain Maushold is the Family of Three, WoobleDex's base the Family of Four)
+    "MAUSHOLD": "maushold/four", "MAUSHOLD_FAMILY_OF_THREE": "maushold",
+    "MAGEARNA_ORIGINAL": "magearna/original_color",
+    **{f"PIKACHU_{r}_CAP": f"pikachu/{r.lower()}"
+       for r in ("ORIGINAL", "HOENN", "SINNOH", "UNOVA", "KALOS", "ALOLA", "PARTNER", "WORLD")},
+})
+DEX_FRONT_RECOLOURS.update({
+    f"MINIOR_{c}": ("minior/core", f"minior/core/{c.lower()}/normal.pal")
+    for c in ("ORANGE", "YELLOW", "GREEN", "BLUE", "INDIGO", "VIOLET")
+})
+DEX_FRONT_RECOLOURS.update({
+    f"SQUAWKABILLY_{c}_PLUMAGE": ("squawkabilly", f"squawkabilly/{c.lower()}/normal.pal")
+    for c in ("BLUE", "YELLOW", "WHITE")
+})
+DEX_FRONT_RECOLOURS.update({
+    "ALCREMIE" + (f"_{c}" if c else "") + f"_{w}_SWEET":
+        (f"alcremie/{w.lower()}", f"alcremie/{w.lower()}/{w.lower()}_{(c or 'default').lower()}.pal")
+    for c in (None, "RUBY_CREAM", "MATCHA_CREAM", "MINT_CREAM", "LEMON_CREAM", "SALTED_CREAM",
+              "RUBY_SWIRL", "CARAMEL_SWIRL", "RAINBOW_SWIRL")
+    for w in ("BERRY", "LOVE", "STAR", "CLOVER", "FLOWER", "RIBBON")
 })
 
 

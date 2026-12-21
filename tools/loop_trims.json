@@ -37,7 +37,61 @@
    57
   ]
  },
+ "ALCREMIE_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
  "ALCREMIE_CARAMEL_SWIRL": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CARAMEL_SWIRL_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_FLOWER_SWEET": {
   "front": [
    0,
    57
@@ -49,7 +103,85 @@
    57
   ]
  },
+ "ALCREMIE_LEMON_CREAM_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LEMON_CREAM_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LEMON_CREAM_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LEMON_CREAM_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LEMON_CREAM_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LEMON_CREAM_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
  "ALCREMIE_MATCHA_CREAM": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MATCHA_CREAM_STAR_SWEET": {
   "front": [
    0,
    57
@@ -61,7 +193,85 @@
    57
   ]
  },
+ "ALCREMIE_MINT_CREAM_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MINT_CREAM_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MINT_CREAM_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MINT_CREAM_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MINT_CREAM_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_MINT_CREAM_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
  "ALCREMIE_RAINBOW_SWIRL": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RAINBOW_SWIRL_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RIBBON_SWEET": {
   "front": [
    0,
    57
@@ -73,13 +283,127 @@
    57
   ]
  },
+ "ALCREMIE_RUBY_CREAM_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_CREAM_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_CREAM_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_CREAM_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_CREAM_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_CREAM_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
  "ALCREMIE_RUBY_SWIRL": {
   "front": [
    0,
    57
   ]
  },
+ "ALCREMIE_RUBY_SWIRL_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_SWIRL_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_SWIRL_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_SWIRL_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_SWIRL_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_RUBY_SWIRL_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
  "ALCREMIE_SALTED_CREAM": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_BERRY_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_CLOVER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_FLOWER_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_LOVE_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_RIBBON_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_SALTED_CREAM_STAR_SWEET": {
+  "front": [
+   0,
+   57
+  ]
+ },
+ "ALCREMIE_STAR_SWEET": {
   "front": [
    0,
    57
@@ -1185,6 +1509,36 @@
    52
   ]
  },
+ "DEOXYS_ATTACK": {
+  "back": [
+   31,
+   48
+  ],
+  "front": [
+   0,
+   48
+  ]
+ },
+ "DEOXYS_DEFENSE": {
+  "back": [
+   0,
+   52
+  ],
+  "front": [
+   11,
+   52
+  ]
+ },
+ "DEOXYS_SPEED": {
+  "back": [
+   2,
+   52
+  ],
+  "front": [
+   20,
+   58
+  ]
+ },
  "DEWGONG": {
   "back": [
    9,
@@ -1869,6 +2223,12 @@
    58
   ]
  },
+ "GIMMIGHOUL_ROAMING": {
+  "back": [
+   6,
+   52
+  ]
+ },
  "GIRATINA": {
   "back": [
    9,
@@ -2272,6 +2632,16 @@
   ]
  },
  "INDEEDEE": {
+  "back": [
+   0,
+   46
+  ],
+  "front": [
+   18,
+   56
+  ]
+ },
+ "INDEEDEE_FEMALE": {
   "back": [
    0,
    46
@@ -2873,6 +3243,16 @@
    56
   ]
  },
+ "MAGEARNA_ORIGINAL": {
+  "back": [
+   0,
+   40
+  ],
+  "front": [
+   38,
+   56
+  ]
+ },
  "MAGIKARP": {
   "back": [
    4,
@@ -3018,6 +3398,12 @@
   ]
  },
  "MAUSHOLD": {
+  "front": [
+   0,
+   40
+  ]
+ },
+ "MAUSHOLD_FAMILY_OF_THREE": {
   "front": [
    0,
    40
@@ -3197,6 +3583,66 @@
   "back": [
    43,
    50
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_BLUE": {
+  "back": [
+   40,
+   49
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_GREEN": {
+  "back": [
+   40,
+   49
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_INDIGO": {
+  "back": [
+   40,
+   49
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_ORANGE": {
+  "back": [
+   40,
+   49
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_VIOLET": {
+  "back": [
+   40,
+   49
+  ],
+  "front": [
+   40,
+   54
+  ]
+ },
+ "MINIOR_YELLOW": {
+  "back": [
+   40,
+   49
   ],
   "front": [
    40,
@@ -3693,6 +4139,16 @@
    47
   ]
  },
+ "PICHU_SPIKY_EARED": {
+  "back": [
+   6,
+   52
+  ],
+  "front": [
+   14,
+   58
+  ]
+ },
  "PIGNITE": {
   "back": [
    0,
@@ -3707,6 +4163,58 @@
   "back": [
    0,
    52
+  ]
+ },
+ "PIKACHU_ALOLA_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_HOENN_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_KALOS_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_ORIGINAL_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_PARTNER_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_SINNOH_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_UNOVA_CAP": {
+  "back": [
+   54,
+   51
+  ]
+ },
+ "PIKACHU_WORLD_CAP": {
+  "back": [
+   54,
+   51
+  ],
+  "front": [
+   54,
+   58
   ]
  },
  "PIKIPEK": {
@@ -4685,6 +5193,24 @@
    58
   ]
  },
+ "SQUAWKABILLY_BLUE_PLUMAGE": {
+  "front": [
+   0,
+   58
+  ]
+ },
+ "SQUAWKABILLY_WHITE_PLUMAGE": {
+  "front": [
+   0,
+   58
+  ]
+ },
+ "SQUAWKABILLY_YELLOW_PLUMAGE": {
+  "front": [
+   0,
+   58
+  ]
+ },
  "STAKATAKA": {
   "front": [
    44,
@@ -5282,6 +5808,120 @@
   ]
  },
  "VIVILLON": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_ARCHIPELAGO": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_CONTINENTAL": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_ELEGANT": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_FANCY": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_GARDEN": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_HIGH_PLAINS": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_ICY_SNOW": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_JUNGLE": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_MARINE": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_MODERN": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_MONSOON": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_OCEAN": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_POKE_BALL": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_POLAR": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_RIVER": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_SANDSTORM": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_SAVANNA": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_SUN": {
+  "front": [
+   1,
+   58
+  ]
+ },
+ "VIVILLON_TUNDRA": {
   "front": [
    1,
    58

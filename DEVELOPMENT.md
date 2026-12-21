@@ -17,8 +17,17 @@ missing-pic box). The battle pages are build input only: what ships is their col
   and the forms, from a pokeemerald-expansion checkout (`graphics/pokemon/<id>/anim_front.png`,
   else `front.png`). A form found under another folder name is listed in `DEX_FRONT_DIRS`;
   one the expansion draws as a recolour (Flabébé's line, Alcremie's creams on the Strawberry
-  Sweet pic) in `DEX_FRONT_RECOLOURS`, with its palette. All 815 have one
-  (`tests/forms_coverage_test.lua` checks it). Generations 1–3 (and Unown's
+  Sweet pic) in `DEX_FRONT_RECOLOURS`, with its palette. All 1049 have one
+  (`tests/forms_coverage_test.lua` checks it). WoobleDex 1.27.0's looks (slots 1415+): the
+  expansion's plain Vivillon is Icy Snow and its plain Maushold the Family of Three, while
+  WoobleDex's bases are Meadow and the Family of Four, so both bases are in `DEX_FRONT_DIRS`
+  too; each Alcremie sweet is its sweet's pic in the cream's palette, Minior's Cores and
+  Squawkabilly's plumages are palettes. In battle (`STEM_OVERRIDES`) the DBK sheets number
+  Vivillon alphabetically from Archipelago (the plain sheet; Meadow `_8`) and Alcremie as
+  7 x cream + sweet. Their loop trims were taken at the shipped caps (58 fronts, 52 backs;
+  `trim_loops.py --cap N --only ...`, merged by hand: a full rerun moves hundreds of existing
+  trims), their drops / raises measured and merged for the new ids only, and each look
+  copies its base's hand heights in `front_hand.json` / `back_hand.json`. Generations 1–3 (and Unown's
   letters) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
   (frame 0) and `MonAnim.framePic` (frame 1; Spinda keeps frame 0, the one with its spots),
   fetched with every wrapper of ours stepping aside (`passThrough`).

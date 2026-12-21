@@ -22,6 +22,11 @@ Red to Crystal.
   and Silvally's 17 types, Genesect's Drives, Keldeo's Resolute Form, Burmy's cloaks, Deerling's
   and Sawsbuck's seasons, Furfrou's trims and battle forms such as Aegislash's Blade Forme,
   Ash-Greninja and Terapagos's Terastal Form.
+- 🦋 **Looks of their own:** all 20 of Vivillon's wing patterns, Alcremie with every cream and
+  sweet (63 in all), Squawkabilly's plumages, Tatsugiri's three looks, female Indeedee, Low Key
+  Toxtricity, Minior's seven Cores, Deoxys's Formes, Cosplay Pikachu and its costumes, Pikachu in
+  Ash's eight caps, Active Xerneas, and the rare Spiky-eared Pichu, Original Color Magearna, Dada
+  Zarude, Roaming Gimmighoul, Family of Three Maushold and Three-Segment Dudunsparce.
 - 💎 **Mega Evolution and more:** 105 forms in all (the Mega Evolutions, Primal Groudon and
   Kyogre, Ultra Necrozma and the Terastal forms), each with its own battle sprites, shiny,
   Pokédex picture and party icon, ready for WoobleDex's Mega Evolution, Primal Reversion, Ultra
@@ -100,8 +105,8 @@ the art on every screen.
 - Can't be on together with G9 Battle Sprites or 1025Dex.
 - 🎨 Full colour everywhere needs the ADVANCED colours on Red/Blue/Yellow or GEN 2 colours on
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
-- 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette uses Floette's party
-  icon.
+- 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
+  use their base Pokémon's party icon.
 - On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
   own.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
