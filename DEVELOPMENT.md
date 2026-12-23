@@ -451,6 +451,7 @@ exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to
   | Hall of Fame | `HallOfFame:monPic` (front and back) |
   | Trade | `TradeAnimView:pic`, `:drawIcon` |
   | Oak's speech | `OakSpeech:drawPic` (the demo's `marillPic`, or a `{ type = "pokemon" }` pic noted by `:resolvePic`) |
+  | field pic | `World:draw`, the `pokepic` window (Elm's starters and any script's `pokepic`): `pokePic` / `pokePicTrueColor` swapped for the frame of `pokePicName` during the draw |
   | Photo studio | `PhotoStudio:picFor` |
   | Unown printer | `UnownPrinter:picFor` |
   | Party icons | `PartyMenu:drawIcon` |

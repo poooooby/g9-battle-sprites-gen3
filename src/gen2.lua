@@ -24,6 +24,7 @@
 --   Hall of Fame  HallOfFame:monPic
 --   trade       TradeAnimView:pic / :drawIcon
 --   Oak         OakSpeech:drawPic (the Pokemon he shows)
+--   field pic   World:draw's pokepic window (Elm's starters, and every script's pokepic)
 --   photo       PhotoStudio:picFor
 --   Unown printer  UnownPrinter:picFor
 --   party       PartyMenu:drawIcon
@@ -379,6 +380,22 @@ function Gen2.installScreens(atlas)
       self.picColors = (not keeps) and (colors or monColors(self.palettes, species)) or nil
       local ok, err = pcall(orig, self, ...)
       self.pic, self.picColors = pic, colors
+      if not ok then error(err, 0) end
+    end
+  end))
+
+  -- the field pic (engine/events/pokepic.asm): the window a script opens with pokepic, as
+  -- Elm's starters do; World:showPokePic keeps the species it shows in pokePicName
+  hooked("field pic", wrap(require_("src.world.gen2.World"), "draw", function(orig)
+    return function(self, ...)
+      local pic, species = self.pokePic, self.pokePicName
+      if pic == nil or species == nil then return orig(self, ...) end
+      local f, keeps = front(self.game, species)
+      if not f then return orig(self, ...) end
+      local tc = self.pokePicTrueColor
+      self.pokePic, self.pokePicTrueColor = f, keeps and true or false
+      local ok, err = pcall(orig, self, ...)
+      self.pokePic, self.pokePicTrueColor = pic, tc
       if not ok then error(err, 0) end
     end
   end))
