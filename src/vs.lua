@@ -259,13 +259,16 @@ end
 VS._ours = setmetatable({}, { __mode = "k" })
 
 --- The player's rival's name, as the battle takes it (src/core/game3/battle_bridge.lua: opts, then
---- the session), or nil.
+--- the session), or nil. The session through require: the sandbox gives a mod no `package`, so
+--- `package.loaded` found nothing in the game and the bar kept "TERRY" (src/hooks.lua's rseDex).
 function VS.rivalName(opts)
   local function name(s) return type(s) == "string" and s ~= "" and s or nil end
   local n = type(opts) == "table" and name(opts.rivalName)
   if n then return n end
-  local Runtime = package.loaded["src.core.game3.runtime"]
-  local ok, session = pcall(function() return Runtime and Runtime.getSession and Runtime.getSession() end)
+  local ok, session = pcall(function()
+    local Runtime = require("src.core.game3.runtime")
+    return type(Runtime) == "table" and type(Runtime.getSession) == "function" and Runtime.getSession() or nil
+  end)
   return ok and type(session) == "table" and name(session.rivalName) or nil
 end
 

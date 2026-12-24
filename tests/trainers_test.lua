@@ -192,6 +192,14 @@ check(v.screenFor({ trainerId = 1 }).name == "BROCK", "Brock: his name on the ba
 -- the rival is stored as "TERRY": the bar shows the player's rival, from the session as the battle does
 package.loaded["src.core.game3.runtime"] = { getSession = function() return { rivalName = "GARY" } end }
 check(v.screenFor({ trainerId = 5 }).name == "GARY", "the rival: the player's rival's name, not TERRY")
+-- in the game the sandbox gives a mod no `package` (require still reaches the engine's modules)
+do
+  local pkg = package
+  package = nil
+  local okS, s = pcall(v.screenFor, { trainerId = 5 })
+  package = pkg
+  check(okS and s and s.name == "GARY", "the rival, sandboxed (no package): still the rival's name")
+end
 check(v.screenFor({ trainerId = 5, rivalName = "ASH" }).name == "ASH", "the rival: the transition's own name first")
 check(v.screenFor({ trainerId = 1 }).name == "BROCK", "a leader keeps his own name")
 package.loaded["src.core.game3.runtime"] = nil
