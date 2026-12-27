@@ -152,6 +152,8 @@ end
 
 -- canvases that are wider than the box -> where the engine's pivot (32, 32) is in them
 local pivots = setmetatable({}, { __mode = "k" })
+-- a back pic's canvas -> the box row its feet stand on (Atlas.feetOf)
+local feetRows = setmetatable({}, { __mode = "k" })
 local wrapState = nil        -- nil = not tried, true = installed, false = unavailable
 
 --- The engine draws a battle pic with `love.graphics.draw(image, x, y, r, sx, sy,
@@ -182,6 +184,14 @@ local function installDrawWrap()
 end
 
 Atlas._pivots, Atlas._installDrawWrap = pivots, installDrawWrap -- for the tests
+
+--- The box row (the engine draws a pic's pixel 32,32 on the battler's spot) a back pic's feet
+--- stand on, or nil for any other pic. Papermon's Battle Scenes reads it from the back pic's entry
+--- (`feet`): a back that shows the whole body stands on its ground like the sprites it has its own
+--- of, instead of being taken for the cart's close-up, cut at the waist.
+function Atlas.feetOf(canvas)
+  return feetRows[canvas]
+end
 
 --- Where a FRONT pic goes when it is drawn in battle at full size: the whole frame at
 --- 1:1, bottom-centred on the pic box exactly as the fit-to-box layout anchors it, in
@@ -321,7 +331,7 @@ function Atlas.new(mod, load)
   if not bySlot then return nil end
   Atlas.watchWindow()
 
-  local self = { pages = {}, icons = {}, frames = {} }
+  local self = { pages = {}, icons = {}, frames = {}, feetOf = Atlas.feetOf }
 
   -- Hand-tuned sizes (data/sprite_scale.lua), used with gen3-hd-sprites. A missing or broken
   -- file just means the defaults.
@@ -895,7 +905,7 @@ function Atlas.new(mod, load)
     -- canvas uses the logical box, so layout below is in PIC_BOX units
     -- 1:1 with the game's pixel grid (the atlas already holds game pixels), so a
     -- small species stays small; only a sprite larger than the box is reduced
-    local s, ox, oy, wide, ls
+    local s, ox, oy, wide, ls, feet
     local own, all, real = tuned(dex)
     local xmin, xmax, ymin, ymax = 0, PIC_BOX, 0, PIC_BOX
     if hd then
@@ -922,6 +932,7 @@ function Atlas.new(mod, load)
       wide = BACK_WIDE and installDrawWrap()
       ls, ox, oy, xmin, xmax, ymin, ymax = Atlas.backLayout(lc, wide, nil, gdy)
       s = ls / (w / fw)
+      feet = oy + ls * (tonumber(lc.bfr) or tonumber(lc.cy1) or fs)
     else
       -- fitted by the art, not the frame (Atlas.boxLayout); `src` may be a reduced copy
       local ls
@@ -948,6 +959,7 @@ function Atlas.new(mod, load)
     end
     -- (what a reused canvas was set up with before)
     pivots[canvas] = nil
+    feetRows[canvas] = feet
     -- nearest, as the game draws its own pics: linear here blurs the sprite
     canvas:setFilter("nearest", "nearest")
     drawClean(function()
@@ -980,6 +992,8 @@ function Atlas.new(mod, load)
       local mul = (tonumber(isBack and all.back or all.front) or 1) * sizeOf(dex)
       local dx = tonumber(isBack and own.back_dx or own.front_dx) or 0
       local dy = tonumber(isBack and own.back_dy or own.front_dy) or 0
+      -- (the HD frame's feet, where gen3-hd-sprites draws them)
+      if isBack then feetRows[canvas] = ly + dy end
       local k = 1
       if not isBack then
         local persp = realismCfg.on == false and 1 or (tonumber(realismCfg.front) or 1)

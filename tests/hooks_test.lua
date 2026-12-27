@@ -277,8 +277,10 @@ do
     frameIndex = function() return 0 end,
     picFrame = function(dex, variant, _c, _f, battle, kind, frontal)
       seen[#seen + 1] = { dex = dex, variant = variant, battle = battle, frontal = frontal }
-      return { fake = variant }
+      -- (the real atlas records a feet row for the pics laid out as a back: Atlas.feetOf)
+      return { fake = variant, feet = (variant:find("back") or frontal) and 67 or nil }
     end,
+    feetOf = function(canvas) return canvas.feet end,
     icon = atlas.icon,
     option = function(key) return opts[key] end,
     opt = function(key, default) local v = opts[key]; if v == nil then return default end; return v end,
@@ -294,6 +296,10 @@ do
   -- the defaults: ours in battle, the back as the player's
   check(battle(function() return P.frontPic(25, 0, false) end).image.fake == "front", "default: our front in battle")
   check(P.backPic(25, 0, false).image.fake == "back", "default: our back")
+  -- Papermon's Battle Scenes stands a back with a feet row on its ground
+  check(P.backPic(25, 0, false).feet == 67, "default: our back says where its feet are")
+  check(battle(function() return P.frontPic(25, 0, false) end).feet == nil, "...a front does not")
+  check(Pokemon.backPic(25, 0, false).feet == nil, "...nor a back from an atlas without feet rows")
   check(battle(function() return MonAnim.framePic(25, 1, false) end) == nil, "default: our pic mid-intro")
 
   -- BATTLE SPRITES off
@@ -313,6 +319,7 @@ do
   local e = P.backPic(25, 0, false, nil, { personality = 2 })
   local s = seen[#seen]
   check(e.image.fake == "front" and s.frontal == "front" and s.battle == true, "frontal: the front art, as a battle pic")
+  check(e.feet == 67, "frontal: it says where its feet are, as a back")
   P.backPic(25, 0, true, nil, { personality = 2 })
   check(seen[#seen].variant == "front_shiny", "frontal: a shiny's shiny front")
   P.backPic(742, 0, false, nil, { personality = 3 })

@@ -56,6 +56,10 @@ end
 check(made <= 130, ("a back animation longer than the cap reuses its canvases (%d made for %d frames x 2)"):format(made, FRAMES))
 check(drawsInto[held] == heldDraws, "the held frame was never drawn into again")
 check((drawsInto[first.c] or 0) > 1, "a dropped back canvas was rendered into again")
+-- a back's feet row (Papermon's Battle Scenes stands it there): its feet line, kept by a reused canvas
+check(Atlas.feetOf(held) == 51 and atlas.feetOf(held) == 51, "a back pic's feet stand on its feet line")
+check(Atlas.feetOf(first.c) == 51, "a reused back canvas has its feet row")
+check(Atlas.feetOf(atlas.picFrame(451, "front", atlas.cell(451, "front"), 0, true)) == nil, "a battle front has none")
 
 -- a plain (summary / editor) front pic is dropped, never rendered into again
 local fcell = atlas.cell(451, "front")
@@ -65,6 +69,7 @@ local before = made
 for f = 1, FRAMES - 1 do atlas.picFrame(451, "front", fcell, f, false) end
 check(made - before >= FRAMES - 1, "plain pics are made new, not reused")
 check(drawsInto[plain] == plainDraws, "a dropped plain pic is never drawn into again (its holder keeps it)")
+check(Atlas.feetOf(plain) == nil, "a plain pic has no feet row")
 
 -- Gen 1 / 2's battle pics (boxFrame): two battlers' animations, then the next battle's, past the
 -- cap. A canvas handed out is never handed out again for another frame: Battle Art caches what

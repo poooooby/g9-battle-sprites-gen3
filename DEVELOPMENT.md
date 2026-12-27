@@ -229,6 +229,18 @@ ANCHOR, PARTY ICONS ...) is never read. On Gen 3:
   pivot) and tags `flip = true`, only where WoobleView has `features.flip` (else the plain
   mirrored canvas). A female's own front comes from the Pokémon's personality (`backPic`'s `mon`).
 
+**A back pic says where its feet are (Papermon's Battle Scenes).** `backPic`'s entry carries
+`feet`: the box row its feet stand on, counted like the engine's pivot (pixel 32,32 on the
+battler's spot). `picFrame` records it per canvas (`Atlas.feetOf`, `atlas.feetOf`): the back's
+feet line (`bfl` + `backShift` + this game's offset), and with WoobleView the HD frame's
+(plus the hand-set `back_dy`). 3DB FRONTAL's pic has one too; fronts and the cart's own backs have
+none. Battle Scenes draws the player's Pokémon from its Black and White import where it has one
+(#1-649), and for any other back takes the game's picture as FireRed's close-up, cut at the waist,
+pinned to the bottom of the screen. Our backs show the whole body, so that cut Floragato off at
+the knees. A back with `feet` is measured and stood on the ground where the import's sprites
+stand (Papermon's `battle.lua`: `target.whole`, `seen.feet`; not in Papermon 1.13.1). Without
+that Papermon change `feet` is ignored.
+
 **A window mode change empties canvases.** `love.window.setMode` (and `updateMode`) can
 recreate the graphics context, which leaves every Canvas blank; an Image is reloaded by LOVE.
 The colour-number blocks are decoded into canvases and every rendered frame is one, so

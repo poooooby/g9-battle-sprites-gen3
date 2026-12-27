@@ -74,7 +74,9 @@ local function picFor(atlas, side, key, shiny, battle, kind, frontal)
   local f = atlas.frameIndex(cell)
   local canvas = atlas.picFrame(key, variant, cell, f, battle, kind, frontal)
   if not canvas then return nil end
-  return { image = canvas, w = 64, h = 64 }
+  -- a back pic's feet row (Atlas.feetOf): Papermon's Battle Scenes stands it on the ground
+  local feet = (side == "back" or frontal) and atlas.feetOf and atlas.feetOf(canvas) or nil
+  return { image = canvas, w = 64, h = 64, feet = feet }
 end
 
 -- True while the engine's battle scene is being drawn. The battle draws a pic with its
