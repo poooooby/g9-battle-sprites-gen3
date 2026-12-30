@@ -1,5 +1,5 @@
 -- WoobleSpritePack (g9-battle-sprites-gen3): animated true-colour battle pics, Pokedex and
--- summary front pics for every species, #1-1025, and party icons, from Red to Emerald.
+-- summary front pics for every species, #1-1025, and party icons, from Red to HeartGold.
 --
 -- Everything is drawn from the atlases in assets/atlas/ (built by
 -- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept, and so is a
@@ -12,6 +12,7 @@
 --   src/classic.lua   Red to Crystal: which art a Pokemon gets, its frame, the exports
 --   src/gen1.lua      ... Red / Blue / Yellow's screens
 --   src/gen2.lua      ... Gold / Silver / Crystal's screens
+--   src/gen4.lua      HeartGold / SoulSilver: every picture of a Pokemon
 --   src/editor.lua    the save editor's pictures with a Red to Crystal save
 --   src/api.lua       mod.exports
 
@@ -49,7 +50,7 @@ local function inEditor()
   return ok and S ~= nil
 end
 
--- The generation being played: 1 or 2 from the engine's version, else 3. The save editor is a
+-- The generation being played: 1, 2 or 4 from the engine's version, else 3. The save editor is a
 -- Gen 3 host whatever the version module says (its default version is Red's).
 local function generation()
   if inEditor() then return 3 end
@@ -59,11 +60,50 @@ local function generation()
   end
   local okG, gen = pcall(GameVersion.generation)
   gen = okG and tonumber(gen) or 3
-  return (gen == 1 or gen == 2) and gen or 3
+  return (gen == 1 or gen == 2 or gen == 4) and gen or 3
 end
 
--- Every game takes the same options (options.lua) but these, which only FireRed to Emerald use.
-local GEN3_ONLY = { animated_trainers = true }
+-- Every game takes the same options (options.lua) but these: ANIMATED TRAINERS is FireRed to
+-- Emerald's, and HeartGold / SoulSilver have no 3D battle mod to show your Pokemon's front to.
+local NOT_LISTED = {
+  [1] = { animated_trainers = true }, [2] = { animated_trainers = true }, [3] = {},
+  [4] = { animated_trainers = true, battle_frontal = true, battle_front_flip = true },
+}
+
+-- HeartGold / SoulSilver (src/gen4.lua): one function draws every picture of a Pokemon.
+local function playGen4(mod, Api, Atlas)
+  local Gen4 = loadSibling(mod, "src/gen4.lua")
+  local atlas = Gen4 and Atlas.new(mod, function(path) return loadSibling(mod, path) end)
+  if Gen4 and not atlas then mod.log:error("data/atlas_index.lua is missing -- reinstall the mod") end
+  local done = false
+  local function install()
+    if done or not atlas then return end
+    local ok, Portrait = pcall(require, "src.core.game4.battle.Portrait")
+    done = ok and Gen4.install(atlas, Portrait)
+    if done then
+      mod.log:info("Gen 4: hooked every Pokemon picture")
+    else
+      mod.log:error("the Gen 4 picture module is not available -- no sprites will draw")
+    end
+  end
+  if atlas then
+    atlas.option = function(key) return mod.options:get(key) end
+    atlas.warn = function(message) mod.log:warn("%s", message) end
+  end
+  install()
+  Api(mod, { active = done, atlas = function() return atlas end })
+end
+
+-- A hook the engine does not call itself: API 3 refuses a name that is not in its own list, so
+-- it goes on the engine's hook bus directly, under this mod's id (released with it).
+local function wrapOwnHook(mod, name, fn)
+  local ok = pcall(function() mod.hooks:wrap(name, fn) end)
+  if ok then return true end
+  local okR, Runtime = pcall(require, "src.mods.Runtime")
+  local bus = okR and type(Runtime) == "table" and Runtime.hooks or nil
+  if not (type(bus) == "table" and type(bus.wrap) == "function") then return false end
+  return (pcall(bus.wrap, bus, name, fn, 0, mod.id))
+end
 
 -- Gen 1 / 2: the same atlas, fitted to those games' pic boxes (src/classic.lua, with src/gen1.lua
 -- or src/gen2.lua for the game's screens).
@@ -135,7 +175,7 @@ local function playClassic(mod, gen, Api, Atlas)
     -- the engine's seam for a sprite mod's pictures outside the game's own screens: answered at
     -- natural size (NaviPlay's MODDED pictures); any other request gets the caller's own
     if mod.hooks and mod.hooks.wrap then
-      mod.hooks:wrap("battle.mon_pic", function(nxt, img, ctx)
+      wrapOwnHook(mod, "battle.mon_pic", function(nxt, img, ctx)
         local e = exports()
         local ok, pic = pcall(function() return e and e.monPic(ctx) end)
         if ok and pic then return pic end
@@ -156,10 +196,11 @@ return function(mod)
   -- lists them all)
   local gen = generation()
   local schema = loadSibling(mod, "options.lua")
-  if type(schema) == "table" and gen ~= 3 then
+  local skip = NOT_LISTED[gen]
+  if type(schema) == "table" and next(skip) then
     local rows = {}
     for _, row in ipairs(schema) do
-      if type(row) == "table" and not GEN3_ONLY[row.key] then rows[#rows + 1] = row end
+      if type(row) == "table" and not skip[row.key] then rows[#rows + 1] = row end
     end
     schema = rows
   end
@@ -168,6 +209,7 @@ return function(mod)
     if not ok then mod.log:warn("options could not be defined: %s", tostring(err)) end
   end
 
+  if gen == 4 then return playGen4(mod, Api, Atlas) end
   if gen ~= 3 then return playClassic(mod, gen, Api, Atlas) end
 
   -- national_dex_gen3 is optional: without it the species slots are simply

@@ -521,6 +521,30 @@ exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to
   icons are at full detail on the game's own party page (no HD party screen here).
 - **Exports:** as Gen 1's, with `drawSummaryFrame` unmirrored in the 7×7 block at the top left.
 
+## HeartGold and SoulSilver
+
+These run on the engine's DS host, which only takes API 3 mods (`games: gen4`; `gen5` is Black /
+White, which draw Pokémon through other code and are not supported). The whole mod is API 3 for it.
+API 3 refuses a hook name that is not in its own list, and a refused one fails the mod:
+`battle.mon_pic` (NaviPlay's request, not the engine's) goes on the hook bus directly
+(`wrapOwnHook`, `main.lua`).
+
+`src/gen4.lua` replaces one function, `src.core.game4.battle.Portrait.get`, which every screen gets
+its 80×80 picture from. `FORMS` names the atlas id of each form number. Icons are the game's own.
+
+- **Place:** `Portrait.lift` is the rows left empty under the cart's own picture, and the screens
+  lower the picture by it, so our feet row goes on box row `80 - lift`. A back's goes on the row its
+  `bfl` has against FireRed's text box.
+- **Battle pictures** (`kind` `battle`, `battle_anim`) are at their own size on a bigger canvas
+  (`atlas.standFrame`, `wide`), noted in `boxes`: the draw wrap (`drawBoxed`) makes it stand in for
+  the 80×80 one in a whole draw, a part of it (moves) and the faint's quad. Shrunk only when the
+  resting body would pass the top of the screen. Elsewhere they are fitted inside 80×80.
+- **Fade and mosaic** are part of the picture in this game, so `standFrame` renders with them.
+
+The faint: FireRed to Emerald (engine 0.4.21 on) and HeartGold both show a shrinking number of the
+picture's top rows as it moves down. `Atlas.faintCut` maps that to our canvas; taller art sinks
+faster, so it is gone at the end.
+
 ## Tests
 
 ```sh
@@ -528,6 +552,7 @@ luajit tests/hooks_test.lua            # the gate test
 luajit tests/forms_coverage_test.lua   # forms coverage
 luajit tests/gen1_test.lua             # Red / Blue / Yellow: keys, box frames, 8 fps, hooks, party page
 luajit tests/gen2_test.lua             # Gold / Silver / Crystal: pics, colour, anims, icons, exports
+luajit tests/gen4_test.lua             # HeartGold / SoulSilver: art of each form, place, draw wrap, fades
 luajit tests/editor_test.lua           # the save editor with a Red to Crystal save
 luajit tests/host_test.lua             # the host: a game started after the save editor closed is a game
 luajit tests/trainers_test.lua         # FireRed to Emerald: trainer map, fronts, clock, VS screen

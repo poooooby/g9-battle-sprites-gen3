@@ -162,6 +162,10 @@ local restBoxes = setmetatable({}, { __mode = "k" })
 -- the rows the engine sinks it by } (Atlas.faintCut)
 local faints = setmetatable({}, { __mode = "k" })
 local faintQuad = nil
+-- a canvas that stands in for a smaller picture (standFrame): { its size, where its corner is in the
+-- canvas, how it sinks when it faints }
+local boxes = setmetatable({}, { __mode = "k" })
+local boxQuad = nil
 local wrapState = nil        -- nil = not tried, true = installed, false = unavailable
 
 --- The engine's faint (its battle/ui.lua faint_quad, 0.4.21 on): the pic moves down 8 px a step
@@ -175,6 +179,44 @@ function Atlas.faintCut(sink, h)
   local moved = math.max(0, full - h)
   local gone = math.max(moved, (bottom - top) * moved / full)
   return math.max(0, bottom - gone), gone - moved
+end
+
+--- Which part of a `size` px canvas shows for v .. v + n of the box drawn from it, one axis. `at`:
+--- the box's corner in the canvas. An edge of the box is the canvas's own edge, so what reaches
+--- past the box shows. Returns the start, the length, and how far the box part's start is into
+--- it. Pure.
+function Atlas.boxPart(v, n, box, at, size)
+  local a = v <= 0 and 0 or math.min(size, v + at)
+  local b = v + n >= box and size or math.max(0, v + n + at)
+  return a, math.max(0, b - a), v + at - a
+end
+
+-- A draw of a canvas in `boxes`, as the caller would draw the picture it stands in for: whole, or
+-- through a quad of that picture's size.
+local function drawBoxed(g, real, img, b, a, x, y, r, sx, sy, ox, oy, ...)
+  if a == nil or type(a) == "number" then
+    -- (img, x, y, r, sx, sy, ox, oy, kx, ky): one argument earlier than the quad form
+    return real(img, a or 0, x or 0, y or 0, r or 1, sx or r or 1, (sy or 0) + b.x, (ox or 0) + b.y, oy or 0, ...)
+  end
+  if not a.getViewport then return real(img, a, x, y, r, sx, sy, ox, oy, ...) end
+  local vx, vy, vw, vh = a:getViewport()
+  local cw, ch = img:getDimensions()
+  sx = sx or 1
+  sy = sy or sx
+  ox, oy = ox or 0, oy or 0
+  local l, w, dx = Atlas.boxPart(vx, vw, b.size, b.x, cw)
+  local t, h, dy = Atlas.boxPart(vy, vh, b.size, b.y, ch)
+  if b.sink and vx == 0 and vy == 0 and vw == b.size and vh < b.size then
+    local rows, down = Atlas.faintCut(b.sink, vh)
+    t, h, dy, y = 0, rows, b.y, y + down * sy
+  end
+  if w <= 0 or h <= 0 then return end
+  if boxQuad then
+    boxQuad:setViewport(l, t, w, h, cw, ch)
+  else
+    boxQuad = g.newQuad(l, t, w, h, cw, ch)
+  end
+  return real(img, boxQuad, x, y, r or 0, sx, sy, ox + dx, oy + dy, ...)
 end
 
 --- The engine draws a battle pic with `love.graphics.draw(image, x, y, r, sx, sy,
@@ -193,6 +235,8 @@ local function installDrawWrap()
   local half = PIC_BOX / 2
   local ok = pcall(function()
     g.draw = function(img, a, b, c, d, e, f, h, i, ...)
+      local box = boxes[img]
+      if box then return drawBoxed(g, real, img, box, a, b, c, d, e, f, h, i, ...) end
       local pivot = pivots[img]
       if pivot and type(a) == "number" and f == half and h == half then
         return real(img, a, b, c, d, e, pivot[1], pivot[2], i, ...)
@@ -222,7 +266,7 @@ local function installDrawWrap()
   return ok
 end
 
-Atlas._pivots, Atlas._faints, Atlas._installDrawWrap = pivots, faints, installDrawWrap -- for the tests
+Atlas._pivots, Atlas._faints, Atlas._boxes, Atlas._installDrawWrap = pivots, faints, boxes, installDrawWrap -- for the tests
 
 --- The box row (the engine draws a pic's pixel 32,32 on the battler's spot) a back pic's feet
 --- stand on, or nil for any other pic. Papermon's Battle Scenes reads it from the back pic's entry
@@ -394,7 +438,8 @@ function Atlas.new(mod, load)
   if not bySlot then return nil end
   Atlas.watchWindow()
 
-  local self = { pages = {}, icons = {}, frames = {}, feetOf = Atlas.feetOf, restBox = Atlas.restBox }
+  local self = { pages = {}, icons = {}, frames = {}, feetOf = Atlas.feetOf, restBox = Atlas.restBox,
+    backFeet = BACK_FEET }
 
   -- Hand-tuned sizes (data/sprite_scale.lua), used with gen3-hd-sprites. A missing or broken
   -- file just means the defaults.
@@ -1173,6 +1218,123 @@ function Atlas.new(mod, load)
       end
     end
     return shadesShader or nil
+  end
+
+  -- A picture on its way in or out of a Ball, or evolving: `amount` of a colour over it, and its
+  -- pixels in blocks (HeartGold / SoulSilver bake both into the picture). nil when it cannot be made.
+  local tintShader = nil
+  local function tint()
+    if tintShader == nil then
+      tintShader = false
+      local ok, sh = pcall(love.graphics.newShader, [[
+        extern vec4 tone;    // the colour, and how much of it
+        extern vec4 grid;    // the frame's corner in the texture (px), the block's size (px), 0
+        extern vec2 size;    // the texture, px
+        vec4 effect(vec4 color, Image tex, vec2 tc, vec2 sc) {
+          if (grid.z > 1.0) {
+            vec2 p = tc * size - grid.xy;
+            tc = (grid.xy + floor(p / grid.z) * grid.z + 0.5) / size;
+          }
+          vec4 p = Texel(tex, tc);
+          return vec4(mix(p.rgb, tone.rgb, tone.a), p.a) * color;
+        }
+      ]])
+      if ok then tintShader = sh end
+    end
+    return tintShader or nil
+  end
+
+  --- Frame `f` of a cell stood in a square box by its feet (HeartGold / SoulSilver's 80 px
+  --- pictures: src/gen4.lua): its resting feet on box row `opts.feet`, centred.
+  ---   opts.box      the box's side, px
+  ---   opts.wide     a battle's: at its own size, on a canvas that reaches past the box as far as
+  ---                 its animation does; the draw wrap makes it stand in for the box. Shrunk only
+  ---                 if its resting body is taller than `opts.room` rows. Otherwise it is kept
+  ---                 inside the box, shrunk to fit.
+  ---   opts.ground   the box row it sinks into when it faints
+  ---   opts.fade, opts.color   0 .. 16 of a DS colour (5 bits each) over it
+  ---   opts.mosaic   blocks of twice that many px
+  --- nil when the atlas has no such frame or a canvas cannot be made.
+  function self.standFrame(key, variant, f, opts)
+    fresh()
+    local cell = self.cell(key, variant)
+    if not cell then return nil end
+    local isBack = variant == "back" or variant == "back_shiny"
+    local box, wide = opts.box, opts.wide and installDrawWrap() or false
+    local fade = math.max(0, math.min(16, tonumber(opts.fade) or 0))
+    local color = fade > 0 and tonumber(opts.color) or 0
+    local mosaic = math.max(0, tonumber(opts.mosaic) or 0)
+    local ckey = string.format("stand:%s:%s:%d:%d:%g:%s:%g:%g:%d:%d", tostring(key), variant, f, box, opts.feet,
+      wide and "w" or "", opts.room or 0, fade, color, mosaic)
+    local hit = self.frames[ckey]
+    if hit then
+      touch(ckey)
+      return hit
+    end
+    local img, qx, qy = frameSource(variant, cell, f)
+    if not img then return nil end
+    local fs = cell.fs
+    local x0, y0 = tonumber(cell.ux0) or 0, tonumber(cell.uy0) or 0
+    local x1, y1 = tonumber(cell.ux1) or fs, tonumber(cell.uy1) or fs
+    local feet = tonumber(isBack and cell.bfr or not isBack and cell.ffr) or y1
+    -- (a back on its body's middle, a front on its frame's: as FireRed to Emerald)
+    local mid = isBack and ((cell.cx0 or 0) + (cell.cx1 or fs)) / 2 or fs / 2
+    local s, ox, oy
+    if wide then
+      local tall = feet - (tonumber(cell.cy0) or y0)
+      s = opts.room and tall > opts.room and opts.room / tall or 1
+      ox, oy = math.floor(box / 2 - s * mid + 0.5), math.floor(opts.feet - s * feet + 0.5)
+    else
+      s = math.min(1, box / math.max(1, x1 - x0), box / math.max(1, y1 - y0))
+      ox, oy = math.floor(box / 2 - s * mid + 0.5), math.floor(opts.feet - s * feet + 0.5)
+      ox = math.max(-s * x0, math.min(box - s * x1, ox))
+      oy = math.max(-s * y0, math.min(box - s * y1, oy))
+    end
+    local xmin, xmax, ymin, ymax = 0, box, 0, box
+    if wide then
+      local m = BACK_WIDE_MAX
+      xmin = math.max(-m, math.min(0, math.floor(ox + s * x0)))
+      xmax = math.min(box + m, math.max(box, math.ceil(ox + s * x1)))
+      ymin = math.max(-m, math.min(0, math.floor(oy + s * y0)))
+      ymax = math.min(box + m, math.max(box, math.ceil(oy + s * y1)))
+    end
+    local cw, ch = xmax - xmin, ymax - ymin
+    -- (a battle's picture is asked for again every frame: a dropped canvas of its size is used again)
+    local shape = wide and string.format("stand:%d:%d", cw, ch) or nil
+    local canvas = shape and spareFor(shape)
+    if not canvas then
+      local okC, made = pcall(love.graphics.newCanvas, cw, ch, { dpiscale = 1 })
+      if not okC then
+        warnCanvas("standFrame", made)
+        return nil
+      end
+      canvas = made
+      canvas:setFilter("nearest", "nearest")
+      if shape then shapeOf[canvas] = shape end
+    end
+    local iw, ih = img:getDimensions()
+    local quad = love.graphics.newQuad(qx, qy, fs, fs, iw, ih)
+    local fmin, fmag = img:getFilter()
+    img:setFilter("nearest", "nearest")
+    drawClean(function()
+      local G = love.graphics
+      G.setCanvas(canvas)
+      G.clear(0, 0, 0, 0)
+      local sh = (fade > 0 or mosaic > 0) and tint() or nil
+      if sh then
+        sh:send("tone", { color % 32 / 31, math.floor(color / 32) % 32 / 31, math.floor(color / 1024) % 32 / 31, fade / 16 })
+        sh:send("grid", { qx, qy, 2 * mosaic, 0 })
+        sh:send("size", { iw, ih })
+        G.setShader(sh)
+      end
+      G.draw(img, quad, ox - xmin, oy - ymin, 0, s, s)
+    end)
+    img:setFilter(fmin, fmag)
+    noteRest(canvas, cell, isBack, ox - xmin, oy - ymin, s, cw, false)
+    boxes[canvas] = wide and { size = box, x = -xmin, y = -ymin,
+      sink = opts.ground and { oy + s * y0 - ymin, math.max(opts.ground, oy + s * y1) - ymin, opts.ground } or nil } or nil
+    remember(ckey, canvas)
+    return canvas
   end
 
   --- Frame `f` of a cell fitted to a bw x bh box, for the games whose screens draw a pic as a

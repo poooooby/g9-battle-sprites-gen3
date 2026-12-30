@@ -2,12 +2,12 @@
 
 # WoobleSpritePack 🎞️
 
-*Animated, true-colour sprites for all 1025 Pokémon, from Red to Emerald.*
+*Animated, true-colour sprites for all 1025 Pokémon, from Red to HeartGold.*
 
 </div>
 
 A [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp) mod for Red, Blue, Yellow, Gold,
-Silver, Crystal, FireRed, LeafGreen, Ruby, Sapphire and Emerald. Based on
+Silver, Crystal, FireRed, LeafGreen, Ruby, Sapphire, Emerald, HeartGold and SoulSilver. Based on
 [g9-battle-sprites](https://github.com/tectorifter/g9-battle-sprites), which it replaces on
 Red to Crystal.
 
@@ -36,7 +36,7 @@ Red to Crystal.
   shinies coloured after Torchic's, Charmander's and Quaxly's.
 - 🎒 **Party icons:** for every Pokémon on Red to Crystal, and for #387 onward on FireRed to
   Emerald.
-- 🔄 **Face-to-face battles:** in every game, your Pokémon can show its front instead of its
+- 🔄 **Face-to-face battles:** from Red to Emerald, your Pokémon can show its front instead of its
   back, facing you or turned toward the foe (3DB FRONTAL and 3DB FLIP).
 - 📝 **Save editor:** Gen1Recomp's save editor shows the same art.
 
@@ -56,6 +56,14 @@ Red to Crystal.
 - 🌗 **Shadows and floaters:** Pokémon cast a soft shadow in battle, and flyers hover. Birds
   and others whose art shows them standing stay on the ground.
 
+### HeartGold and SoulSilver (beta)
+
+- 🎞️ **All 493 Pokémon animated:** in battle, on the summary, in the Pokédex and on the other
+  screens that show a Pokémon's picture, with shinies, female looks and forms such as Rotom's,
+  Giratina's, Shaymin's and Arceus's types.
+- 🎯 **Right where they belong:** they stand, hover, faint and pop out of their Poké Balls just as
+  the game's own sprites do.
+
 ### Looks Right
 
 - 📐 **Framed like the originals:** sprites sit where the game's own would, and big Pokémon are
@@ -67,8 +75,7 @@ Red to Crystal.
 
 ## ⚙️ Options
 
-Every game works the same way, with five options: four for all games and one for FireRed to
-Emerald only (the in-game Mod Manager shows only the ones for the game you're playing).
+There are five options, and each game has the ones that suit it (the in-game Mod Manager shows only the ones for the game you're playing).
 Everything else is set up for you: shiny and female looks, sprites shown at their own size, and
 the art on every screen.
 
@@ -76,15 +83,15 @@ the art on every screen.
 |---|---|---|---|
 | BATTLE SPRITES | all | on / off | on |
 | ANIMATE | all | on / off | on |
-| 3DB FRONTAL (your Pokémon faces you) | all | on / off | off |
-| 3DB FLIP (...and faces the foe) | all | on / off | off |
+| 3DB FRONTAL (your Pokémon faces you) | Red to Emerald | on / off | off |
+| 3DB FLIP (...and faces the foe) | Red to Emerald | on / off | off |
 | ANIMATED TRAINERS (and VS screens) | FireRed to Emerald | on / off | on |
 
 ## 💾 Installation
 
 1. FireRed to Emerald: install [WoobleDex](https://github.com/poooooby/national_dex_gen3)
    (required). Red to Crystal: WoobleDex is optional, to meet the Pokémon the game doesn't
-   have.
+   have. HeartGold and SoulSilver: nothing else is needed.
 2. Download the latest [release](https://github.com/poooooby/g9-battle-sprites-gen3/releases).
 3. Import it with the Gen1Recomp Mod Manager and enable it.
 
@@ -108,9 +115,11 @@ the art on every screen.
 - 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
   use their base Pokémon's party icon.
 - On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
-  own.
+  own. On HeartGold and SoulSilver, so are Castform's weather forms, Eggs and every party icon.
+- 🌐 On HeartGold and SoulSilver, turn this mod off to battle or trade online: the game only
+  allows it without mods like this one.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
-  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald) and this art for the
+  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald, all of them on HeartGold and SoulSilver) and this art for the
   ones and the forms it has none of.
 - 🎞️ Sprites play at the same speed in every game.
 - 🧑‍🤝‍🧑 Trainers without animated art keep the game's own sprite: Hoenn's Elite Four, Teams

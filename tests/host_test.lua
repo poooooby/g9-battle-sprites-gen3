@@ -101,6 +101,10 @@ do
   read, defined = load()
   check(not read["src/classic.lua"] and not read["src/gen1.lua"], "FireRed: no Red to Crystal code")
   check(keys(defined) == SHARED .. ",animated_trainers", "FireRed: the shared options and ANIMATED TRAINERS")
+  version = 4
+  read, defined = load()
+  check(read["src/gen4.lua"] and not read["src/classic.lua"], "HeartGold: its own hooks")
+  check(keys(defined) == "enable_battle_sprites,animate_sprites", "HeartGold: BATTLE SPRITES and ANIMATE")
   version = 1
 end
 

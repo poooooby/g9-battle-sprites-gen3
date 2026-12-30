@@ -1,0 +1,157 @@
+-- Run from the mod root: luajit tests/gen4_test.lua
+-- HeartGold / SoulSilver: the art of each species, form, shiny and female, where a picture's feet
+-- are put, its canvas standing in for the game's 80 x 80 picture through the draw wrap, a faint,
+-- the options and what keeps the game's own picture.
+local passed, failed = 0, 0
+local function check(cond, msg)
+  if cond then passed = passed + 1 else failed = failed + 1; print("FAIL: " .. msg) end
+end
+
+local draws, sent = {}, {}
+local function image(w, h)
+  return { getDimensions = function() return w or 4096, h or 4096 end,
+           getWidth = function() return w or 4096 end, getHeight = function() return h or 4096 end,
+           setFilter = function() end, getFilter = function() return "linear", "linear" end }
+end
+local function quad(x, y, w, h)
+  local q = { v = { x, y, w, h } }
+  function q:getViewport() return self.v[1], self.v[2], self.v[3], self.v[4] end
+  function q:setViewport(...) self.v = { ... } end
+  return q
+end
+local noop = function() end
+love = { graphics = {
+  newImage = function() return image() end, newQuad = quad,
+  newCanvas = function(w, h) return image(w, h) end,
+  newShader = function() return { send = function(_, k, v) sent[k] = v end } end,
+  setCanvas = noop, clear = noop, push = noop, pop = noop, origin = noop, translate = noop, scale = noop,
+  setScissor = noop, setShader = noop, setBlendMode = noop, setColor = noop,
+  draw = function(...) draws[#draws + 1] = { ... } end,
+}, timer = { getTime = function() return 0 end } }
+
+local Atlas = dofile("src/atlas.lua")
+local index = dofile("data/atlas_index.lua")
+local atlas = Atlas.new({ path = "x", log = { warn = noop } },
+  function(path) return path == "data/atlas_index.lua" and index or nil end)
+local opts = {}
+atlas.option = function(key) return opts[key] end
+local Gen4 = dofile("src/gen4.lua")
+
+-- ------- which art
+local function named(id) return atlas.keyFor(id) end
+check(Gen4.keyOf(atlas, 155, false) == named("CYNDAQUIL"), "a species by its number")
+local k, v = Gen4.keyOf(atlas, 130, true, false, true)
+check(k == named("GYARADOS") and v == "back_shiny", "a shiny back")
+local missing = {}
+for species = 1, 493 do
+  for _, back in ipairs({ false, true }) do
+    if not Gen4.keyOf(atlas, species, back) then missing[#missing + 1] = species end
+  end
+end
+check(#missing == 0, "every species of the game has art, both sides (" .. table.concat(missing, " ") .. ")")
+for species, forms in pairs(Gen4.FORMS) do
+  for form, id in pairs(forms) do
+    if id then
+      check(Gen4.keyOf(atlas, species + 1000 * form, false) == named(id) and named(id), id .. " has art")
+    end
+  end
+end
+check(Gen4.keyOf(atlas, 201 + 26000, false) == named("UNOWN_EMARK"), "Unown's 27th letter is !")
+check(Gen4.keyOf(atlas, 351 + 1000, false) == nil, "Castform's weather keeps the game's picture")
+check(Gen4.keyOf(atlas, 493 + 9000, false) == nil, "so does a ??? Arceus")
+check(Gen4.keyOf(atlas, 494, false) == nil and Gen4.keyOf(atlas, 1494, false) == nil, "and an Egg")
+check(Gen4.keyOf(atlas, 327 + 1000 * 4000000000, false) == named("SPINDA"), "Spinda, whatever its personality")
+
+-- ------- in the game's module
+local asked = 0
+local LIFT, HOVER = 12, 0
+local Portrait = {
+  get = function() asked = asked + 1 return "OWN" end,
+  lift = function() return LIFT end,
+  timing = function() return { shadowHeight = HOVER } end,
+}
+local vanilla = Portrait.get
+check(Gen4.install(atlas, Portrait), "installs")
+local ours = Portrait.get
+check(Gen4.install(atlas, Portrait) and Portrait.get == ours and Portrait.__woobleGet == vanilla,
+  "a second install changes nothing")
+local second = dofile("src/gen4.lua")
+second.install(atlas, Portrait)
+check(Portrait.__woobleGet == vanilla, "another copy of the mod wraps the game's function, not ours")
+Gen4.install(atlas, Portrait)
+
+local cart = {}
+local pic = Portrait.get(cart, 155, false, 1, false, false, "summary")
+local w, h = pic:getDimensions()
+check(w == 80 and h == 80, "off the battle screen a picture is the game's 80 x 80")
+local _, _, _, bottom, feet = atlas.restBox(pic)
+check(math.abs(feet - (80 - LIFT)) <= 1, "its feet are on the game's own row (" .. tostring(feet) .. ")")
+for species = 1, 493 do
+  local p = Portrait.get(cart, species, false, 1, false, false, "dex")
+  local pw, ph = p:getDimensions()
+  if pw ~= 80 or ph ~= 80 then check(false, "dex picture of " .. species) end
+end
+
+local foe = Portrait.get(cart, 130, false, { frame = 1 }, false, false, "battle")
+local fw, fh = foe:getDimensions()
+check(fw > 80 and fh > 80, "a big foe's battle picture is larger than the box (" .. fw .. "x" .. fh .. ")")
+local b = Atlas._boxes[foe]
+check(b and b.size == 80, "...and stands in for it")
+_, _, _, _, feet = atlas.restBox(foe)
+check(math.abs(feet - b.y - (80 - LIFT)) <= 1, "...its feet where the game's would be")
+
+-- whole, as MotionView draws it
+love.graphics.draw(foe, 192, 62, 0, 1, 1, 40, 40)
+local d = draws[#draws]
+check(d[2] == 192 and d[3] == 62 and d[7] == 40 + b.x and d[8] == 40 + b.y, "drawn about the box's own middle")
+love.graphics.draw(foe, 88, 32)
+d = draws[#draws]
+check(d[2] == 88 and d[7] == b.x and d[8] == b.y and d[5] == 1 and d[6] == 1, "and by the box's corner")
+-- the faint: its top rows, through a quad of the box
+love.graphics.draw(foe, quad(0, 0, 80, 80 - LIFT), 152, 22)
+d = draws[#draws]
+local whole = d[2].v[4]
+check(d[2].v[3] == fw and d[4] == 22, "a faint starts with all of it, where it stood")
+local function groundOf(e) return e[4] - e[9] + e[2].v[4] end
+local ground = groundOf(d)
+love.graphics.draw(foe, quad(0, 0, 80, (80 - LIFT) / 2), 152, 22 + (80 - LIFT) / 2)
+d = draws[#draws]
+check(d[2].v[4] < whole and math.abs(groundOf(d) - ground) < 0.01, "it sinks, and the ground stays")
+-- a part of it, as a move's animation cuts it
+love.graphics.draw(foe, quad(10, 20, 30, 40), 100, 100)
+d = draws[#draws]
+check(d[2].v[1] == 10 + b.x and d[2].v[2] == 20 + b.y and d[2].v[3] == 30 and d[2].v[4] == 40 and d[8] == 0,
+  "a part of the box is that part of ours")
+
+HOVER = 30
+local lugia = Portrait.get({}, 249, false, 1, false, false, "battle")
+local _, top = atlas.restBox(lugia)
+check(50 + LIFT - HOVER - 40 + top - Atlas._boxes[lugia].y >= 0, "a hovering giant's head stays on the screen")
+HOVER = 0
+
+local back = Portrait.get(cart, 157, true, 1, false, false, "battle")
+_, _, _, _, feet = atlas.restBox(back)
+local y = 112 + LIFT - 40 + feet - Atlas._boxes[back].y
+check(y >= 144 and y <= 152, "a back's feet are just under the text box's edge (" .. y .. ")")
+
+-- ------- a Ball's light and the blocks
+sent = {}
+local lit = Portrait.get(cart, 6, false, { frame = 1, fade = 8, color = 0x7fff }, false, false, "battle")
+check(sent.tone and sent.tone[1] == 1 and sent.tone[4] == 0.5, "a fade is in the picture")
+check(lit ~= Portrait.get(cart, 6, false, 1, false, false, "battle"), "...and not in the plain one")
+Portrait.get(cart, 6, false, { frame = 1, mosaic = 3 }, false, false, "battle")
+check(sent.grid and sent.grid[3] == 6, "blocks of twice the grain")
+
+-- ------- the options, and what stays the game's
+asked = 0
+opts.enable_battle_sprites = false
+check(Portrait.get(cart, 6, false, 1, false, false, "battle") == "OWN" and
+  Portrait.get(cart, 6, false, 1, false, false, "battle_anim") == "OWN", "BATTLE SPRITES off: the game's own in battle")
+check(Portrait.get(cart, 6, false, 1, false, false, "summary") ~= "OWN", "...and ours elsewhere")
+opts.enable_battle_sprites = nil
+check(Portrait.get(cart, 494, false, 1) == "OWN", "an Egg is the game's own")
+Portrait.lift = function() error("no such member") end
+check(Portrait.get({}, 6, false, 1, false, false, "battle") == "OWN", "an error leaves the game's own picture")
+
+print(("%d/%d checks passed (g9-battle-sprites-gen3 gen 4)"):format(passed, passed + failed))
+if failed > 0 then os.exit(1) end

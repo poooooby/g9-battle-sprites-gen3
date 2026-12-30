@@ -1,7 +1,8 @@
 -- Mod Manager option schema (manifest.json "options_schema"), read by the manager even while
--- the mod is off; main.lua defines the same table with mod.options:define at load. Every game
--- takes the same options, read through atlas.opt (src/atlas.lua); ANIMATED TRAINERS is FireRed to
--- Emerald's alone, so main.lua (GEN3_ONLY) leaves it out of the in-game list on Red to Crystal.
+-- the mod is off; main.lua defines the same table with mod.options:define at load. Every option is
+-- read through atlas.opt (src/atlas.lua). ANIMATED TRAINERS is FireRed to Emerald's alone, and the
+-- 3DB ones are not for HeartGold / SoulSilver: main.lua (NOT_LISTED) leaves them out of the in-game
+-- list there.
 -- A saved value for a key that is not here is ignored.
 return {
   {
@@ -23,14 +24,14 @@ return {
     label = "3DB FRONTAL",
     type = "toggle",
     default = false,
-    description = "Every game. OFF (default): your Pokemon shows its back in battle, as the game intends. ON: it shows its front, so both Pokemon face you. Turn on 3DB FLIP too to have it face the foe.",
+    description = "Red to Emerald. OFF (default): your Pokemon shows its back in battle, as the game intends. ON: it shows its front, so both Pokemon face you. Turn on 3DB FLIP too to have it face the foe.",
   },
   {
     key = "battle_front_flip",
     label = "3DB FLIP",
     type = "toggle",
     default = false,
-    description = "Every game. With 3DB FRONTAL on: your Pokemon's front art is mirrored so it faces the foe. Does nothing while your Pokemon shows its back.",
+    description = "Red to Emerald. With 3DB FRONTAL on: your Pokemon's front art is mirrored so it faces the foe. Does nothing while your Pokemon shows its back.",
   },
   {
     key = "animated_trainers",
