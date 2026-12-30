@@ -1278,6 +1278,10 @@ function Atlas.new(mod, load)
       end
       pcall(hd.tag, canvas, spec)
     end
+    -- the ground under it, a box row (Atlas.feetOf): the resting pose's feet, and for a floating
+    -- species its lift below them, so it hovers over the ground
+    local rest = tonumber(isBack and cell.bfr or not isBack and cell.ffr) or y1
+    feetRows[canvas] = math.max(1, math.min(bh, oy + (rest - y0 + lift) * s))
     remember(ckey, canvas)
     return canvas
   end

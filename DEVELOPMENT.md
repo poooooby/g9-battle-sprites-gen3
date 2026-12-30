@@ -238,8 +238,13 @@ none. Battle Scenes draws the player's Pokémon from its Black and White import 
 (#1-649), and for any other back takes the game's picture as FireRed's close-up, cut at the waist,
 pinned to the bottom of the screen. Our backs show the whole body, so that cut Floragato off at
 the knees. A back with `feet` is measured and stood on the ground where the import's sprites
-stand (Papermon's `battle.lua`: `target.whole`, `seen.feet`; not in Papermon 1.13.1). Without
+stand (Papermon's `battle.lua`: `target.whole`, `seen.feet`; since Papermon 1.13.3). Without
 that Papermon change `feet` is ignored.
+
+Crystal has the same contract: `BattleState:pic` returns the player's ground row, a row of the
+48x48 picture, as a fourth result (the engine reads three). `boxFrame` records it (`Atlas.feetOf`):
+the resting feet, and for a floating species its lift below them, so it hovers over the ground.
+Papermon's `crystalbattle.lua` reads it (`measureBack`); 1.14.1 does not.
 
 **A window mode change empties canvases.** `love.window.setMode` (and `updateMode`) can
 recreate the graphics context, which leaves every Canvas blank; an Image is reloaded by LOVE.

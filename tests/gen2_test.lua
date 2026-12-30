@@ -159,6 +159,16 @@ do
   check(b:frontAnimFrame(mon) == nil, "Crystal's own animation is not played over it")
   local back = b:pic({ species = "CYNDAQUIL" }, true)
   check(back:getWidth() == 48, "the player's back: 48x48")
+  -- Papermon's Battle Scenes: the row of the player's picture the ground is at
+  local ground = select(4, b:pic({ species = "CYNDAQUIL" }, true))
+  check(type(ground) == "number" and ground > 40 and ground <= 48, "the back says where its ground is")
+  check(select(4, b:pic(mon, false)) == nil, "the foe's front does not")
+  local fcell = atlas.cell(atlas.keyFor("GASTLY"), "back")
+  local s = math.min(1, 48 / (fcell.ux1 - fcell.ux0), 48 / (fcell.uy1 - fcell.uy0))
+  local hover = select(4, b:pic({ species = "GASTLY" }, true))
+  check(type(hover) == "number" and hover > (fcell.bfr - fcell.uy0) * s and hover <= 48,
+    "a floating one's ground is below it")
+  check(select(4, b:pic({ species = "NOT_A_MON" }, true)) == nil, "the game's own back has none")
   local unown = b:pic({ species = "UNOWN", letter = 7 }, false)
   check(unown ~= f and unown ~= b:pic({ species = "UNOWN", letter = 1 }, false), "an Unown's letter")
   check(b:pic({ species = "TURTWIG" }, false) ~= "VANILLA", "a National Dex species")

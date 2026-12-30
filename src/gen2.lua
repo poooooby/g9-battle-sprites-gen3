@@ -154,7 +154,11 @@ function Gen2.installBattle(atlas, BattleState)
         managed[mon] = true
         -- (a path the game has none of: frontPicReplaced then keeps Crystal's own animation
         -- from starting over ours)
-        return f, not shaded, "wooble-sprite:" .. (back and "back" or "front")
+        -- (and, for the player's Pokemon, the row of the picture the ground is at: the whole body
+        -- shows, so Papermon's Battle Scenes stands it on the field instead of framing it as the
+        -- game's waist-cut back. The engine reads three results and ignores it)
+        return f, not shaded, "wooble-sprite:" .. (back and "back" or "front"),
+          back and atlas.feetOf and atlas.feetOf(f) or nil
       end
     end
     if type(mon) == "table" then managed[mon] = nil end
