@@ -2,8 +2,8 @@
 -- summary front pics for every species, #1-1025, and party icons, from Red to Emerald.
 --
 -- Everything is drawn from the atlases in assets/atlas/ (built by
--- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept, and so is a
--- Castform in its weather forms. Unown's letters have a sheet each, at the cart's letter slots.
+-- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept.
+-- Unown's letters have a sheet each, at the cart's letter slots, and Castform's weather looks too.
 --
 -- Module map:
 --   src/atlas.lua     every game: reads the atlases, renders animation frames, builds icons

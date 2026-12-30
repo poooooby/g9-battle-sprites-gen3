@@ -300,6 +300,13 @@ UNOWN_LETTERS = (
 STEM_OVERRIDES.update({sid: stem for sid, stem, _slot in UNOWN_LETTERS})
 UNOWN_LETTER_IDS = {sid for sid, _stem, _slot in UNOWN_LETTERS}
 
+# Castform in the sun, the rain and the snow: looks of one species that no engine gives a slot (they
+# are asked for by a form number, 1 .. 3 in that order in every game). Their slots here are the
+# atlas's own, past any engine's (src/hooks.lua LOOKS); the sheets are the dbk map's (_1 .. _3).
+CASTFORM_DEX, CASTFORM_SLOT = 351, 385
+CASTFORM_LOOKS = [("CASTFORM_SUNNY", 9001), ("CASTFORM_RAINY", 9002), ("CASTFORM_SNOWY", 9003)]
+CASTFORM_LOOK_IDS = {sid for sid, _slot in CASTFORM_LOOKS}
+
 
 def gen3_id(name: str) -> str:
     """The pack's id for an engine species name (NIDORAN♀ -> NIDORAN_F, MR. MIME -> MR_MIME)."""
@@ -323,6 +330,7 @@ def read_gen3_species(data: Path) -> list[tuple[int, str, int]]:
                          f"{GEN3_LAST_DEX - len(GEN3_SKIP)}")
     # Unown's other letters, at the cart's letter slots (A is UNOWN itself, at 201)
     rows += [(UNOWN_DEX, sid, slot) for sid, _stem, slot in UNOWN_LETTERS]
+    rows += [(CASTFORM_DEX, sid, slot) for sid, slot in CASTFORM_LOOKS]
     return rows
 
 
@@ -512,7 +520,11 @@ def back_offsets(path: Path) -> dict[int, int]:
         return {}
     text = path.read_text(encoding="utf-8")
     m = re.search(r"^  back = \{(.*?)^  \},", text, re.S | re.M)
-    return {int(a): int(b) for a, b in re.findall(r"\[(\d+)\]\s*=\s*(-?\d+)", m.group(1))} if m else {}
+    out = {int(a): int(b) for a, b in re.findall(r"\[(\d+)\]\s*=\s*(-?\d+)", m.group(1))} if m else {}
+    # Castform's is not read from there: the engine has a table of its own for its four looks, all 0
+    # (battle/ui.lua CASTFORM_BACK_Y)
+    out.pop(CASTFORM_SLOT, None)
+    return out
 
 
 def build_battle(find, species: list[tuple[int, str]],
@@ -616,7 +628,10 @@ def build_battle(find, species: list[tuple[int, str]],
                     rest = fp.rest_bottom(kept)
                     if rest is not None:
                         cell["bfr"] = int(rest)
-                        cell["bfl"] = int((back_lines or {}).get(sid, BACK_FEET_ROW)) + hand_px(BACK_HAND, sid)
+                        line = int((back_lines or {}).get(sid, BACK_FEET_ROW))
+                        cell["bfl"] = line + hand_px(BACK_HAND, sid)
+                        if line != BACK_FEET_ROW:     # (a game without that offset adds it back)
+                            cell["byo"] = BACK_FEET_ROW - line
                     # the back art's size against the same species' front art (resting body
                     # heights): gen3-hd-sprites draws the back at this scale so a Pokemon is the same
                     # size from both sides, before realism and perspective (BACK_NORM_LIMITS)
@@ -713,7 +728,7 @@ def build_icons(icon_dir: Path, species: list[tuple[int, str]], out_dir: Path,
         path = stems.get(sid) or by_norm.get(norm(sid))
         if sid in ICON_STEMS:
             path = stems.get(ICON_STEMS[sid])
-        elif path is None and dbk and ((form_ids and sid in form_ids) or sid in UNOWN_LETTER_IDS):
+        elif path is None and dbk and ((form_ids and sid in form_ids) or sid in UNOWN_LETTER_IDS | CASTFORM_LOOK_IDS):
             path = stems.get(dbk.get(sid, ""))      # a form's icon is named by its sprite stem
         if extra and sid in extra:
             path = extra[sid]
@@ -1008,6 +1023,8 @@ def write_index(index: dict[str, dict], path: Path, species: list[tuple[int, str
                     text += f', ffr = {c["ffr"]}'
                 if "bfr" in c:
                     text += f', bfr = {c["bfr"]}, bfl = {c["bfl"]}'
+                if "byo" in c:
+                    text += f', byo = {c["byo"]}'
                 if "bn" in c:
                     text += f', bn = {c["bn"]:g}'
                 parts.append(text + " }")
@@ -1153,6 +1170,7 @@ def main() -> None:
     base_of = {fid: base for _dex, fid, _slot, base in forms}
     base_of.update(FEMALE_SHEETS)
     base_of.update({sid: "UNOWN" for sid in UNOWN_LETTER_IDS})
+    base_of.update({sid: "CASTFORM" for sid in CASTFORM_LOOK_IDS})
     no_height = []
     for sid, entry in index.items():
         ht = heights.get(sid) or heights.get(base_of.get(sid, ""))

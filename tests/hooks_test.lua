@@ -13,8 +13,9 @@ end
 -- a fake atlas: answers every slot it has art for -- the base species (451-1089,
 -- dex + 64) and the alternate forms (1090-1217), plus the female Meowstic sheet kept under -742 -- with one cell per variant
 -- the Gen 1-3 slots: 1-251, then Treecko .. Deoxys (277-411), minus Unown (201)
+local looks = false               -- whether it has Castform's weather looks (9001-9003)
 local function has(slot)
-  return (slot >= 451 and slot <= 1217) or slot == -742
+  return (looks and slot >= 9001 and slot <= 9003) or (slot >= 451 and slot <= 1217) or slot == -742
     or (slot >= 1 and slot <= 251 and slot ~= 201) or (slot >= 277 and slot <= 411)
 end
 local calls = {}
@@ -52,7 +53,13 @@ check(Pokemon.frontPic(201, 0, false).orig == "front", "Unown (201) front stays 
 check(Pokemon.frontPic(412, 0, false).orig == "front", "the Egg (412) stays vanilla")
 check(Pokemon.frontPic(413, 0, false).orig == "front", "Unown B (413) stays vanilla")
 check(Pokemon.backPic(260, 0, false).orig == "back", "an unused slot (260) stays vanilla")
--- a pic asked for in an alternate form (Castform's weather looks) is the engine's
+-- a pic asked for in a form with art (Castform's weather looks) is that look's, else the engine's
+looks = true
+check(Pokemon.frontPic(385, 1, false).image.fake == "front" and calls[#calls] == "9001:front", "Castform in the sun: its own art")
+check(Pokemon.frontPic(385, 2, true).image.fake == "front_shiny" and calls[#calls] == "9002:front_shiny", "...in the rain, shiny")
+check(Pokemon.backPic(385, 3, false).image.fake == "back" and calls[#calls] == "9003:back", "...its back in the hail")
+check(Pokemon.frontPic(25, 1, false).orig == "front", "no other species has a look by its form number")
+looks = false
 check(Pokemon.frontPic(385, 2, false).orig == "front", "Castform in a weather form (form 2) front stays vanilla")
 check(Pokemon.backPic(385, 3, false).orig == "back", "...and back")
 check(Pokemon.frontPic(385, 0, false).image.fake == "front", "...but form 0 is the atlas's")
@@ -327,7 +334,11 @@ do
   opts.battle_front_flip = true
   P.backPic(25, 0, false)
   check(seen[#seen].frontal == "flip", "3DB FLIP: mirrored")
-  check(P.backPic(385, 2, false).orig == "back", "frontal: a weather Castform stays the game's")
+  check(P.backPic(385, 2, false).orig == "back", "frontal: a weather Castform with no art stays the game's")
+  looks = true
+  P.backPic(385, 2, false)
+  check(seen[#seen].dex == 9002 and seen[#seen].variant == "front", "frontal: a weather Castform's own front")
+  looks = false
   opts.enable_battle_sprites = false
   check(P.backPic(25, 0, false).orig == "back", "frontal with BATTLE SPRITES off: the game's back")
   opts.enable_battle_sprites, opts.battle_frontal, opts.battle_front_flip = nil, nil, nil

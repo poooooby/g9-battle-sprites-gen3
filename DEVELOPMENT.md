@@ -28,9 +28,14 @@ missing-pic box). The battle pages are build input only: what ships is their col
   `trim_loops.py --cap N --only ...`, merged by hand: a full rerun moves hundreds of existing
   trims), their drops / raises measured and merged for the new ids only, and each look
   copies its base's hand heights in `front_hand.json` / `back_hand.json`. Generations 1–3 (and Unown's
-  letters) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
+  letters and Castform's looks) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
   (frame 0) and `MonAnim.framePic` (frame 1; Spinda keeps frame 0, the one with its spots),
   fetched with every wrapper of ours stepping aside (`passThrough`).
+- **Castform's weather looks** (`CASTFORM_SUNNY`, `_RAINY`, `_SNOWY`: `CASTFORM_LOOKS` in
+  `tools/build_atlas.py`) are slots 9001–9003, the atlas's own: the engine asks for them by a form
+  number, 1–3 in that order (`LOOKS` in `src/hooks.lua`). The GBA engine places them,
+  and the ordinary back, by a table of its own (`CASTFORM_*` in its `battle/ui.lua`), not
+  `pic_coords.lua`; `tools/front_hand.json` puts the looks' feet on the row the ordinary one's are.
 - `data/atlas_index.lua`: each species (and form) to its engine `slot` (for Generations 1–3
   the game's own internal species id, read with the names from the engine's extracted data,
   `--gen3-data`), its cells, and for back pics where the Pokémon sits in its frame

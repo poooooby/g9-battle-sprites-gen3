@@ -21,7 +21,7 @@ Red to Crystal.
   Basculegion, all 28 Unown letters, and the forms a Pokémon changes into with WoobleDex: Arceus's
   and Silvally's 17 types, Genesect's Drives, Keldeo's Resolute Form, Burmy's cloaks, Deerling's
   and Sawsbuck's seasons, Furfrou's trims and battle forms such as Aegislash's Blade Forme,
-  Ash-Greninja and Terapagos's Terastal Form.
+  Ash-Greninja and Terapagos's Terastal Form. Castform changes its look with the weather.
 - 🦋 **Looks of their own:** all 20 of Vivillon's wing patterns, Alcremie with every cream and
   sweet (63 in all), Squawkabilly's plumages, Tatsugiri's three looks, female Indeedee, Low Key
   Toxtricity, Minior's seven Cores, Deoxys's Formes, Cosplay Pikachu and its costumes, Pikachu in
@@ -107,8 +107,7 @@ the art on every screen.
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
 - 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
   use their base Pokémon's party icon.
-- On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
-  own.
+- On FireRed to Emerald, the party icons of #1–386 are the game's own.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
   Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald) and this art for the
   ones and the forms it has none of.

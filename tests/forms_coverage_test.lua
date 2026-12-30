@@ -55,9 +55,10 @@ end
 
 -- every species from #387 to #1025 and every form has a cart-style Pokedex pic (the RSE
 -- Pokedex); Generations 1-3 have none, they show the game's own, and WoobleDex's species past
--- #1025 have no cart pic, the Pokedex shows their battle art
+-- #1025 have no cart pic, the Pokedex shows their battle art. Castform's weather looks (slots
+-- 9001-9003, the atlas's own) are only ever seen in battle
 for id, rec in pairs(index) do
-  if rec.slot and rec.slot >= 451 and (rec.dex or 0) <= 1025 then
+  if rec.slot and rec.slot >= 451 and rec.slot < 9000 and (rec.dex or 0) <= 1025 then
     check(rec.dexpic ~= nil, id .. " has a cart Pokedex pic")
   elseif rec.slot and rec.slot > 0 then
     check(rec.dexpic == nil, id .. " (Gen 1-3, past #1025) has no packed Pokedex pic")
