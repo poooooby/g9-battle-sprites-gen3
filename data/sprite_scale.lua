@@ -362,6 +362,9 @@ return {
   FEEBAS = { height = 1.021 },  -- 0.61 m, height, conf 0.94
   MILOTIC = { height = 0.313 },  -- 1.94 m, length, conf 0.90
   CASTFORM = { height = 1.353 },  -- 0.41 m, height, conf 0.98
+  CASTFORM_SUNNY = { height = 1.353 },  -- (its weather looks: the same Pokemon's)
+  CASTFORM_RAINY = { height = 1.353 },
+  CASTFORM_SNOWY = { height = 1.353 },
   KECLEON = { height = 1.019 },  -- 1.02 m, height, conf 0.98
   SHUPPET = { height = 1.559 },  -- 0.94 m, height, conf 0.60
   DUSKULL = { height = 1.075 },  -- 0.86 m, height, conf 0.60

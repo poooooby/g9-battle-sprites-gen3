@@ -43,12 +43,16 @@ MAX_COLOURS = 256
 MAX_SHARD_PX = 1_500_000
 MAX_SHARD_H = 16000
 
+PAGES_KEPT = 6        # decoded pages a worker keeps (up to 64 MB each; all of them ran out of memory)
+
 _pages: dict[tuple[str, int], np.ndarray] = {}
 
 
 def page(variant: str, sheet: int) -> np.ndarray:
     key = (variant, sheet)
     if key not in _pages:
+        while len(_pages) >= PAGES_KEPT:
+            _pages.pop(next(iter(_pages)))
         with Image.open(PAGES / f"battle_{variant}_{sheet}.png") as im:
             _pages[key] = np.asarray(im.convert("RGBA")).copy().view("<u4")[:, :, 0]
     return _pages[key]
@@ -131,7 +135,10 @@ def lua_str(s: str) -> str:
 def build() -> int:
     jobs = collect_jobs(ATLAS_INDEX.read_text(encoding="utf-8"))
     with ProcessPoolExecutor() as pool:
-        results = list(pool.map(number_block, jobs, chunksize=4))
+        # handed out page by page (each worker keeps only a few), the results in the jobs' own order
+        order = sorted(range(len(jobs)), key=lambda i: [(v, c[0]) for v, c in jobs[i]])
+        done = dict(zip(order, pool.map(number_block, [jobs[i] for i in order], chunksize=4)))
+        results = [done[i] for i in range(len(jobs))]
         # a normal / shiny pair with more than 256 colour pairs between them (Mega Zygarde's back)
         # is numbered as two blocks, each with numbers of its own
         split = [i for i, (j, r) in enumerate(zip(jobs, results)) if r is None and len(j) == 2]

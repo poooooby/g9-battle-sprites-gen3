@@ -2,8 +2,8 @@
 -- summary front pics for every species, #1-1025, and party icons, from Red to HeartGold.
 --
 -- Everything is drawn from the atlases in assets/atlas/ (built by
--- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept, and so is a
--- Castform in its weather forms. Unown's letters have a sheet each, at the cart's letter slots.
+-- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept.
+-- Unown's letters have a sheet each, at the cart's letter slots, and Castform's weather looks too.
 --
 -- Module map:
 --   src/atlas.lua     every game: reads the atlases, renders animation frames, builds icons
@@ -52,8 +52,10 @@ end
 
 -- The generation being played: 1, 2 or 4 from the engine's version, else 3. The save editor is a
 -- Gen 3 host whatever the version module says (its default version is Red's).
-local function generation()
+local function generation(mod)
   if inEditor() then return 3 end
+  local own = mod and tonumber(mod.generation)       -- (API 3 names the host's generation)
+  if own then return (own == 1 or own == 2 or own == 4) and own or 3 end
   local ok, GameVersion = pcall(require, "src.core.GameVersion")
   if not (ok and type(GameVersion) == "table" and type(GameVersion.generation) == "function") then
     return 3
@@ -91,6 +93,11 @@ local function playGen4(mod, Api, Atlas)
     atlas.warn = function(message) mod.log:warn("%s", message) end
   end
   install()
+  mod.events:on("session.ending", function()
+    local ok, Portrait = pcall(require, "src.core.game4.battle.Portrait")
+    if done and ok then Gen4.uninstall(Portrait) end
+    done = false
+  end)
   Api(mod, { active = done, atlas = function() return atlas end })
 end
 
@@ -194,7 +201,7 @@ return function(mod)
   -- the options (options.lua, also the manifest's options_schema): the in-game Mod Manager lists
   -- the ones this game uses (the launcher, which knows no game, reads options.lua itself and
   -- lists them all)
-  local gen = generation()
+  local gen = generation(mod)
   local schema = loadSibling(mod, "options.lua")
   local skip = NOT_LISTED[gen]
   if type(schema) == "table" and next(skip) then

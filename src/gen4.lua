@@ -24,16 +24,20 @@ local SPINDA = 327
 local TEXT_TOP = 144            -- the battle's text box, on the 192-row screen
 local BACK_Y, FRONT_Y = 112, 50 -- the middle of a back / front picture, before `lift`
 local HEAD = 4                  -- rows kept free above a foe's head
+-- Screens with room around the picture, which they draw whole: how far an animation may reach past
+-- its box there, px each side. (Without it wide wings shrank the whole Pokemon: Lugia to half.)
+local SPILL = { dex = 12, summary = 12, evolution = 12 }
 
 local LETTERS = { [0] = "UNOWN" }
 for i = 1, 25 do LETTERS[i] = "UNOWN_" .. string.char(65 + i) end
 LETTERS[26], LETTERS[27] = "UNOWN_EMARK", "UNOWN_QMARK"
 
 -- the atlas id of each form the game has (its form number; src/core/game4/Forms.lua). A form that
--- is not here, or that the atlas has no art for, keeps the game's own picture (Castform's weather).
+-- is not here, or that the atlas has no art for, keeps the game's own picture.
 Gen4.FORMS = {
   [172] = { "PICHU_SPIKY_EARED" },
   [201] = LETTERS,
+  [351] = { "CASTFORM_SUNNY", "CASTFORM_RAINY", "CASTFORM_SNOWY" },
   [386] = { "DEOXYS_ATTACK", "DEOXYS_DEFENSE", "DEOXYS_SPEED" },
   [412] = { "BURMY_SANDY", "BURMY_TRASH" },
   [413] = { "WORMADAM_SANDY", "WORMADAM_TRASH" },
@@ -97,10 +101,12 @@ function Gen4.install(atlas, Portrait)
     if not key then return nil end
     local lift = liftOf(cart, look, back, female)
     local ground = BOX - lift
-    local spec = { box = BOX, feet = ground, ground = ground, wide = battle }
+    local spec = { box = BOX, feet = ground, ground = ground, wide = battle, spill = SPILL[kind] }
     if battle and back then
-      -- on the same line against the text box as FireRed's backs
-      local line = tonumber(atlas.cell(key, variant).bfl) or atlas.backFeet
+      -- on the same line against the text box as FireRed's backs (`byo`: that game's own offset for
+      -- the species, taken off its `bfl`; there is none here)
+      local cell = atlas.cell(key, variant)
+      local line = (tonumber(cell.bfl) or atlas.backFeet) + (tonumber(cell.byo) or 0)
       spec.feet = TEXT_TOP + line - 64 - (BACK_Y + lift - BOX / 2)
     elseif battle then
       local timing = Portrait.timing(cart, look % 1000, false)
@@ -126,6 +132,17 @@ function Gen4.install(atlas, Portrait)
   local ok, Battle = pcall(require, "src.core.game4.battle.Encounter")
   if ok and type(Battle) == "table" and Battle.portrait then Battle.portrait = Gen4.get end
   return true
+end
+
+--- Puts the game's own function back: the session is over (`session.ending`), and the next one may
+--- run without this mod. The engine drops a mod's hooks itself, but not this.
+function Gen4.uninstall(Portrait)
+  local own = type(Portrait) == "table" and Portrait.__woobleGet
+  if not own then return end
+  if Portrait.get == Gen4.get then Portrait.get = own end
+  Portrait.__woobleGet = nil
+  local ok, Battle = pcall(require, "src.core.game4.battle.Encounter")
+  if ok and type(Battle) == "table" and Battle.portrait == Gen4.get then Battle.portrait = own end
 end
 
 return Gen4

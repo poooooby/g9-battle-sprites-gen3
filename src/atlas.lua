@@ -1251,6 +1251,8 @@ function Atlas.new(mod, load)
   ---                 its animation does; the draw wrap makes it stand in for the box. Shrunk only
   ---                 if its resting body is taller than `opts.room` rows. Otherwise it is kept
   ---                 inside the box, shrunk to fit.
+  ---   opts.spill    ...but its animation may reach this many px past each edge (its resting body
+  ---                 stays inside), on a canvas that stands in for the box the same way
   ---   opts.ground   the box row it sinks into when it faints
   ---   opts.fade, opts.color   0 .. 16 of a DS colour (5 bits each) over it
   ---   opts.mosaic   blocks of twice that many px
@@ -1261,11 +1263,12 @@ function Atlas.new(mod, load)
     if not cell then return nil end
     local isBack = variant == "back" or variant == "back_shiny"
     local box, wide = opts.box, opts.wide and installDrawWrap() or false
+    local spill = not wide and opts.spill and installDrawWrap() and opts.spill or 0
     local fade = math.max(0, math.min(16, tonumber(opts.fade) or 0))
     local color = fade > 0 and tonumber(opts.color) or 0
     local mosaic = math.max(0, tonumber(opts.mosaic) or 0)
-    local ckey = string.format("stand:%s:%s:%d:%d:%g:%s:%g:%g:%d:%d", tostring(key), variant, f, box, opts.feet,
-      wide and "w" or "", opts.room or 0, fade, color, mosaic)
+    local ckey = string.format("stand:%s:%s:%d:%d:%g:%s%d:%g:%g:%d:%d", tostring(key), variant, f, box, opts.feet,
+      wide and "w" or "", spill, opts.room or 0, fade, color, mosaic)
     local hit = self.frames[ckey]
     if hit then
       touch(ckey)
@@ -1285,14 +1288,20 @@ function Atlas.new(mod, load)
       s = opts.room and tall > opts.room and opts.room / tall or 1
       ox, oy = math.floor(box / 2 - s * mid + 0.5), math.floor(opts.feet - s * feet + 0.5)
     else
-      s = math.min(1, box / math.max(1, x1 - x0), box / math.max(1, y1 - y0))
+      -- the whole animation inside the box and `spill`, the resting body inside the box
+      local room = box + 2 * spill
+      s = math.min(1, room / math.max(1, x1 - x0), room / math.max(1, y1 - y0))
+      if spill > 0 then
+        s = math.min(s, box / math.max(1, (cell.cx1 or x1) - (cell.cx0 or x0)),
+          box / math.max(1, (cell.cy1 or y1) - (cell.cy0 or y0)))
+      end
       ox, oy = math.floor(box / 2 - s * mid + 0.5), math.floor(opts.feet - s * feet + 0.5)
-      ox = math.max(-s * x0, math.min(box - s * x1, ox))
-      oy = math.max(-s * y0, math.min(box - s * y1, oy))
+      ox = math.max(-spill - s * x0, math.min(box + spill - s * x1, ox))
+      oy = math.max(-spill - s * y0, math.min(box + spill - s * y1, oy))
     end
     local xmin, xmax, ymin, ymax = 0, box, 0, box
-    if wide then
-      local m = BACK_WIDE_MAX
+    if wide or spill > 0 then
+      local m = wide and BACK_WIDE_MAX or spill
       xmin = math.max(-m, math.min(0, math.floor(ox + s * x0)))
       xmax = math.min(box + m, math.max(box, math.ceil(ox + s * x1)))
       ymin = math.max(-m, math.min(0, math.floor(oy + s * y0)))
@@ -1331,8 +1340,8 @@ function Atlas.new(mod, load)
     end)
     img:setFilter(fmin, fmag)
     noteRest(canvas, cell, isBack, ox - xmin, oy - ymin, s, cw, false)
-    boxes[canvas] = wide and { size = box, x = -xmin, y = -ymin,
-      sink = opts.ground and { oy + s * y0 - ymin, math.max(opts.ground, oy + s * y1) - ymin, opts.ground } or nil } or nil
+    boxes[canvas] = (wide or cw ~= box or ch ~= box) and { size = box, x = -xmin, y = -ymin,
+      sink = wide and opts.ground and { oy + s * y0 - ymin, math.max(opts.ground, oy + s * y1) - ymin, opts.ground } or nil } or nil
     remember(ckey, canvas)
     return canvas
   end

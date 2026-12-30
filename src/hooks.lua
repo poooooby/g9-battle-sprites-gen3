@@ -4,8 +4,8 @@
 -- their own internal slots, the species national_dex_gen3 registers (#387-1025 at slot
 -- dex + 64) and its alternate forms (WORMADAM_SANDY, ...) at slots of their own above
 -- that, and Unown's letters at the cart's letter slots (B .. ? at 413 .. 439). Every other
--- slot (the Egg ...) falls through to the engine's own
--- functions, as does a Castform in one of its weather forms (the pic call carries `form`).
+-- slot (the Egg ...) falls through to the engine's own functions. The pic call carries `form`:
+-- Castform's weather looks have slots of the atlas's own (LOOKS).
 --
 --   Pokemon.frontPic  battle (enemy), Pokedex front, party summary
 --   Pokemon.backPic   battle (player)
@@ -52,11 +52,19 @@ local function gameBattlePic(atlas, species)
 end
 Hooks._gameBattlePic = gameBattlePic
 
--- A pic asked for in an alternate form (Castform's sun / rain / hail look) is not ours:
--- the atlas has one sheet per species, so it would show the normal Castform in every
--- weather.
+-- A pic asked for in an alternate form is that form's art, or the game's own when the atlas has
+-- none: its species' sheet would show the wrong look. The one species with any here is Castform
+-- (the sun, the rain, the hail), whose looks have atlas slots of their own, no engine's
+-- (tools/build_atlas.py CASTFORM_LOOKS).
+local LOOKS = { [385] = { 9001, 9002, 9003 } }
 local function inForm(form)
   return (tonumber(form) or 0) ~= 0
+end
+-- the slot whose art shows `species` in `form`, or nil
+local function lookOf(species, form)
+  if not inForm(form) then return species end
+  local looks = LOOKS[tonumber(species)]
+  return looks and looks[tonumber(form)] or nil
 end
 
 -- Pokemon.frontPic(species, form, shiny, personality) / backPic(species, form, shiny)
@@ -247,8 +255,8 @@ function Hooks.install(Pokemon, atlas, Battle, MonAnim)
       if inBattle() and gameBattlePic(atlas, species) then
         return origFront(species, form, shiny, personality, kind, ...)
       end
-      local entry = not inForm(form)
-        and picFor(atlas, "front", keyFor(atlas, Pokemon, species, personality), shiny, inBattle(), kind)
+      local entry = picFor(atlas, "front", keyFor(atlas, Pokemon, lookOf(species, form), personality),
+        shiny, inBattle(), kind)
       if entry and Hooks.inEditor and kind == nil then return Hooks.fit(entry) end
       if entry then return entry end
       return origFront(species, form, shiny, personality, kind, ...)
@@ -267,12 +275,13 @@ function Hooks.install(Pokemon, atlas, Battle, MonAnim)
       local entry
       -- 3DB FRONTAL: its front art, standing where the back stands (3DB FLIP: facing the foe);
       -- a female's own front where it has one (the Pokemon's personality)
-      if not inForm(form) and atlas.opt("battle_frontal", false) == true then
+      local look = lookOf(species, form)
+      if atlas.opt("battle_frontal", false) == true then
         local personality = type(mon) == "table" and mon.personality or nil
-        entry = picFor(atlas, "front", keyFor(atlas, Pokemon, species, personality), shiny, true, nil,
+        entry = picFor(atlas, "front", keyFor(atlas, Pokemon, look, personality), shiny, true, nil,
           atlas.opt("battle_front_flip", false) == true and "flip" or "front")
       end
-      entry = entry or (not inForm(form) and picFor(atlas, "back", slotOf(atlas, species), shiny))
+      entry = entry or picFor(atlas, "back", slotOf(atlas, look), shiny)
       if entry then return entry end
       return origBack(species, form, shiny, kind, mon, ...)
     end

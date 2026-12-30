@@ -21,7 +21,7 @@ Red to Crystal.
   Basculegion, all 28 Unown letters, and the forms a Pokémon changes into with WoobleDex: Arceus's
   and Silvally's 17 types, Genesect's Drives, Keldeo's Resolute Form, Burmy's cloaks, Deerling's
   and Sawsbuck's seasons, Furfrou's trims and battle forms such as Aegislash's Blade Forme,
-  Ash-Greninja and Terapagos's Terastal Form.
+  Ash-Greninja and Terapagos's Terastal Form. Castform changes its look with the weather.
 - 🦋 **Looks of their own:** all 20 of Vivillon's wing patterns, Alcremie with every cream and
   sweet (63 in all), Squawkabilly's plumages, Tatsugiri's three looks, female Indeedee, Low Key
   Toxtricity, Minior's seven Cores, Deoxys's Formes, Cosplay Pikachu and its costumes, Pikachu in
@@ -56,11 +56,13 @@ Red to Crystal.
 - 🌗 **Shadows and floaters:** Pokémon cast a soft shadow in battle, and flyers hover. Birds
   and others whose art shows them standing stay on the ground.
 
-### HeartGold and SoulSilver (beta)
+### HeartGold and SoulSilver (preview)
 
+- 🧪 **An early look:** Gen1Recomp's HeartGold and SoulSilver are still growing, so expect a few
+  rough edges, and things that break for a while after a Gen1Recomp update.
 - 🎞️ **All 493 Pokémon animated:** in battle, on the summary, in the Pokédex and on the other
   screens that show a Pokémon's picture, with shinies, female looks and forms such as Rotom's,
-  Giratina's, Shaymin's and Arceus's types.
+  Giratina's, Shaymin's, Castform's weather looks and Arceus's types.
 - 🎯 **Right where they belong:** they stand, hover, faint and pop out of their Poké Balls just as
   the game's own sprites do.
 
@@ -114,8 +116,8 @@ the art on every screen.
   Gold/Silver/Crystal. Other modes show the sprites in the palette's shades, like the game's own.
 - 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
   use their base Pokémon's party icon.
-- On FireRed to Emerald, Castform's weather forms and the party icons of #1–386 are the game's
-  own. On HeartGold and SoulSilver, so are Castform's weather forms, Eggs and every party icon.
+- On FireRed to Emerald, the party icons of #1–386 are the game's own. On HeartGold and
+  SoulSilver, so are Eggs and every party icon.
 - 🌐 On HeartGold and SoulSilver, turn this mod off to battle or trade online: the game only
   allows it without mods like this one.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on

@@ -57,7 +57,7 @@ for species, forms in pairs(Gen4.FORMS) do
   end
 end
 check(Gen4.keyOf(atlas, 201 + 26000, false) == named("UNOWN_EMARK"), "Unown's 27th letter is !")
-check(Gen4.keyOf(atlas, 351 + 1000, false) == nil, "Castform's weather keeps the game's picture")
+check(Gen4.keyOf(atlas, 351 + 4000, false) == nil, "a form the atlas has no art for keeps the game's picture")
 check(Gen4.keyOf(atlas, 493 + 9000, false) == nil, "so does a ??? Arceus")
 check(Gen4.keyOf(atlas, 494, false) == nil and Gen4.keyOf(atlas, 1494, false) == nil, "and an Egg")
 check(Gen4.keyOf(atlas, 327 + 1000 * 4000000000, false) == named("SPINDA"), "Spinda, whatever its personality")
@@ -87,9 +87,25 @@ check(w == 80 and h == 80, "off the battle screen a picture is the game's 80 x 8
 local _, _, _, bottom, feet = atlas.restBox(pic)
 check(math.abs(feet - (80 - LIFT)) <= 1, "its feet are on the game's own row (" .. tostring(feet) .. ")")
 for species = 1, 493 do
+  -- anywhere: the plain box; the Pokedex: the box and up to 12 px past it, standing in for the box
+  local plain = Portrait.get(cart, species, false, 1, false, false)
+  local pw, ph = plain:getDimensions()
+  if pw ~= 80 or ph ~= 80 or Atlas._boxes[plain] then check(false, "picture of " .. species) end
   local p = Portrait.get(cart, species, false, 1, false, false, "dex")
-  local pw, ph = p:getDimensions()
-  if pw ~= 80 or ph ~= 80 then check(false, "dex picture of " .. species) end
+  local dw, dh = p:getDimensions()
+  local at = Atlas._boxes[p]
+  if dw > 104 or dh > 104 or ((dw ~= 80 or dh ~= 80) and not (at and at.size == 80 and at.x <= 12 and at.y <= 12)) then
+    check(false, "dex picture of " .. species)
+  end
+  local _, _, _, _, stand = atlas.restBox(p)
+  if stand - (at and at.y or 0) > 80.5 - LIFT + 12 then check(false, "dex feet of " .. species) end
+end
+do
+  local function wide(kind)
+    local l, _, r = atlas.restBox((Portrait.get(cart, 249, false, 1, false, false, kind)))
+    return r - l
+  end
+  check(wide("dex") > 1.25 * wide(nil), "Lugia is bigger where its wings have room")
 end
 
 local foe = Portrait.get(cart, 130, false, { frame = 1 }, false, false, "battle")
@@ -152,6 +168,22 @@ opts.enable_battle_sprites = nil
 check(Portrait.get(cart, 494, false, 1) == "OWN", "an Egg is the game's own")
 Portrait.lift = function() error("no such member") end
 check(Portrait.get({}, 6, false, 1, false, false, "battle") == "OWN", "an error leaves the game's own picture")
+
+-- ------- the session ends: the next one may run without this mod
+do
+  local own, Encounter = function() return "OWN" end, {}
+  Encounter.portrait = own
+  package.loaded["src.core.game4.battle.Encounter"] = Encounter
+  local P = { get = own, lift = function() return 0 end, timing = function() return {} end }
+  Gen4.install(atlas, P)
+  check(P.get ~= own and Encounter.portrait == P.get, "installed in both places")
+  Gen4.uninstall(P)
+  check(P.get == own and Encounter.portrait == own and P.__woobleGet == nil, "and taken out of both")
+  Gen4.uninstall(P)
+  Gen4.install(atlas, P)
+  check(P.get ~= own and P.__woobleGet == own, "a session after that has it again")
+  package.loaded["src.core.game4.battle.Encounter"] = nil
+end
 
 print(("%d/%d checks passed (g9-battle-sprites-gen3 gen 4)"):format(passed, passed + failed))
 if failed > 0 then os.exit(1) end

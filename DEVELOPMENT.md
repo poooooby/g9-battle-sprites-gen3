@@ -28,9 +28,14 @@ missing-pic box). The battle pages are build input only: what ships is their col
   `trim_loops.py --cap N --only ...`, merged by hand: a full rerun moves hundreds of existing
   trims), their drops / raises measured and merged for the new ids only, and each look
   copies its base's hand heights in `front_hand.json` / `back_hand.json`. Generations 1–3 (and Unown's
-  letters) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
+  letters and Castform's looks) are not packed: `src/hooks.lua` sets `atlas.cartFrame` to the game's own front pic
   (frame 0) and `MonAnim.framePic` (frame 1; Spinda keeps frame 0, the one with its spots),
   fetched with every wrapper of ours stepping aside (`passThrough`).
+- **Castform's weather looks** (`CASTFORM_SUNNY`, `_RAINY`, `_SNOWY`: `CASTFORM_LOOKS` in
+  `tools/build_atlas.py`) are slots 9001–9003, the atlas's own: every engine asks for them by a form
+  number, 1–3 in that order (`LOOKS` in `src/hooks.lua`, `Gen4.FORMS`). The GBA engine places them,
+  and the ordinary back, by a table of its own (`CASTFORM_*` in its `battle/ui.lua`), not
+  `pic_coords.lua`; `tools/front_hand.json` puts the looks' feet on the row the ordinary one's are.
 - `data/atlas_index.lua`: each species (and form) to its engine `slot` (for Generations 1–3
   the game's own internal species id, read with the names from the engine's extracted data,
   `--gen3-data`), its cells, and for back pics where the Pokémon sits in its frame
@@ -523,22 +528,38 @@ exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to
 
 ## HeartGold and SoulSilver
 
+A **preview**: the engine's DS host is young and changes under us. Say so in the README and in
+release notes, and re-test it on every engine update.
+
 These run on the engine's DS host, which only takes API 3 mods (`games: gen4`; `gen5` is Black /
 White, which draw Pokémon through other code and are not supported). The whole mod is API 3 for it.
 API 3 refuses a hook name that is not in its own list, and a refused one fails the mod:
 `battle.mon_pic` (NaviPlay's request, not the engine's) goes on the hook bus directly
 (`wrapOwnHook`, `main.lua`).
 
+What the mod uses of API 3: `mod.generation` (which host this is), `mod.options`, `mod.events`,
+`mod.hooks`, `mod:find` and `mod.exports`. It writes no `mod.content` record, so there is nothing for
+the portable registries to convert, and a content mod's `affects_link` is off by default. API 3 does
+have picture hooks, `pokemon.sprite` and `pokemon.icon`, but they answer with the path of a PNG (one
+still, or two frames), which cannot carry an animation, so the picture function itself is replaced.
+The engine takes a mod's hooks and listeners out when a session ends, but not that: `session.ending`
+calls `Gen4.uninstall`, or a game started next without this mod would still show its art. Needing
+`engine_internals` for this is also what keeps the mod out of online play on the DS games.
+
 `src/gen4.lua` replaces one function, `src.core.game4.battle.Portrait.get`, which every screen gets
 its 80×80 picture from. `FORMS` names the atlas id of each form number. Icons are the game's own.
 
 - **Place:** `Portrait.lift` is the rows left empty under the cart's own picture, and the screens
   lower the picture by it, so our feet row goes on box row `80 - lift`. A back's goes on the row its
-  `bfl` has against FireRed's text box.
+  `bfl + byo` has against FireRed's text box (`byo` is the per-species offset the GBA engine adds,
+  which `bfl` has taken off; the DS games have none).
 - **Battle pictures** (`kind` `battle`, `battle_anim`) are at their own size on a bigger canvas
   (`atlas.standFrame`, `wide`), noted in `boxes`: the draw wrap (`drawBoxed`) makes it stand in for
   the 80×80 one in a whole draw, a part of it (moves) and the faint's quad. Shrunk only when the
-  resting body would pass the top of the screen. Elsewhere they are fitted inside 80×80.
+  resting body would pass the top of the screen. Elsewhere they are fitted inside 80×80, except
+  that on the Pokédex, summary and evolution screens the animation may reach 12 px past it
+  (`SPILL`): fitting all of it had Lugia, whose wings span 154 px, at half size. A picture asked for
+  with no `kind` (`mod.world:picture` among them) is always a plain 80×80 one.
 - **Fade and mosaic** are part of the picture in this game, so `standFrame` renders with them.
 
 The faint: FireRed to Emerald (engine 0.4.21 on) and HeartGold both show a shrinking number of the

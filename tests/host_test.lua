@@ -32,10 +32,12 @@ return stub()
 ]]
 
 -- Loads main.lua as a game would. Returns the siblings it read and the option keys it defined.
+local hostGen = nil               -- API 3's mod.generation; nil: an engine without it
 local function load()
   local read, defined = {}, nil
   local mod = {
     path = "mod",
+    generation = hostGen,
     exports = {},
     log = { error = function() end, info = function() end, warn = function() end },
     options = {
@@ -106,6 +108,16 @@ do
   check(read["src/gen4.lua"] and not read["src/classic.lua"], "HeartGold: its own hooks")
   check(keys(defined) == "enable_battle_sprites,animate_sprites", "HeartGold: BATTLE SPRITES and ANIMATE")
   version = 1
+end
+
+-- API 3's mod.generation is asked first
+do
+  version, hostGen = 1, 4
+  check(load()["src/gen4.lua"], "mod.generation 4: HeartGold's hooks")
+  hostGen = 3
+  local read = load()
+  check(not read["src/gen4.lua"] and not read["src/classic.lua"], "mod.generation 3: FireRed's")
+  hostGen = nil
 end
 
 -- a Red game after the editor was opened and closed (the report: the game's own pics in battle)
