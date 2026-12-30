@@ -26,6 +26,7 @@ love = { graphics = {
   setScissor = function() end, origin = function() end,
   setShader = function() end, setBlendMode = function() end, setColor = function() end,
   clear = function() end, push = function() end, pop = function() end,
+  translate = function() end, scale = function() end,
   draw = function() if target then drawsInto[target] = (drawsInto[target] or 0) + 1 end end,
 }, timer = { getTime = function() return 0 end } }
 
@@ -70,6 +71,31 @@ for f = 1, FRAMES - 1 do atlas.picFrame(451, "front", fcell, f, false) end
 check(made - before >= FRAMES - 1, "plain pics are made new, not reused")
 check(drawsInto[plain] == plainDraws, "a dropped plain pic is never drawn into again (its holder keeps it)")
 check(Atlas.feetOf(plain) == nil, "a plain pic has no feet row")
+
+-- where the Pokemon stands in a pic (Atlas.restBox): the cell's resting box where the frame went
+do
+  local function same(img, l, t, r, b, feet, what)
+    local a = { Atlas.restBox(img) }
+    local w = { l, t, r, b, feet }
+    local ok = #a == 5
+    for i = 1, 5 do ok = ok and math.abs(a[i] - w[i]) < 1e-6 end
+    check(ok, what .. " (" .. table.concat(a, " ") .. ")")
+  end
+  check(Atlas.restBox(nil) == nil and Atlas.restBox({}) == nil, "restBox: another picture has none")
+  check(Atlas.restBox(plain) == nil, "restBox: none where the atlas doesn't know it")
+  local sit = { sheet = 0, start = 0, fs = 40, cols = 10, frames = 4, ox = 0, oy = 0, ffr = 35,
+    cx0 = 4, cy0 = 12, cx1 = 30, cy1 = 36, ux0 = 2, uy0 = 0, ux1 = 34, uy1 = 38 }
+  local s, ox, oy = Atlas.boxLayout(sit)
+  for f = 0, 1 do
+    same(atlas.picFrame(900, "front", sit, f, false), ox + 4 * s, oy + 12 * s, ox + 30 * s, oy + 36 * s, oy + 35 * s,
+      "restBox: a Pokedex pic, frame " .. f)
+  end
+  index.species.THING.front = sit
+  -- (the 32 x 38 art box, bottom-centred in the 56 px one)
+  same(atlas.boxFrame(451, "front", 0, 56, 56), 14, 30, 40, 54, 53, "restBox: a box frame")
+  same(atlas.boxFrame(451, "front", 0, 56, 56, { mirror = true }), 16, 30, 42, 54, 53, "...mirrored")
+  index.species.THING.front = front
+end
 
 -- Gen 1 / 2's battle pics (boxFrame): two battlers' animations, then the next battle's, past the
 -- cap. A canvas handed out is never handed out again for another frame: Battle Art caches what

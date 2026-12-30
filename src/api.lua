@@ -18,5 +18,15 @@ return function(mod, state)
     return key ~= nil and atlas.cell(key, variant or "front") ~= nil
   end
 
+  -- where the Pokemon stands in a picture this mod made (Pokemon.frontPic, a Pokedex or summary
+  -- pic, frontArt ...), at rest: left, top, right, bottom, feet row, in the image's own units
+  -- (img:getDimensions()). The same for every frame of an animation, so a caller can centre or
+  -- stand the Pokemon without reading pixels. nil for a picture that is not this mod's.
+  exports.restBox = function(image)
+    local atlas = state.atlas and state.atlas()
+    if not (atlas and atlas.restBox) then return nil end
+    return atlas.restBox(image)
+  end
+
   mod.exports = exports
 end

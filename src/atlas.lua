@@ -154,6 +154,8 @@ end
 local pivots = setmetatable({}, { __mode = "k" })
 -- a back pic's canvas -> the box row its feet stand on (Atlas.feetOf)
 local feetRows = setmetatable({}, { __mode = "k" })
+-- every pic's canvas -> where the Pokemon at rest is in it (Atlas.restBox)
+local restBoxes = setmetatable({}, { __mode = "k" })
 local wrapState = nil        -- nil = not tried, true = installed, false = unavailable
 
 --- The engine draws a battle pic with `love.graphics.draw(image, x, y, r, sx, sy,
@@ -191,6 +193,30 @@ Atlas._pivots, Atlas._installDrawWrap = pivots, installDrawWrap -- for the tests
 --- of, instead of being taken for the cart's close-up, cut at the waist.
 function Atlas.feetOf(canvas)
   return feetRows[canvas]
+end
+
+-- `cell`'s resting box and feet row, in the canvas of width `cw` its frame was drawn on with its
+-- top-left at (ox, oy), `s` canvas px a frame px, mirrored or not
+local function noteRest(canvas, cell, isBack, ox, oy, s, cw, mirror)
+  local x0, y0, x1, y1 = tonumber(cell.cx0), tonumber(cell.cy0), tonumber(cell.cx1), tonumber(cell.cy1)
+  if not (x0 and y0 and x1 and y1) then
+    restBoxes[canvas] = nil
+    return
+  end
+  local l, r = ox + x0 * s, ox + x1 * s
+  if mirror then l, r = cw - r, cw - l end
+  local feet = tonumber(cell.bfr) or not isBack and tonumber(cell.ffr) or y1
+  restBoxes[canvas] = { l, oy + y0 * s, r, oy + y1 * s, oy + feet * s }
+end
+
+--- Where the Pokemon stands in a pic this atlas made, at rest (not the frame playing: the same for
+--- every frame of an animation): left, top, right, bottom and the row its feet are on, in the
+--- image's own units (getDimensions). A part may lie outside the image, where the pic is cropped.
+--- nil for any other image.
+function Atlas.restBox(canvas)
+  local b = canvas ~= nil and restBoxes[canvas] or nil
+  if not b then return nil end
+  return b[1], b[2], b[3], b[4], b[5]
 end
 
 --- Where a FRONT pic goes when it is drawn in battle at full size: the whole frame at
@@ -331,7 +357,7 @@ function Atlas.new(mod, load)
   if not bySlot then return nil end
   Atlas.watchWindow()
 
-  local self = { pages = {}, icons = {}, frames = {}, feetOf = Atlas.feetOf }
+  local self = { pages = {}, icons = {}, frames = {}, feetOf = Atlas.feetOf, restBox = Atlas.restBox }
 
   -- Hand-tuned sizes (data/sprite_scale.lua), used with gen3-hd-sprites. A missing or broken
   -- file just means the defaults.
@@ -960,6 +986,7 @@ function Atlas.new(mod, load)
     -- (what a reused canvas was set up with before)
     pivots[canvas] = nil
     feetRows[canvas] = feet
+    noteRest(canvas, lc, isBack, ox - xmin, oy - ymin, s * w / fw, cw, mirror)
     -- nearest, as the game draws its own pics: linear here blurs the sprite
     canvas:setFilter("nearest", "nearest")
     drawClean(function()
@@ -1282,6 +1309,7 @@ function Atlas.new(mod, load)
     -- species its lift below them, so it hovers over the ground
     local rest = tonumber(isBack and cell.bfr or not isBack and cell.ffr) or y1
     feetRows[canvas] = math.max(1, math.min(bh, oy + (rest - y0 + lift) * s))
+    noteRest(canvas, cell, isBack, ox - x0 * s, oy - y0 * s, s, bw, mirror)
     remember(ckey, canvas)
     return canvas
   end

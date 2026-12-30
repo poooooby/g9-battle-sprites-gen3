@@ -433,6 +433,11 @@ with ANIMATE off).
   frame is tagged only where WoobleView has `features.shades`, and then carries the shader as
   `shades`, which WoobleView draws the full frame through before the colour pass colours it.
   Never with the shadow (in the stand-in only) or a silhouette. The key gets `:dex`.
+- **`restBox(image)`** (`src/api.lua`, every game): where the Pokémon at rest is in a picture
+  this mod made: left, top, right, bottom and feet row, in the image's own units; nil for any
+  other image. From the cell's first-frame box (`cx0`…`cy1`) and `ffr` / `bfr`, noted per canvas
+  as it is made (`noteRest`), so it is the same for every frame. WoobleSpawns centres its starter
+  screens by it.
 - **Exports:** `mod.exports.frontArt`, `iconArtHD`, `iconArt16` and `drawSummaryFrame` keep
   g9-battle-sprites' signatures. The icon ones return `({ full = quad }, image, cell px[, box])`.
 - **Colour:** the engine's colour pass recolours a pic by its shade (the red channel) unless it
