@@ -91,6 +91,8 @@ Atlas.backShift = 0
 -- gEnemyMonElevation), but Ruby / Sapphire / Emerald carry their own, Emerald's Pidgey hovering
 -- 16 px for its flying-pose art. Empty on FireRed / LeafGreen (set by main.lua)
 Atlas.coordShift = { front = {}, back = {} }
+-- the game's own front offsets (its PicCoords' `front`: species -> px): where its faint sinks a foe
+Atlas.frontY = {}
 
 --- The per-slot shifts that cancel the difference between this game's pic offsets and
 --- FireRed's: `frlg` and `active` are { front, back, elev } tables keyed by slot (the engine's
@@ -156,7 +158,24 @@ local pivots = setmetatable({}, { __mode = "k" })
 local feetRows = setmetatable({}, { __mode = "k" })
 -- every pic's canvas -> where the Pokemon at rest is in it (Atlas.restBox)
 local restBoxes = setmetatable({}, { __mode = "k" })
+-- a foe's battle canvas -> how it sinks when it faints: { its art's top row, the row it sinks into,
+-- the rows the engine sinks it by } (Atlas.faintCut)
+local faints = setmetatable({}, { __mode = "k" })
+local faintQuad = nil
 local wrapState = nil        -- nil = not tried, true = installed, false = unavailable
+
+--- The engine's faint (its battle/ui.lua faint_quad, 0.4.21 on): the pic moves down 8 px a step
+--- while only the box's top `h` rows are drawn, so it sinks into the ground. Its quad is of a 64x64
+--- image: through it a bigger canvas came out squashed into the box. `sink` = { top, bottom, full }
+--- (rows of our canvas, and the `h` the faint starts from). Returns how many rows of the canvas to
+--- show and how much further down to draw it: art taller than the box sinks faster, so it is gone
+--- when the faint ends. Pure.
+function Atlas.faintCut(sink, h)
+  local top, bottom, full = sink[1], sink[2], sink[3]
+  local moved = math.max(0, full - h)
+  local gone = math.max(moved, (bottom - top) * moved / full)
+  return math.max(0, bottom - gone), gone - moved
+end
 
 --- The engine draws a battle pic with `love.graphics.draw(image, x, y, r, sx, sy,
 --- 32, 32)`. For one of our wide canvases the pivot is somewhere else, so that
@@ -178,6 +197,24 @@ local function installDrawWrap()
       if pivot and type(a) == "number" and f == half and h == half then
         return real(img, a, b, c, d, e, pivot[1], pivot[2], i, ...)
       end
+      -- (img, quad, x, y, r, sx, sy, 32, 32): a foe sinking as it faints
+      local sink = faints[img]
+      if sink and h == half and i == half and type(a) ~= "number" and a and a.getViewport then
+        local qx, qy, qw, qh = a:getViewport()
+        if qx == 0 and qy == 0 and qw == PIC_BOX then
+          local rows, down = Atlas.faintCut(sink, qh)
+          if rows <= 0 then return end
+          local cw, ch = img:getDimensions()
+          if faintQuad then
+            faintQuad:setViewport(0, 0, cw, rows, cw, ch)
+          else
+            faintQuad = g.newQuad(0, 0, cw, rows, cw, ch)
+          end
+          local px, py = half, half
+          if pivot then px, py = pivot[1], pivot[2] end
+          return real(img, faintQuad, b, c + down * (f or e or 1), d, e, f, px, py, ...)
+        end
+      end
       return real(img, a, b, c, d, e, f, h, i, ...)
     end
   end)
@@ -185,7 +222,7 @@ local function installDrawWrap()
   return ok
 end
 
-Atlas._pivots, Atlas._installDrawWrap = pivots, installDrawWrap -- for the tests
+Atlas._pivots, Atlas._faints, Atlas._installDrawWrap = pivots, faints, installDrawWrap -- for the tests
 
 --- The box row (the engine draws a pic's pixel 32,32 on the battler's spot) a back pic's feet
 --- stand on, or nil for any other pic. Papermon's Battle Scenes reads it from the back pic's entry
@@ -948,7 +985,6 @@ function Atlas.new(mod, load)
       end
       s = ls / (w / fw)
     elseif not isBack and battle and BACK_WIDE and installDrawWrap() then
-      local ls
       ls, ox, oy, xmin, xmax, ymin, ymax = Atlas.frontLayout(cell, gdy)
       s = ls / (w / fw)
     elseif isBack then
@@ -985,6 +1021,7 @@ function Atlas.new(mod, load)
     end
     -- (what a reused canvas was set up with before)
     pivots[canvas] = nil
+    faints[canvas] = nil
     feetRows[canvas] = feet
     noteRest(canvas, lc, isBack, ox - xmin, oy - ymin, s * w / fw, cw, mirror)
     -- nearest, as the game draws its own pics: linear here blurs the sprite
@@ -1063,6 +1100,12 @@ function Atlas.new(mod, load)
     elseif xmin ~= 0 or xmax ~= PIC_BOX or ymin ~= 0 or ymax ~= PIC_BOX then
       local px = PIC_BOX / 2 - xmin
       pivots[canvas] = { mirror and cw - px or px, PIC_BOX / 2 - ymin }
+    end
+    if battle and not isBack and not hd and wrapState then
+      -- the ground: the box row the cart's own pic of it ends on, or the art's bottom if lower
+      local full = PIC_BOX - 8 * math.floor((tonumber(Atlas.frontY[dex]) or 0) / 8)
+      faints[canvas] = { oy + ls * (tonumber(cell.uy0) or 0) - ymin,
+        math.max(full, oy + ls * (tonumber(cell.uy1) or fs)) - ymin, full }
     end
     remember(key, canvas)
     return canvas

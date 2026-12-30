@@ -283,6 +283,10 @@ return function(mod)
       return Atlas.gameCoordShift(PicCoords.FRLG, PicCoords.active())
     end)
     Atlas.coordShift = (okC and type(shift) == "table") and shift or { front = {}, back = {} }
+    local okF, frontY = pcall(function()
+      return require("src.core.game3.battle.pic_coords").active().front
+    end)
+    Atlas.frontY = (okF and type(frontY) == "table") and frontY or {}
   end
 
   mod.events:on("game.ready", function(ev)

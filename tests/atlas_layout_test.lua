@@ -123,6 +123,31 @@ do
   c = calls[#calls]
   check(c[8] == 32 and c[9] == 32, "the quad form is passed through unchanged")
 
+  -- the engine's faint: the box's top rows through a quad of a 64x64 image
+  local function quad(x, y, w, h)
+    local q = { v = { x, y, w, h } }
+    function q:getViewport() return self.v[1], self.v[2], self.v[3], self.v[4] end
+    function q:setViewport(...) self.v = { ... } end
+    return q
+  end
+  love.graphics.newQuad = quad
+  local tall = { getDimensions = function() return 102, 100 end }
+  Atlas._pivots[tall] = { 51, 58 }
+  Atlas._faints[tall] = { 2, 98, 64 }
+  love.graphics.draw(tall, quad(0, 0, 64, 64), 100, 90, 0, 1, 1, 32, 32)
+  c = calls[#calls]
+  check(c[2].v[3] == 102 and c[2].v[4] == 98, "a faint starts with the whole of a bigger canvas, not squashed into the box")
+  check(c[3] == 100 and c[4] == 90 and c[8] == 51 and c[9] == 58, "...on the canvas's own pivot, where it stood")
+  love.graphics.draw(tall, quad(0, 0, 64, 32), 100, 122, 0, 1, 1, 32, 32)
+  c = calls[#calls]
+  check(c[2].v[4] == 50 and c[4] == 138, "half way, half of the art is in the ground")
+  check(c[4] - 58 + c[2].v[4] == 90 - 58 + 98, "...and the ground it sinks into has not moved")
+  love.graphics.draw(plain, quad(0, 0, 64, 32), 100, 90, 0, 1, 1, 32, 32)
+  c = calls[#calls]
+  check(c[2].v[3] == 64 and c[2].v[4] == 32 and c[8] == 32, "a faint of the game's own pic is left alone")
+  local rows, down = Atlas.faintCut({ 20, 48, 48 }, 40)
+  check(rows == 40 and down == 0, "art shorter than the box sinks at the game's own pace")
+
   love.graphics.draw(plain, 10, 20)
   c = calls[#calls]
   check(c[1] == plain and c[2] == 10 and c[3] == 20, "a short call (image, x, y) still works")
