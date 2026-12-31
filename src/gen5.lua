@@ -91,7 +91,9 @@ function Gen5.install(DS, atlas, Art)
     own = { pose = Art.pose, still = Art.still, lean = Art.lean, sprite = Art.sprite, shadow = Art.shadow }
     Art.__wooble = own
   end
-  local battle = false          -- inside a battle's draw: BATTLE SPRITES is about those
+  -- a battle is asking: BATTLE SPRITES is about those. (Also outside of `sprite` and `shadow`: only
+  -- a battle asks for a pose itself, for the height of one that goes underground, as in Dig.)
+  local battle = true
 
   local function guard(what, fn, ...)
     local ok, a, b, c, d = pcall(fn, ...)
@@ -174,6 +176,7 @@ function Gen5.install(DS, atlas, Art)
     local ok, err = pcall(fn, ...)
     battle = was
     if not ok then error(err, 0) end
+    return err
   end
   local SPRITE_KIND = 11        -- Art:sprite(id, x, y, scale, time, back, bottom, speaking, sink, shut, kind)
   Gen5.sprite = function(self, ...)
@@ -221,7 +224,7 @@ function Gen5.install(DS, atlas, Art)
     return true
   end
   Gen5.still = function(self, mon, x, y, scale, back)
-    if guard("still picture", still, self, mon, x, y, scale, back) then return end
+    if guard("still picture", inBattle, false, still, self, mon, x, y, scale, back) then return end
     return own.still(self, mon, x, y, scale, back)
   end
 

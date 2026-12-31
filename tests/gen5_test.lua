@@ -136,6 +136,13 @@ art:shadow(495, 0, 0, 1, 0, false)
 check(shown() == "own", "...with its own shadow")
 art:sprite(495, 0, 0, 1, 0, false, true)
 check(shown() == "ours", "...and ours elsewhere")
+check(art:pose({ id = 495 }, 0, true) == OWN, "...and its own height, for one that goes underground")
+do
+  local n = #draws
+  art:still({ id = 643 }, 100, 100, 1)
+  check(#draws == n + 1 and draws[#draws][1] ~= OWN.image, "...and ours in the still pictures")
+end
+check(art:pose({ id = 495 }, 0, true) == OWN, "...which leave the switch as it was")
 opts.enable_battle_sprites = nil
 local musical = setmetatable({ path = "a/0/5/2" }, Art)
 check(musical:pose(495, 0) == OWN and musical:lean({ id = 495 }) == 7, "a Musical has its own")
