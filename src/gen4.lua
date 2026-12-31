@@ -6,7 +6,7 @@
 -- "battle_anim" while a move plays), the summary, the Pokedex, evolution, hatching, trades, the
 -- Hall of Fame ... It is replaced here. The icons stay the game's own for its own species, as in
 -- FireRed to Emerald; those a mod added (src.core.game4.Species: WoobleDex's #494 on, and its forms)
--- get ours, through src.mods.DSArt.iconSheet. Added ones are looked up by their id only: a mod's
+-- get ours (src/ds.lua). Added ones are looked up by their id only: a mod's
 -- own creature may have any number, and shows what its mod gave it.
 --
 --   look    species + Species.FORM x form (Spinda: its personality in place of the form).
@@ -56,38 +56,23 @@ Gen4.FORMS = {
     "ARCEUS_GRASS", "ARCEUS_ELECTRIC", "ARCEUS_PSYCHIC", "ARCEUS_ICE", "ARCEUS_DRAGON", "ARCEUS_DARK" },
 }
 
-local function module(name)
-  local ok, m = pcall(require, name)
-  return ok and type(m) == "table" and m or nil
-end
-
 --- What a form counts for in a `look`.
-function Gen4.formStep()
-  local Species = module("src.core.game4.Species")
+function Gen4.formStep(DS)
+  local Species = DS.module("src.core.game4.Species")
   return Species and tonumber(Species.FORM) or 1000
 end
 
---- The id of a species that a mod added, or nil. Its number says nothing by itself.
-function Gen4.addedId(cart, species)
-  local Species = module("src.core.game4.Species")
-  if not (cart and Species and Species.added and Species.added(species)) then return nil end
-  local Ids = module("src.mods.gen4.Ids")
-  local ok, id = pcall(function() return Ids.of(cart):name("species", species) end)
-  return ok and id or nil
-end
-
 --- The atlas key and variant of a `look`, or nil: the game's own picture.
-function Gen4.keyOf(atlas, look, back, female, shiny, cart)
+function Gen4.keyOf(DS, atlas, look, back, female, shiny)
   look = tonumber(look)
   if not look then return nil end
-  local step = Gen4.formStep()
+  local step = Gen4.formStep(DS)
   local species = look % step
   local form = species == SPINDA and 0 or math.floor(look / step)
   if species < 1 then return nil end
   local key
   if species > LAST then
-    local id = Gen4.addedId(cart, species)
-    key = id and atlas.keyFor(id) or nil
+    key = DS.addedKey(atlas, 4, species)
   elseif form > 0 then
     local id = Gen4.FORMS[species] and Gen4.FORMS[species][form]
     key = id and atlas.keyFor(id) or nil
@@ -103,7 +88,7 @@ end
 
 --- Puts our pictures in Portrait. Asked again on every install; the game's own function is kept
 --- on the module, so a second copy of this mod never wraps the first.
-function Gen4.install(atlas, Portrait)
+function Gen4.install(DS, atlas, Portrait)
   if type(Portrait) ~= "table" or type(Portrait.get) ~= "function" then return false end
   if Portrait.get == Gen4.get then return true end
   local own = Portrait.__woobleGet or Portrait.get
@@ -116,17 +101,17 @@ function Gen4.install(atlas, Portrait)
       list = {}
       lifts[cart] = list
     end
-    local at = (look % Gen4.formStep() == SPINDA and SPINDA or look) * 4 + (back and 2 or 0) + (female and 1 or 0)
+    local at = (look % Gen4.formStep(DS) == SPINDA and SPINDA or look) * 4 + (back and 2 or 0) + (female and 1 or 0)
     if not list[at] then list[at] = tonumber(Portrait.lift(cart, look, back, female)) or 0 end
     return list[at]
   end
 
   local function picture(cart, look, back, frame, female, shiny, kind)
     local battle = kind == "battle" or kind == "battle_anim"
-    local species = look % Gen4.formStep()
+    local species = look % Gen4.formStep(DS)
     -- (off: the game's own pictures, but it has none of an added species)
     if battle and species <= LAST and atlas.opt("enable_battle_sprites", true) == false then return nil end
-    local key, variant = Gen4.keyOf(atlas, look, back, female, shiny, cart)
+    local key, variant = Gen4.keyOf(DS, atlas, look, back, female, shiny)
     if not key then return nil end
     local lift = liftOf(cart, look, back, female)
     local ground = BOX - lift
@@ -160,51 +145,14 @@ function Gen4.install(atlas, Portrait)
   -- (the battle keeps the function it was loaded with)
   local ok, Battle = pcall(require, "src.core.game4.battle.Encounter")
   if ok and type(Battle) == "table" and Battle.portrait then Battle.portrait = Gen4.get end
-  Gen4.installIcons(atlas)
+  DS.installIcons(atlas, 4)
   return true
-end
-
---- The icons of the species mods added: DSArt.iconSheet(species, mon, name) -> claimed, sheet, where
---- a sheet is an image and its two frames ([0], [1]). One that a hook or the species' own mod
---- answers for is left alone.
-function Gen4.installIcons(atlas)
-  local DSArt = module("src.mods.DSArt")
-  if not (DSArt and type(DSArt.iconSheet) == "function") or DSArt.iconSheet == Gen4.iconSheet then return end
-  local own = DSArt.__woobleIconSheet or DSArt.iconSheet
-  DSArt.__woobleIconSheet = own
-  local sheets = setmetatable({}, { __mode = "k" })     -- (an entry of the atlas -> its sheet)
-  local function ours(species, mon)
-    if type(species) ~= "number" or species <= LAST or mon and mon.egg then return nil end
-    local host = module("src.mods.DSHost")
-    local game = host and host.game()
-    local id = game and Gen4.addedId(game.cart, species)
-    local key = id and atlas.keyFor(id)
-    local entry = key and atlas.icon(key)
-    if not entry then return nil end
-    if not sheets[entry] then
-      sheets[entry] = { image = entry.image, w = entry.w, h = entry.h or entry.w,
-        [0] = entry.quads[0], [1] = entry.quads[1] or entry.quads[0] }
-    end
-    return sheets[entry]
-  end
-  Gen4.iconSheet = function(species, mon, name)
-    local claimed, sheet = own(species, mon, name)
-    if claimed then return claimed, sheet end
-    local ok, mine = pcall(ours, species, mon)
-    if ok and mine then return true, mine end
-    return claimed, sheet
-  end
-  DSArt.iconSheet = Gen4.iconSheet
 end
 
 --- Puts the game's own function back: the session is over (`session.ending`), and the next one may
 --- run without this mod. The engine drops a mod's hooks itself, but not this.
-function Gen4.uninstall(Portrait)
-  local DSArt = module("src.mods.DSArt")
-  if DSArt and DSArt.__woobleIconSheet then
-    if DSArt.iconSheet == Gen4.iconSheet then DSArt.iconSheet = DSArt.__woobleIconSheet end
-    DSArt.__woobleIconSheet = nil
-  end
+function Gen4.uninstall(DS, Portrait)
+  DS.uninstallIcons()
   local own = type(Portrait) == "table" and Portrait.__woobleGet
   if not own then return end
   if Portrait.get == Gen4.get then Portrait.get = own end

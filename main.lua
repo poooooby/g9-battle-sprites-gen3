@@ -1,5 +1,5 @@
 -- WoobleSpritePack (g9-battle-sprites-gen3): animated true-colour battle pics, Pokedex and
--- summary front pics for every species, #1-1025, and party icons, from Red to HeartGold.
+-- summary front pics for every species, #1-1025, and party icons, from Red to White.
 --
 -- Everything is drawn from the atlases in assets/atlas/ (built by
 -- tools/build_atlas.py). On FireRed to Emerald the game's own party icons for #1-386 are kept.
@@ -13,6 +13,8 @@
 --   src/gen1.lua      ... Red / Blue / Yellow's screens
 --   src/gen2.lua      ... Gold / Silver / Crystal's screens
 --   src/gen4.lua      HeartGold / SoulSilver: every picture of a Pokemon
+--   src/gen5.lua      Black / White: the same
+--   src/ds.lua        both: the species mods add, and their icons
 --   src/editor.lua    the save editor's pictures with a Red to Crystal save
 --   src/api.lua       mod.exports
 
@@ -50,52 +52,52 @@ local function inEditor()
   return ok and S ~= nil
 end
 
--- The generation being played: 1, 2 or 4 from the engine's version, else 3. The save editor is a
+-- The generation being played: 1, 2, 4 or 5 from the engine's version, else 3. The save editor is a
 -- Gen 3 host whatever the version module says (its default version is Red's).
 local function generation(mod)
   if inEditor() then return 3 end
   local own = mod and tonumber(mod.generation)       -- (API 3 names the host's generation)
-  if own then return (own == 1 or own == 2 or own == 4) and own or 3 end
+  if own then return (own == 1 or own == 2 or own == 4 or own == 5) and own or 3 end
   local ok, GameVersion = pcall(require, "src.core.GameVersion")
   if not (ok and type(GameVersion) == "table" and type(GameVersion.generation) == "function") then
     return 3
   end
   local okG, gen = pcall(GameVersion.generation)
   gen = okG and tonumber(gen) or 3
-  return (gen == 1 or gen == 2 or gen == 4) and gen or 3
+  return (gen == 1 or gen == 2 or gen == 4 or gen == 5) and gen or 3
 end
 
 -- Every game takes the same options (options.lua) but these: ANIMATED TRAINERS is FireRed to
--- Emerald's, and HeartGold / SoulSilver have no 3D battle mod to show your Pokemon's front to.
+-- Emerald's, and the DS games have no 3D battle mod to show your Pokemon's front to.
 local NOT_LISTED = {
   [1] = { animated_trainers = true }, [2] = { animated_trainers = true }, [3] = {},
   [4] = { animated_trainers = true, battle_frontal = true, battle_front_flip = true },
+  [5] = { animated_trainers = true, battle_frontal = true, battle_front_flip = true },
 }
 
--- HeartGold / SoulSilver (src/gen4.lua): one function draws every picture of a Pokemon.
-local function playGen4(mod, Api, Atlas)
-  local Gen4 = loadSibling(mod, "src/gen4.lua")
-  local atlas = Gen4 and Atlas.new(mod, function(path) return loadSibling(mod, path) end)
-  if Gen4 and not atlas then mod.log:error("data/atlas_index.lua is missing -- reinstall the mod") end
+-- HeartGold / SoulSilver (src/gen4.lua) and Black / White (src/gen5.lua): one module of the game
+-- draws every picture of a Pokemon. src/ds.lua is what both share.
+local DS_ART = { [4] = "src.core.game4.battle.Portrait", [5] = "src.core.game5.battle.Art" }
+local function playDS(mod, gen, Api, Atlas)
+  local DS = loadSibling(mod, "src/ds.lua")
+  local Game = DS and loadSibling(mod, "src/gen" .. gen .. ".lua")
+  local atlas = Game and Atlas.new(mod, function(path) return loadSibling(mod, path) end)
+  if Game and not atlas then mod.log:error("data/atlas_index.lua is missing -- reinstall the mod") end
   local done = false
-  local function install()
-    if done or not atlas then return end
-    local ok, Portrait = pcall(require, "src.core.game4.battle.Portrait")
-    done = ok and Gen4.install(atlas, Portrait)
-    if done then
-      mod.log:info("Gen 4: hooked every Pokemon picture")
-    else
-      mod.log:error("the Gen 4 picture module is not available -- no sprites will draw")
-    end
-  end
   if atlas then
     atlas.option = function(key) return mod.options:get(key) end
     atlas.warn = function(message) mod.log:warn("%s", message) end
+    local ok, art = pcall(require, DS_ART[gen])
+    done = ok and Game.install(DS, atlas, art)
+    if done then
+      mod.log:info("Gen %d: hooked every Pokemon picture", gen)
+    else
+      mod.log:error("the Gen %d picture module is not available -- no sprites will draw", gen)
+    end
   end
-  install()
   mod.events:on("session.ending", function()
-    local ok, Portrait = pcall(require, "src.core.game4.battle.Portrait")
-    if done and ok then Gen4.uninstall(Portrait) end
+    local ok, art = pcall(require, DS_ART[gen])
+    if done and ok then Game.uninstall(DS, art) end
     done = false
   end)
   Api(mod, { active = done, atlas = function() return atlas end })
@@ -216,7 +218,7 @@ return function(mod)
     if not ok then mod.log:warn("options could not be defined: %s", tostring(err)) end
   end
 
-  if gen == 4 then return playGen4(mod, Api, Atlas) end
+  if gen >= 4 then return playDS(mod, gen, Api, Atlas) end
   if gen ~= 3 then return playClassic(mod, gen, Api, Atlas) end
 
   -- national_dex_gen3 is optional: without it the species slots are simply

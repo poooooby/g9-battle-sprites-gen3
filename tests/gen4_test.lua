@@ -40,32 +40,32 @@ local atlas = Atlas.new({ path = "x", log = { warn = noop } },
   function(path) return path == "data/atlas_index.lua" and index or nil end)
 local opts = {}
 atlas.option = function(key) return opts[key] end
-local Gen4 = dofile("src/gen4.lua")
+local Gen4, DS = dofile("src/gen4.lua"), dofile("src/ds.lua")
 
 -- ------- which art
 local function named(id) return atlas.keyFor(id) end
-check(Gen4.keyOf(atlas, 155, false) == named("CYNDAQUIL"), "a species by its number")
-local k, v = Gen4.keyOf(atlas, 130, true, false, true)
+check(Gen4.keyOf(DS, atlas, 155, false) == named("CYNDAQUIL"), "a species by its number")
+local k, v = Gen4.keyOf(DS, atlas, 130, true, false, true)
 check(k == named("GYARADOS") and v == "back_shiny", "a shiny back")
 local missing = {}
 for species = 1, 493 do
   for _, back in ipairs({ false, true }) do
-    if not Gen4.keyOf(atlas, species, back) then missing[#missing + 1] = species end
+    if not Gen4.keyOf(DS, atlas, species, back) then missing[#missing + 1] = species end
   end
 end
 check(#missing == 0, "every species of the game has art, both sides (" .. table.concat(missing, " ") .. ")")
 for species, forms in pairs(Gen4.FORMS) do
   for form, id in pairs(forms) do
     if id then
-      check(Gen4.keyOf(atlas, species + 1000 * form, false) == named(id) and named(id), id .. " has art")
+      check(Gen4.keyOf(DS, atlas, species + 1000 * form, false) == named(id) and named(id), id .. " has art")
     end
   end
 end
-check(Gen4.keyOf(atlas, 201 + 26000, false) == named("UNOWN_EMARK"), "Unown's 27th letter is !")
-check(Gen4.keyOf(atlas, 351 + 4000, false) == nil, "a form the atlas has no art for keeps the game's picture")
-check(Gen4.keyOf(atlas, 493 + 9000, false) == nil, "so does a ??? Arceus")
-check(Gen4.keyOf(atlas, 494, false) == nil and Gen4.keyOf(atlas, 1494, false) == nil, "and an Egg")
-check(Gen4.keyOf(atlas, 327 + 1000 * 4000000000, false) == named("SPINDA"), "Spinda, whatever its personality")
+check(Gen4.keyOf(DS, atlas, 201 + 26000, false) == named("UNOWN_EMARK"), "Unown's 27th letter is !")
+check(Gen4.keyOf(DS, atlas, 351 + 4000, false) == nil, "a form the atlas has no art for keeps the game's picture")
+check(Gen4.keyOf(DS, atlas, 493 + 9000, false) == nil, "so does a ??? Arceus")
+check(Gen4.keyOf(DS, atlas, 494, false) == nil and Gen4.keyOf(DS, atlas, 1494, false) == nil, "and an Egg")
+check(Gen4.keyOf(DS, atlas, 327 + 1000 * 4000000000, false) == named("SPINDA"), "Spinda, whatever its personality")
 
 -- ------- in the game's module
 local asked = 0
@@ -76,14 +76,14 @@ local Portrait = {
   timing = function() return { shadowHeight = HOVER } end,
 }
 local vanilla = Portrait.get
-check(Gen4.install(atlas, Portrait), "installs")
+check(Gen4.install(DS, atlas, Portrait), "installs")
 local ours = Portrait.get
-check(Gen4.install(atlas, Portrait) and Portrait.get == ours and Portrait.__woobleGet == vanilla,
+check(Gen4.install(DS, atlas, Portrait) and Portrait.get == ours and Portrait.__woobleGet == vanilla,
   "a second install changes nothing")
 local second = dofile("src/gen4.lua")
-second.install(atlas, Portrait)
+second.install(DS, atlas, Portrait)
 check(Portrait.__woobleGet == vanilla, "another copy of the mod wraps the game's function, not ours")
-Gen4.install(atlas, Portrait)
+Gen4.install(DS, atlas, Portrait)
 
 local cart = {}
 local pic = Portrait.get(cart, 155, false, 1, false, false, "summary")
@@ -190,12 +190,12 @@ do
   Encounter.portrait = own
   package.loaded["src.core.game4.battle.Encounter"] = Encounter
   local P = { get = own, lift = function() return 0 end, timing = function() return {} end }
-  Gen4.install(atlas, P)
+  Gen4.install(DS, atlas, P)
   check(P.get ~= own and Encounter.portrait == P.get, "installed in both places")
-  Gen4.uninstall(P)
+  Gen4.uninstall(DS, P)
   check(P.get == own and Encounter.portrait == own and P.__woobleGet == nil, "and taken out of both")
-  Gen4.uninstall(P)
-  Gen4.install(atlas, P)
+  Gen4.uninstall(DS, P)
+  Gen4.install(DS, atlas, P)
   check(P.get ~= own and P.__woobleGet == own, "a session after that has it again")
   package.loaded["src.core.game4.battle.Encounter"] = nil
 end
@@ -204,22 +204,22 @@ end
 do
   local names = { [558] = "VICTINI", [9001] = "VULPIX_ALOLA", [701] = "SPROUT" }
   package.loaded["src.core.game4.Species"] = { FORM = 10000, added = function(n) return names[n] ~= nil end }
-  package.loaded["src.mods.gen4.Ids"] = { of = function() return { name = function(_, _, n) return names[n] end } end }
+  package.loaded["src.mods.DSRecords"] = { id = function(n) return names[n] end }
+  package.loaded["src.mods.DSHost"] = { game = function() return {} end }
   local art = {}
-  check(Gen4.keyOf(atlas, 558, false, false, false, art) == named("VICTINI") and named("VICTINI"), "an added species by its id")
-  check(Gen4.keyOf(atlas, 9001, true, false, false, art) == named("VULPIX_ALOLA"), "an added form, past 1000 and past 9000")
-  check(Gen4.keyOf(atlas, 701, false, false, false, art) == nil, "another mod's creature is never taken for a National number")
-  check(Gen4.keyOf(atlas, 600, false, false, false, art) == nil, "nor is one nobody added")
-  check(Gen4.keyOf(atlas, 479 + 20000, false) == named("ROTOM_WASH"), "a form of the game's own")
-  check(Gen4.keyOf(atlas, 327 + 10000 * 4294967296, false) == named("SPINDA"), "Spinda, whatever its personality")
+  check(Gen4.keyOf(DS, atlas, 558, false, false, false) == named("VICTINI") and named("VICTINI"), "an added species by its id")
+  check(Gen4.keyOf(DS, atlas, 9001, true, false, false) == named("VULPIX_ALOLA"), "an added form, past 1000 and past 9000")
+  check(Gen4.keyOf(DS, atlas, 701, false, false, false) == nil, "another mod's creature is never taken for a National number")
+  check(Gen4.keyOf(DS, atlas, 600, false, false, false) == nil, "nor is one nobody added")
+  check(Gen4.keyOf(DS, atlas, 479 + 20000, false) == named("ROTOM_WASH"), "a form of the game's own")
+  check(Gen4.keyOf(DS, atlas, 327 + 10000 * 4294967296, false) == named("SPINDA"), "Spinda, whatever its personality")
 
   local P = { get = function() return "OWN" end, lift = function() return 0 end, timing = function() return {} end }
   local claims, plain = nil, function() end
   local DSArt = { iconSheet = function() if claims then return true, claims end return false end }
   plain = DSArt.iconSheet
   package.loaded["src.mods.DSArt"] = DSArt
-  package.loaded["src.mods.DSHost"] = { game = function() return { cart = art } end }
-  Gen4.install(atlas, P)
+  Gen4.install(DS, atlas, P)
   opts.enable_battle_sprites = false
   check(P.get(art, 558, false, 1, false, false, "battle") ~= "OWN", "BATTLE SPRITES off: still ours, the game has none")
   check(P.get(art, 479, false, 1, false, false, "battle") == "OWN", "...and the game's own for its own")
@@ -233,9 +233,9 @@ do
     "the game's own species, an Egg and another mod's creature keep theirs")
   claims = {}
   check(select(2, DSArt.iconSheet(558)) == claims, "a hook's icon goes before ours")
-  Gen4.uninstall(P)
+  Gen4.uninstall(DS, P)
   check(DSArt.iconSheet == plain and DSArt.__woobleIconSheet == nil, "and the icons are put back")
-  for _, name in ipairs({ "src.core.game4.Species", "src.mods.gen4.Ids", "src.mods.DSArt", "src.mods.DSHost" }) do
+  for _, name in ipairs({ "src.core.game4.Species", "src.mods.DSRecords", "src.mods.DSArt", "src.mods.DSHost" }) do
     package.loaded[name] = nil
   end
 end

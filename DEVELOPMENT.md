@@ -531,8 +531,8 @@ exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to
 A **preview**: the engine's DS host is young and changes under us. Say so in the README and in
 release notes, and re-test it on every engine update.
 
-These run on the engine's DS host, which only takes API 3 mods (`games: gen4`; `gen5` is Black /
-White, which draw Pokémon through other code and are not supported). The whole mod is API 3 for it.
+These run on the engine's DS host, which only takes API 3 mods (`games: gen4`; `gen5`
+is Black / White, below). The whole mod is API 3 for it.
 API 3 refuses a hook name that is not in its own list, and a refused one fails the mod:
 `battle.mon_pic` (NaviPlay's request, not the engine's) goes on the hook bus directly
 (`wrapOwnHook`, `main.lua`).
@@ -554,7 +554,7 @@ its icons.
 - **Which Pokémon:** a `look` is species + `Species.FORM` × form (10000 since engine 0.4.27, 1000
   before; read through `Gen4.formStep`, never written out).
 - **Species mods add** (WoobleDex's #494 on, and its forms; numbers 552 to 9999): looked up by id
-  only (`src.mods.gen4.Ids`), never by number or dex, so another mod's creature keeps what its mod
+  only (`DS.addedId`, `src/ds.lua`, shared with Black / White), never by number or dex, so another mod's creature keeps what its mod
   gave it. They have our art with BATTLE SPRITES off too, as the game has none. Their icons come from
   the atlas through a wrap of `src.mods.DSArt.iconSheet` (image + two quads, no PNG needed); an answer
   to `pokemon.icon`, or an icon in the species' own record, goes first. `uninstall` puts it back.
@@ -575,6 +575,26 @@ its icons.
   pixel, the same size in units. At `dpiscale` 1 whole rows and columns of the art were lost.
 - **Fade and mosaic** are part of the picture in this game, so `standFrame` renders with them.
 
+### Black and White
+
+Also a **preview**. `src/gen5.lua` replaces `pose`, `sprite`, `shadow`, `still` and `lean` of
+`src.core.game5.battle.Art` (`Art.__wooble` keeps the game's own; `session.ending` puts them back).
+
+- **`Art:pose`** answers with a picture (image, quad, `origin`, `baseline`, size) and its movement, and
+  `Art:sprite` and `Art:shadow` draw from that. Ours is a frame of the atlas's own texture, no canvas,
+  with no movement (`NONE`): the camera, size, light, faint and shadow stay the game's. The frame comes
+  from the game's clock (`atlas.frameIndex(cell, time)`), at 8 a second.
+- **Place:** our lowest resting row goes where the game's own picture ends (`reach`: its rows under the
+  origin plus its movement, where part of a hover can be). One always in the air: the middle of its
+  bob. One whose animation dips more than `DIP` rows below its rest: lowest point on lowest point.
+- **`Art:still`** (Pokédex, Hall of Fame): the game's own is drawn once to a canvas to find its lowest
+  row and middle. An answer to `pokemon.sprite` goes before ours there and in `sprite`.
+- **The game's own stay:** trainers, Eggs, Musicals (`Art.path`), icons, Blue-Striped Basculin and three
+  females (`OWN_FEMALE`) the atlas has no art for.
+- `sprite` / `shadow` are wrapped only to know a battle's draw, for BATTLE SPRITES.
+
+### The faint
+
 The faint: FireRed to Emerald (engine 0.4.21 on) and HeartGold both show a shrinking number of the
 picture's top rows as it moves down. `Atlas.faintCut` maps that to our canvas; taller art sinks
 faster, so it is gone at the end.
@@ -587,6 +607,7 @@ luajit tests/forms_coverage_test.lua   # forms coverage
 luajit tests/gen1_test.lua             # Red / Blue / Yellow: keys, box frames, 8 fps, hooks, party page
 luajit tests/gen2_test.lua             # Gold / Silver / Crystal: pics, colour, anims, icons, exports
 luajit tests/gen4_test.lua             # HeartGold / SoulSilver: art of each form, place, draw wrap, fades
+luajit tests/gen5_test.lua             # Black / White: art of each form, ground and hover, stills, options
 luajit tests/editor_test.lua           # the save editor with a Red to Crystal save
 luajit tests/host_test.lua             # the host: a game started after the save editor closed is a game
 luajit tests/trainers_test.lua         # FireRed to Emerald: trainer map, fronts, clock, VS screen

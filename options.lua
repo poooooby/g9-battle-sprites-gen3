@@ -1,7 +1,7 @@
 -- Mod Manager option schema (manifest.json "options_schema"), read by the manager even while
 -- the mod is off; main.lua defines the same table with mod.options:define at load. Every option is
 -- read through atlas.opt (src/atlas.lua). ANIMATED TRAINERS is FireRed to Emerald's alone, and the
--- 3DB ones are not for HeartGold / SoulSilver: main.lua (NOT_LISTED) leaves them out of the in-game
+-- 3DB ones are not for the DS games: main.lua (NOT_LISTED) leaves them out of the in-game
 -- list there.
 -- A saved value for a key that is not here is ignored.
 return {

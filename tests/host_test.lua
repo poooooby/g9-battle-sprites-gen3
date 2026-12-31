@@ -107,6 +107,10 @@ do
   read, defined = load()
   check(read["src/gen4.lua"] and not read["src/classic.lua"], "HeartGold: its own hooks")
   check(keys(defined) == "enable_battle_sprites,animate_sprites", "HeartGold: BATTLE SPRITES and ANIMATE")
+  version = 5
+  read, defined = load()
+  check(read["src/gen5.lua"] and read["src/ds.lua"] and not read["src/gen4.lua"], "Black: its own hooks")
+  check(keys(defined) == "enable_battle_sprites,animate_sprites", "Black: BATTLE SPRITES and ANIMATE")
   version = 1
 end
 

@@ -2,12 +2,12 @@
 
 # WoobleSpritePack 🎞️
 
-*Animated, true-colour sprites for all 1025 Pokémon, from Red to HeartGold.*
+*Animated, true-colour sprites for all 1025 Pokémon, from Red to White.*
 
 </div>
 
 A [Gen1Recomp](https://github.com/bryanthaboi/gen1recomp) mod for Red, Blue, Yellow, Gold,
-Silver, Crystal, FireRed, LeafGreen, Ruby, Sapphire, Emerald, HeartGold and SoulSilver. Based on
+Silver, Crystal, FireRed, LeafGreen, Ruby, Sapphire, Emerald, HeartGold, SoulSilver, Black and White. Based on
 [g9-battle-sprites](https://github.com/tectorifter/g9-battle-sprites), which it replaces on
 Red to Crystal.
 
@@ -68,6 +68,15 @@ Red to Crystal.
 - 🎯 **Right where they belong:** they stand, hover, faint and pop out of their Poké Balls just as
   the game's own sprites do.
 
+### Black and White (preview)
+
+- 🧪 **An early look:** as young as HeartGold and SoulSilver's, so the same rough edges apply.
+- 🎞️ **All 649 Pokémon in this art:** in battle, on the summary, in the Pokédex and on the other
+  screens that show a Pokémon, with shinies and forms such as Darmanitan's, Deerling's, Meloetta's
+  and Genesect's.
+- 🎥 **Part of the scene:** they follow the moving battle camera, and stand, hover, faint and cast
+  their shadows where the game's own sprites do.
+
 ### Looks Right
 
 - 📐 **Framed like the originals:** sprites sit where the game's own would, and big Pokémon are
@@ -95,7 +104,7 @@ the art on every screen.
 
 1. FireRed to Emerald: install [WoobleDex](https://github.com/poooooby/national_dex_gen3)
    (required). Red to Crystal: WoobleDex is optional, to meet the Pokémon the game doesn't
-   have. HeartGold and SoulSilver: nothing else is needed for their own 493.
+   have. HeartGold, SoulSilver, Black and White: nothing else is needed.
 2. Download the latest [release](https://github.com/poooooby/g9-battle-sprites-gen3/releases).
 3. Import it with the Gen1Recomp Mod Manager and enable it.
 
@@ -119,11 +128,12 @@ the art on every screen.
 - 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
   use their base Pokémon's party icon.
 - On FireRed to Emerald, the party icons of #1–386 are the game's own. On HeartGold and
-  SoulSilver, so are Eggs and the party icons of #1–493.
-- 🌐 On HeartGold and SoulSilver, turn this mod off to battle or trade online: the game only
+  SoulSilver, so are Eggs and the party icons of #1–493. On Black and White, so are Eggs, every
+  party icon, Musicals, Blue-Striped Basculin and the females of Unfezant, Frillish and Jellicent.
+- 🌐 On HeartGold, SoulSilver, Black and White, turn this mod off to battle or trade online: the game only
   allows it without mods like this one.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
-  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald, #1–493 on HeartGold and SoulSilver) and this art for the
+  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald, #1–493 on HeartGold and SoulSilver, #1–649 on Black and White) and this art for the
   ones and the forms it has none of.
 - 🎞️ Sprites play at the same speed in every game.
 - 🧑‍🤝‍🧑 Trainers without animated art keep the game's own sprite: Hoenn's Elite Four, Teams

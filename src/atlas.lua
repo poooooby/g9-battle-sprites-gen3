@@ -872,10 +872,11 @@ function Atlas.new(mod, load)
   local function still() return self.opt("animate_sprites", true) == false end
   self.still = still
 
-  function self.frameIndex(cell)
+  -- (`time`: seconds on the caller's own clock, for a game that has one)
+  function self.frameIndex(cell, time)
     if still() then return 0 end
     local n = math.max(1, cell.frames or 1)
-    return math.floor(love.timer.getTime() * PIC_FPS) % n
+    return math.floor((time or love.timer.getTime()) * PIC_FPS) % n
   end
 
   -- Canvas creation can fail on a platform/GPU this was never tried on (an
