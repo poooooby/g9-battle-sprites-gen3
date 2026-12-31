@@ -543,8 +543,9 @@ the portable registries to convert, and a content mod's `affects_link` is off by
 have picture hooks, `pokemon.sprite` and `pokemon.icon`, but they answer with the path of a PNG (one
 still, or two frames), which cannot carry an animation, so the picture function itself is replaced.
 The engine takes a mod's hooks and listeners out when a session ends, but not that: `session.ending`
-calls `Gen4.uninstall`, or a game started next without this mod would still show its art. Needing
-`engine_internals` for this is also what keeps the mod out of online play on the DS games.
+calls `Gen4.uninstall`, or a game started next without this mod would still show its art. Any
+permission, hook or listener keeps a mod out of online play (`ArenaData.modTouchesGameplay`), on
+FireRed to Emerald as well as here.
 
 `src/gen4.lua` replaces one function, `src.core.game4.battle.Portrait.get`, which every screen gets
 its 80×80 picture from. `FORMS` names the atlas id of each form number. Icons are the game's own.
@@ -560,6 +561,9 @@ its 80×80 picture from. `FORMS` names the atlas id of each form number. Icons a
   that on the Pokédex, summary and evolution screens the animation may reach 12 px past it
   (`SPILL`): fitting all of it had Lugia, whose wings span 154 px, at half size. A picture asked for
   with no `kind` (`mod.world:picture` among them) is always a plain 80×80 one.
+- **Shrunk pictures** (a tall or hovering foe, such as Lugia, Ho-Oh and Dialga, and wide ones on
+  the other screens) are on a finer canvas: `dpiscale` 1 / the size, one art pixel on one canvas
+  pixel, the same size in units. At `dpiscale` 1 whole rows and columns of the art were lost.
 - **Fade and mosaic** are part of the picture in this game, so `standFrame` renders with them.
 
 The faint: FireRed to Emerald (engine 0.4.21 on) and HeartGold both show a shrinking number of the

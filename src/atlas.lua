@@ -1256,6 +1256,8 @@ function Atlas.new(mod, load)
   ---   opts.ground   the box row it sinks into when it faints
   ---   opts.fade, opts.color   0 .. 16 of a DS colour (5 bits each) over it
   ---   opts.mosaic   blocks of twice that many px
+  --- Shrunk art keeps every one of its pixels: its canvas is finer (dpiscale 1 / the size), the same
+  --- in units. (At 1 the rows and columns that did not fit were dropped: Lugia's wing lines broke.)
   --- nil when the atlas has no such frame or a canvas cannot be made.
   function self.standFrame(key, variant, f, opts)
     fresh()
@@ -1309,10 +1311,11 @@ function Atlas.new(mod, load)
     end
     local cw, ch = xmax - xmin, ymax - ymin
     -- (a battle's picture is asked for again every frame: a dropped canvas of its size is used again)
-    local shape = wide and string.format("stand:%d:%d", cw, ch) or nil
+    local dpi = s < 1 and 1 / s or 1
+    local shape = wide and string.format("stand:%d:%d:%g", cw, ch, dpi) or nil
     local canvas = shape and spareFor(shape)
     if not canvas then
-      local okC, made = pcall(love.graphics.newCanvas, cw, ch, { dpiscale = 1 })
+      local okC, made = pcall(love.graphics.newCanvas, cw, ch, { dpiscale = dpi })
       if not okC then
         warnCanvas("standFrame", made)
         return nil
@@ -1320,6 +1323,14 @@ function Atlas.new(mod, load)
       canvas = made
       canvas:setFilter("nearest", "nearest")
       if shape then shapeOf[canvas] = shape end
+    end
+    -- one art pixel on one of the canvas's, exactly (its size in pixels is rounded, so its own scale
+    -- is not quite `dpi`)
+    local px, py, sx, sy = ox - xmin, oy - ymin, s, s
+    if dpi > 1 then
+      local pw, ph = canvas:getPixelDimensions()
+      sx, sy = cw / pw, ch / ph
+      px, py = math.floor(px / sx + 0.5) * sx, math.floor(py / sy + 0.5) * sy
     end
     local iw, ih = img:getDimensions()
     local quad = love.graphics.newQuad(qx, qy, fs, fs, iw, ih)
@@ -1336,7 +1347,7 @@ function Atlas.new(mod, load)
         sh:send("size", { iw, ih })
         G.setShader(sh)
       end
-      G.draw(img, quad, ox - xmin, oy - ymin, 0, s, s)
+      G.draw(img, quad, px, py, 0, sx, sy)
     end)
     img:setFilter(fmin, fmag)
     noteRest(canvas, cell, isBack, ox - xmin, oy - ymin, s, cw, false)

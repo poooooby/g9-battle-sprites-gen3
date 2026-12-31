@@ -22,7 +22,12 @@ end
 local noop = function() end
 love = { graphics = {
   newImage = function() return image() end, newQuad = quad,
-  newCanvas = function(w, h) return image(w, h) end,
+  newCanvas = function(w, h, how)
+    local c = image(w, h)
+    c.dpi = how and how.dpiscale or 1
+    c.getPixelDimensions = function() return math.floor(w * c.dpi + 0.5), math.floor(h * c.dpi + 0.5) end
+    return c
+  end,
   newShader = function() return { send = function(_, k, v) sent[k] = v end } end,
   setCanvas = noop, clear = noop, push = noop, pop = noop, origin = noop, translate = noop, scale = noop,
   setScissor = noop, setShader = noop, setBlendMode = noop, setColor = noop,
@@ -143,6 +148,16 @@ HOVER = 30
 local lugia = Portrait.get({}, 249, false, 1, false, false, "battle")
 local _, top = atlas.restBox(lugia)
 check(50 + LIFT - HOVER - 40 + top - Atlas._boxes[lugia].y >= 0, "a hovering giant's head stays on the screen")
+-- shrunk to fit, it keeps every pixel of its art: a finer canvas, one art pixel on one of its own
+do
+  local e, cw, ch = draws[#draws], lugia:getDimensions()
+  local pw, ph = lugia:getPixelDimensions()
+  check(lugia.dpi > 1 and e[6] < 1, "a shrunk foe's canvas is finer (" .. lugia.dpi .. ")")
+  check(math.abs(e[6] * pw / cw - 1) < 1e-9 and math.abs(e[7] * ph / ch - 1) < 1e-9, "...by as much as it is shrunk")
+  local x, y = e[3] * pw / cw, e[4] * ph / ch
+  check(math.abs(x - math.floor(x + 0.5)) < 1e-6 and math.abs(y - math.floor(y + 0.5)) < 1e-6, "...on whole pixels of it")
+  check(foe.dpi == 1, "one at its own size is not")
+end
 HOVER = 0
 
 local back = Portrait.get(cart, 157, true, 1, false, false, "battle")
