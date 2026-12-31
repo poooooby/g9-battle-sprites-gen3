@@ -528,7 +528,7 @@ exports); `Gen2.install(atlas, Classic)` hands it over. What differs from Red to
 
 ## HeartGold and SoulSilver
 
-A **preview**: the engine's DS host is young and changes under us. Say so in the README and in
+In **beta**: the engine's DS host is young and changes under us. Say so in the README and in
 release notes, and re-test it on every engine update.
 
 These run on the engine's DS host, which only takes API 3 mods (`games: gen4`; `gen5`
@@ -577,7 +577,7 @@ its icons.
 
 ### Black and White
 
-Also a **preview**. `src/gen5.lua` replaces `pose`, `sprite`, `shadow`, `still` and `lean` of
+Also in **beta**. `src/gen5.lua` replaces `pose`, `sprite`, `shadow`, `still` and `lean` of
 `src.core.game5.battle.Art` (`Art.__wooble` keeps the game's own; `session.ending` puts them back).
 
 - **`Art:pose`** answers with a picture (image, quad, `origin`, `baseline`, size) and its movement, and
