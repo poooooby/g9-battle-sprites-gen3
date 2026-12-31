@@ -548,7 +548,16 @@ permission, hook or listener keeps a mod out of online play (`ArenaData.modTouch
 FireRed to Emerald as well as here.
 
 `src/gen4.lua` replaces one function, `src.core.game4.battle.Portrait.get`, which every screen gets
-its 80×80 picture from. `FORMS` names the atlas id of each form number. Icons are the game's own.
+its 80×80 picture from. `FORMS` names the atlas id of each form number. The game's own species keep
+its icons.
+
+- **Which Pokémon:** a `look` is species + `Species.FORM` × form (10000 since engine 0.4.27, 1000
+  before; read through `Gen4.formStep`, never written out).
+- **Species mods add** (WoobleDex's #494 on, and its forms; numbers 552 to 9999): looked up by id
+  only (`src.mods.gen4.Ids`), never by number or dex, so another mod's creature keeps what its mod
+  gave it. They have our art with BATTLE SPRITES off too, as the game has none. Their icons come from
+  the atlas through a wrap of `src.mods.DSArt.iconSheet` (image + two quads, no PNG needed); an answer
+  to `pokemon.icon`, or an icon in the species' own record, goes first. `uninstall` puts it back.
 
 - **Place:** `Portrait.lift` is the rows left empty under the cart's own picture, and the screens
   lower the picture by it, so our feet row goes on box row `80 - lift`. A back's goes on the row its

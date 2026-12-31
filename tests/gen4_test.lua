@@ -200,5 +200,45 @@ do
   package.loaded["src.core.game4.battle.Encounter"] = nil
 end
 
+-- ------- engine 0.4.27 on: a form counts 10000, and mods add species past the game's own
+do
+  local names = { [558] = "VICTINI", [9001] = "VULPIX_ALOLA", [701] = "SPROUT" }
+  package.loaded["src.core.game4.Species"] = { FORM = 10000, added = function(n) return names[n] ~= nil end }
+  package.loaded["src.mods.gen4.Ids"] = { of = function() return { name = function(_, _, n) return names[n] end } end }
+  local art = {}
+  check(Gen4.keyOf(atlas, 558, false, false, false, art) == named("VICTINI") and named("VICTINI"), "an added species by its id")
+  check(Gen4.keyOf(atlas, 9001, true, false, false, art) == named("VULPIX_ALOLA"), "an added form, past 1000 and past 9000")
+  check(Gen4.keyOf(atlas, 701, false, false, false, art) == nil, "another mod's creature is never taken for a National number")
+  check(Gen4.keyOf(atlas, 600, false, false, false, art) == nil, "nor is one nobody added")
+  check(Gen4.keyOf(atlas, 479 + 20000, false) == named("ROTOM_WASH"), "a form of the game's own")
+  check(Gen4.keyOf(atlas, 327 + 10000 * 4294967296, false) == named("SPINDA"), "Spinda, whatever its personality")
+
+  local P = { get = function() return "OWN" end, lift = function() return 0 end, timing = function() return {} end }
+  local claims, plain = nil, function() end
+  local DSArt = { iconSheet = function() if claims then return true, claims end return false end }
+  plain = DSArt.iconSheet
+  package.loaded["src.mods.DSArt"] = DSArt
+  package.loaded["src.mods.DSHost"] = { game = function() return { cart = art } end }
+  Gen4.install(atlas, P)
+  opts.enable_battle_sprites = false
+  check(P.get(art, 558, false, 1, false, false, "battle") ~= "OWN", "BATTLE SPRITES off: still ours, the game has none")
+  check(P.get(art, 479, false, 1, false, false, "battle") == "OWN", "...and the game's own for its own")
+  opts.enable_battle_sprites = nil
+  local claimed, sheet = DSArt.iconSheet(558)
+  local entry = atlas.icon(named("VICTINI"))
+  check(claimed == true and sheet and sheet.image == entry.image and sheet[0] == entry.quads[0] and sheet[1] == entry.quads[1]
+    and sheet.w == 32 and sheet.h == 32, "an added species has our icon")
+  check(select(2, DSArt.iconSheet(558)) == sheet, "...one sheet, kept")
+  check(DSArt.iconSheet(155) == false and DSArt.iconSheet(558, { egg = true }) == false and DSArt.iconSheet(701) == false,
+    "the game's own species, an Egg and another mod's creature keep theirs")
+  claims = {}
+  check(select(2, DSArt.iconSheet(558)) == claims, "a hook's icon goes before ours")
+  Gen4.uninstall(P)
+  check(DSArt.iconSheet == plain and DSArt.__woobleIconSheet == nil, "and the icons are put back")
+  for _, name in ipairs({ "src.core.game4.Species", "src.mods.gen4.Ids", "src.mods.DSArt", "src.mods.DSHost" }) do
+    package.loaded[name] = nil
+  end
+end
+
 print(("%d/%d checks passed (g9-battle-sprites-gen3 gen 4)"):format(passed, passed + failed))
 if failed > 0 then os.exit(1) end

@@ -63,6 +63,8 @@ Red to Crystal.
 - 🎞️ **All 493 Pokémon animated:** in battle, on the summary, in the Pokédex and on the other
   screens that show a Pokémon's picture, with shinies, female looks and forms such as Rotom's,
   Giratina's, Shaymin's, Castform's weather looks and Arceus's types.
+- 🧬 **Newer Pokémon too:** when WoobleDex adds later Pokémon and regional forms to these games, they
+  have their own animated art and party icons here.
 - 🎯 **Right where they belong:** they stand, hover, faint and pop out of their Poké Balls just as
   the game's own sprites do.
 
@@ -93,7 +95,7 @@ the art on every screen.
 
 1. FireRed to Emerald: install [WoobleDex](https://github.com/poooooby/national_dex_gen3)
    (required). Red to Crystal: WoobleDex is optional, to meet the Pokémon the game doesn't
-   have. HeartGold and SoulSilver: nothing else is needed.
+   have. HeartGold and SoulSilver: nothing else is needed for their own 493.
 2. Download the latest [release](https://github.com/poooooby/g9-battle-sprites-gen3/releases).
 3. Import it with the Gen1Recomp Mod Manager and enable it.
 
@@ -117,11 +119,11 @@ the art on every screen.
 - 💎 Gigantamax forms show the Pokémon's normal sprites, and Mega Floette and Spiky-eared Pichu
   use their base Pokémon's party icon.
 - On FireRed to Emerald, the party icons of #1–386 are the game's own. On HeartGold and
-  SoulSilver, so are Eggs and every party icon.
+  SoulSilver, so are Eggs and the party icons of #1–493.
 - 🌐 On HeartGold and SoulSilver, turn this mod off to battle or trade online: the game only
   allows it without mods like this one.
 - With BATTLE SPRITES off, battles show the game's own sprites for the Pokémon it has (#1–151 on
-  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald, all of them on HeartGold and SoulSilver) and this art for the
+  Red/Blue/Yellow, #1–251 on Gold to Crystal, #1–386 on FireRed to Emerald, #1–493 on HeartGold and SoulSilver) and this art for the
   ones and the forms it has none of.
 - 🎞️ Sprites play at the same speed in every game.
 - 🧑‍🤝‍🧑 Trainers without animated art keep the game's own sprite: Hoenn's Elite Four, Teams
