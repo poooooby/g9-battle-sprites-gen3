@@ -52,7 +52,7 @@ python tools/build_atlas.py --sheets <DBK pack>/assets \
 
 **WoobleDex's species past #1025** (the Generation X starters, #1026–1034 at slots 1301–1309)
 are not in the DBK pack. Their art is read from `--gen10` (default
-`../1SpriteReferences/gen10`), by the species id in lower case:
+`../../1SpriteReferences/gen10`), by the species id in lower case:
 `battle-sprites/sheets/<name>-battle-front.png` / `-back.png` (the pack's format: a strip of
 square frames drawn at 2×; `-front-shiny.png` / `-back-shiny.png` if there are shinies) and
 `party-icons/<name>-*.png` (two frames side by side). A species with none of these is left out,

@@ -76,7 +76,7 @@ def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("command", choices=("report", "write"))
     ba.add_source_args(ap)
-    ap.add_argument("--pic-coords", type=Path, default=ROOT.parent / "gen1recomp" / "src" / "core" / "game3"
+    ap.add_argument("--pic-coords", type=Path, default=ROOT.parent.parent / "gen1recomp" / "src" / "core" / "game3"
                     / "battle" / "pic_coords.lua")
     ap.add_argument("--index", type=Path, default=ROOT / "data" / "atlas_index.lua")
     ap.add_argument("--trims", type=Path, default=ROOT / "tools" / "loop_trims.json")

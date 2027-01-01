@@ -110,11 +110,11 @@ def read_tuning(path: Path) -> tuple[dict[str, dict[str, float]], float]:
 def main() -> int:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ba.add_source_args(ap)
-    ap.add_argument("--pic-coords", type=Path, default=ROOT.parent / "gen1recomp" / "src" / "core" / "game3"
+    ap.add_argument("--pic-coords", type=Path, default=ROOT.parent.parent / "gen1recomp" / "src" / "core" / "game3"
                     / "battle" / "pic_coords.lua")
     ap.add_argument("--index", type=Path, default=ROOT / "data" / "atlas_index.lua")
     ap.add_argument("--trims", type=Path, default=ROOT / "tools" / "loop_trims.json")
-    ap.add_argument("--flyers", type=Path, default=ROOT.parent / "wilds-of-hoenn" / "lib" / "pmd_water.lua")
+    ap.add_argument("--flyers", type=Path, default=ROOT.parent / "wilds_of_hoenn" / "lib" / "pmd_water.lua")
     ap.add_argument("--tuning", type=Path, default=ROOT / "data" / "sprite_scale.lua")
     ap.add_argument("--line", type=int, default=66, help="the feet line, px from the top (default 66)")
     ap.add_argument("--tolerance", type=int, default=3, help="px off the line still counted as on it")

@@ -129,7 +129,7 @@ def main() -> None:
     ap.add_argument("sheet", type=Path)
     ap.add_argument("reference")
     ap.add_argument("out", type=Path)
-    ap.add_argument("--sheets", type=Path, default=Path(__file__).resolve().parents[2] / "g9-battle-sprites" / "assets")
+    ap.add_argument("--sheets", type=Path, default=Path(__file__).resolve().parents[3] / "g9-battle-sprites" / "assets")
     args = ap.parse_args()
     borrowed_shiny(args.sheet, args.reference, args.sheets).save(args.out)
 

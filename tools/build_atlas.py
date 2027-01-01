@@ -24,10 +24,10 @@ Output is deterministic (sorted input, fixed shelf
 packing, no PNG metadata), so a rebuild produces identical bytes.
 
 Usage:
-  python tools/build_atlas.py --sheets ../g9-battle-sprites/assets \
-      --payload ../national_dex_gen3/data/species --dbk ../g9-battle-sprites/data/dbk_data.lua \
-      --icons ../g9-battle-sprites/data/icon_data.lua \
-      --icon-atlas ../g9-battle-sprites/assets/icons/party_icons.png
+  python tools/build_atlas.py --sheets ../../g9-battle-sprites/assets \
+      --payload ../national_dex_gen3/data/species --dbk ../../g9-battle-sprites/data/dbk_data.lua \
+      --icons ../../g9-battle-sprites/data/icon_data.lua \
+      --icon-atlas ../../g9-battle-sprites/assets/icons/party_icons.png
 """
 
 from __future__ import annotations
@@ -511,7 +511,7 @@ BACK_FEET_ROW = 67
 # the most a back is scaled to match its front's size (`bn`): a pose that differs a lot between
 # the two sheets (lying down from the front, rearing up from behind) is not taken at face value
 BACK_NORM_LIMITS = (0.67, 1.5)
-ENGINE_PIC_COORDS = ROOT.parent / "gen1recomp" / "src" / "core" / "game3" / "battle" / "pic_coords.lua"
+ENGINE_PIC_COORDS = ROOT.parent.parent / "gen1recomp" / "src" / "core" / "game3" / "battle" / "pic_coords.lua"
 
 
 def back_offsets(path: Path) -> dict[int, int]:
@@ -756,7 +756,7 @@ def build_icons(icon_dir: Path, species: list[tuple[int, str]], out_dir: Path,
 
 
 DEX_CELL = 64              # the cart's front pic: two 64x64 frames, one above the other
-DEX_REF = ROOT.parent / "pokeemerald-expansion" / "graphics" / "pokemon"
+DEX_REF = ROOT.parent.parent / "pokeemerald-expansion" / "graphics" / "pokemon"
 # Forms whose pic the expansion keeps under another name than <base>/<form>
 # sheets with more colours than tools/build_numbers.py's 256 numbers hold: reduced to this many
 # opaque colours (median cut, no dither; alpha kept). Stellar Terapagos' crystal has 839.
@@ -1056,19 +1056,19 @@ def write_index(index: dict[str, dict], path: Path, species: list[tuple[int, str
 
 def add_source_args(ap: argparse.ArgumentParser) -> None:
     """The input locations shared by the build and the tools that read the same sheets."""
-    ap.add_argument("--sheets", type=Path, default=ROOT.parent / "g9-battle-sprites" / "assets")
+    ap.add_argument("--sheets", type=Path, default=ROOT.parent.parent / "g9-battle-sprites" / "assets")
     ap.add_argument("--payload", type=Path, default=ROOT.parent / "national_dex_gen3" / "data" / "species")
-    ap.add_argument("--gen3-data", type=Path, default=ROOT.parent / "gen1recomp" / "firered" / "data"
+    ap.add_argument("--gen3-data", type=Path, default=ROOT.parent.parent / "gen1recomp" / "firered" / "data"
                     / "generated" / "gba" / "pokemon", help="the engine's extracted pokemon data "
                     "(names.lua, national.lua): where Gen 1-3's names and slots come from")
-    ap.add_argument("--dbk", type=Path, default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_data.lua")
+    ap.add_argument("--dbk", type=Path, default=ROOT.parent.parent / "g9-battle-sprites" / "data" / "dbk_data.lua")
     ap.add_argument("--dbk-metrics", type=Path,
-                    default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_metrics.lua",
+                    default=ROOT.parent.parent / "g9-battle-sprites" / "data" / "dbk_metrics.lua",
                     help="the pack's SpeciesMetrics per sheet stem (the contact shadow)")
     ap.add_argument("--dbk-float", type=Path,
-                    default=ROOT.parent / "g9-battle-sprites" / "data" / "dbk_float.lua",
+                    default=ROOT.parent.parent / "g9-battle-sprites" / "data" / "dbk_float.lua",
                     help="the sheet stems whose art floats or flies")
-    ap.add_argument("--gen10", type=Path, default=ROOT.parent / "1SpriteReferences" / "gen10",
+    ap.add_argument("--gen10", type=Path, default=ROOT.parent.parent / "1SpriteReferences" / "gen10",
                     help="the art of WoobleDex's species past #1025 (see NEW_ART)")
 
 
@@ -1094,7 +1094,7 @@ def battle_species(args) -> tuple[dict[str, str], list[tuple[int, str]]]:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     add_source_args(ap)
-    ap.add_argument("--icons-dir", type=Path, default=ROOT.parent / "1SpriteReferences" / "Gen 9 Pack"
+    ap.add_argument("--icons-dir", type=Path, default=ROOT.parent.parent / "1SpriteReferences" / "Gen 9 Pack"
                     / "Graphics" / "Pokemon" / "Icons")
     ap.add_argument("--trims", type=Path, default=ROOT / "tools" / "loop_trims.json",
                     help="which frames of each long animation to keep (tools/trim_loops.py)")

@@ -80,7 +80,7 @@ def map_names() -> tuple[set[str], set[str]]:
 
 def game_pics(game: str) -> set[str] | None:
     """The game's TRAINER_PIC_ names without the prefix (gen1recomp next to this repo), or None."""
-    f = ROOT.parent / "gen1recomp" / "src" / "core" / "game3" / "constants" / game / "trainer_classes.lua"
+    f = ROOT.parent.parent / "gen1recomp" / "src" / "core" / "game3" / "constants" / game / "trainer_classes.lua"
     if not f.exists():
         return None
     m = re.search(r"TRAINER_PIC_ = \{(.*?)\n    \}", f.read_text(encoding="utf-8"), re.S)
@@ -243,7 +243,7 @@ def main() -> int:
     INDEX.write_text("\n".join(lines) + "\n", encoding="utf-8", newline="\n")
 
     # ---- coverage per game
-    gen1recomp = ROOT.parent / "gen1recomp" / "src" / "core" / "game3" / "constants"
+    gen1recomp = ROOT.parent.parent / "gen1recomp" / "src" / "core" / "game3" / "constants"
     code = r"""
       local m = dofile("data/trainer_map.lua")
       for g, t in pairs(m.fronts) do
