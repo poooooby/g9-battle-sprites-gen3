@@ -235,6 +235,27 @@ do
   check(select(2, DSArt.iconSheet(558)) == claims, "a hook's icon goes before ours")
   Gen4.uninstall(DS, P)
   check(DSArt.iconSheet == plain and DSArt.__woobleIconSheet == nil, "and the icons are put back")
+  -- a letter's three, read from the cartridge by their screen
+  do
+    claims = nil
+    local real, drawn, seen = love.graphics.draw, {}, nil
+    local own = function(_, letter) seen = { letter.icons[1], letter.icons[2], letter.icons[3], author = letter.author } end
+    local Letter = { drawAuthor = own }
+    package.loaded["src.core.game4.mail.Letter"] = Letter
+    love.graphics.draw = function(...) drawn[#drawn + 1] = { ... } end
+    Gen4.install(DS, atlas, P)
+    local mine, theirs, egg = { species = 558 }, { species = 155 }, { species = 558, egg = true }
+    Letter.drawAuthor({}, { icons = { mine, theirs, egg }, author = "Lyra" })
+    check(seen and not seen[1] and seen[2] == theirs and seen[3] == egg and seen.author == "Lyra", "a letter draws its own species and Eggs")
+    check(#drawn == 1 and drawn[1][1] == entry.image and drawn[1][3] == 112 and drawn[1][4] == 144, "...and an added one is ours, in its place")
+    local plainLetter = { icons = { theirs } }
+    drawn = {}
+    Letter.drawAuthor({}, plainLetter)
+    check(seen[1] == theirs and #drawn == 0, "a letter without one is the game's alone")
+    Gen4.uninstall(DS, P)
+    check(Letter.drawAuthor == own and Letter.__wooble == nil, "and the letter is put back")
+    love.graphics.draw, package.loaded["src.core.game4.mail.Letter"] = real, nil
+  end
   for _, name in ipairs({ "src.core.game4.Species", "src.mods.DSRecords", "src.mods.DSArt", "src.mods.DSHost" }) do
     package.loaded[name] = nil
   end

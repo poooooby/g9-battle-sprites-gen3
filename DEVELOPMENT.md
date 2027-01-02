@@ -558,6 +558,10 @@ its icons.
   gave it. They have our art with BATTLE SPRITES off too, as the game has none. Their icons come from
   the atlas through a wrap of `src.mods.DSArt.iconSheet` (image + two quads, no PNG needed); an answer
   to `pokemon.icon`, or an icon in the species' own record, goes first. `uninstall` puts it back.
+  Some screens read the cartridge's icons without asking there, and would show the species' stand-in
+  (`READERS`, `src/ds.lua`): on Black and White `Icons.tiles` and `Icons.cell` (the naming screen, the
+  Pokédex list, the save window, the Battle Institute, Poké Transfer), on HeartGold and SoulSilver
+  the letters (`Letter.drawAuthor`). Those are wrapped for species mods add, with the same picture.
 
 - **Place:** `Portrait.lift` is the rows left empty under the cart's own picture, and the screens
   lower the picture by it, so our feet row goes on box row `80 - lift`. A back's goes on the row its

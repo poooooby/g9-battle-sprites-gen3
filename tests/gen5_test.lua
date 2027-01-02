@@ -182,6 +182,33 @@ do
   check(DSArt.iconSheet(495) == false, "the game's own species keep theirs")
   Gen5.uninstall(DS, Art)
   check(DSArt.iconSheet == plain, "the icons are put back")
+
+  -- the screens that read the cartridge's icon themselves: the naming screen, the Pokedex's list, the save window ...
+  local own = { tiles = function() return "tiles" end, cell = function() return "cell" end }
+  local Icons = { tiles = own.tiles, cell = own.cell }
+  package.loaded["src.core.game5.Icons"] = Icons
+  Gen5.install(DS, atlas, Art)
+  local entry = atlas.icon(named("SYLVEON"))
+  draws = {}
+  local top = Icons.tiles({}, { id = 900 }, 4, 0)
+  check(type(top) == "table" and draws[1] and draws[1][1] == entry.image and draws[1][2] == entry.quads[0] and draws[1][4] == 0
+    and draws[2][2] == entry.quads[1] and draws[2][4] == 32, "the first half of its tiles: our first frame")
+  draws = {}
+  Icons.tiles({}, { id = 900 }, 4, 16)
+  check(draws[1][4] == -32 and draws[2][4] == 0, "...the other half: our second")
+  draws = {}
+  local cell = Icons.cell({}, { id = 900 })
+  check(type(cell) == "function" and #draws == 0, "an icon to be drawn")
+  if type(cell) == "function" then cell(40, 104) end
+  check(draws[1] and draws[1][2] == entry.quads[0] and draws[1][3] == 24 and draws[1][4] == 88, "...by its middle")
+  check(Icons.tiles({}, { id = 495 }, 4) == "tiles" and Icons.cell({}, { id = 495 }) == "cell"
+    and Icons.tiles({}, { id = 900, egg = true }, 4) == "tiles" and Icons.tiles({}, { id = 901 }, 4) == "tiles",
+    "the game's own species, an Egg and a creature without art keep the game's")
+  Gen5.uninstall(DS, Art)
+  check(Icons.tiles == own.tiles and Icons.cell == own.cell and Icons.__wooble == nil, "and both are put back")
+  Gen5.install(DS, atlas, Art)
+  check(Icons.tiles ~= own.tiles and Icons.__wooble.tiles == own.tiles, "a session after that has them again")
+  Gen5.uninstall(DS, Art)
 end
 
 -- ------- the session ends
